@@ -30,7 +30,7 @@ static const char *path(const char *name)
 
 static void plot(const char *name, const char *title, const char *xl, const char *yl, int count, const Series *s, int ns)
 {
-    if (svg_plot(path(name), title, xl, yl, xs, count, s, ns) != 0) {
+    if (svg_plot(path(name), (PlotLabels){title, xl, yl}, xs, count, s, ns) != 0) {
         fprintf(stderr, "cannot write %s\n", name);
         exit(1);
     }
@@ -499,7 +499,7 @@ static void fig_geo_light(void)
         s[i] = (XYSeries){names[i], lx[i], ly[i], colours[i], n, 0};
     }
     Ring rings[] = {{"horizon 2M", 2.0, "#111111", 1}, {"photon sphere 3M", 3.0, "#cc79a7", 0}};
-    if (svg_xy(path("light.svg"), "Light passing a black hole (b_c = 5.196 M)", "M", 16.0, s, 6, rings, 2)) exit(1);
+    if (svg_xy(path("light.svg"), (XYFrame){"Light passing a black hole (b_c = 5.196 M)", "M", 16.0}, s, 6, rings, 2)) exit(1);
     double best = 0.0, at = 0.0;
     for (double r = 2.1; r < 10.0; r += 1e-5) {
         double v = geo_potential((GeoField){GEO_LIGHT, 1.0, 1.0}, r);
@@ -591,7 +591,7 @@ static void fig_geo_precession(void)
     }
     XYSeries xy[] = {{"general relativity", gx, gy, "#e69f00", m, 0}, {"Newton, same apsides", nx, ny, "#0072b2", m, 1}};
     Ring rings[] = {{"horizon 2M", 2.0, "#111111", 1}, {"innermost stable 6M", 6.0, "#009e73", 0}};
-    if (svg_xy(path("rosette.svg"), "Periapsis 10 M, apoapsis 30 M: three orbits", "M", 32.0, xy, 2, rings, 2)) exit(1);
+    if (svg_xy(path("rosette.svg"), (XYFrame){"Periapsis 10 M, apoapsis 30 M: three orbits", "M", 32.0}, xy, 2, rings, 2)) exit(1);
 }
 
 /* S26: clocks near the hole. */

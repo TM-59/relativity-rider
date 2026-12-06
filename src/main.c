@@ -48,25 +48,29 @@ static int headless(const char *dir)
     int n = 2 * N + 1;
     (void)snprintf(path, sizeof path, "%s/velocity.svg", dir);
     Series sv[] = {{"v / c", v, "#1f77b4"}};
-    if (svg_plot(path, "Velocity during a 1 g flip-and-burn trip to 4.2 ly", "proper time [yr]",
-                 "v / c", tau, n, sv, 1)) {
+    if (svg_plot(path,
+                 (PlotLabels){"Velocity during a 1 g flip-and-burn trip to 4.2 ly",
+                              "proper time [yr]", "v / c"},
+                 tau, n, sv, 1)) {
         return 1;
     }
     (void)snprintf(path, sizeof path, "%s/gamma.svg", dir);
     Series sg[] = {{"gamma", gam, "#d62728"}};
-    if (svg_plot(path, "Lorentz factor", "proper time [yr]", "gamma", tau, n, sg, 1)) {
+    if (svg_plot(path, (PlotLabels){"Lorentz factor", "proper time [yr]", "gamma"}, tau, n, sg,
+                 1)) {
         return 1;
     }
     (void)snprintf(path, sizeof path, "%s/clocks.svg", dir);
     Series sc[] = {{"coordinate time t [yr]", t, "#2ca02c"},
                    {"proper time tau [yr]", tau, "#9467bd"}};
-    if (svg_plot(path, "Two clocks: Earth frame vs traveller", "proper time [yr]", "years", tau, n,
-                 sc, 2)) {
+    if (svg_plot(path,
+                 (PlotLabels){"Two clocks: Earth frame vs traveller", "proper time [yr]", "years"},
+                 tau, n, sc, 2)) {
         return 1;
     }
     (void)snprintf(path, sizeof path, "%s/worldline.svg", dir);
     Series sw[] = {{"t [yr]", t, "#ff7f0e"}};
-    if (svg_plot(path, "Worldline (t vs x)", "x [ly]", "t [yr]", x, n, sw, 1)) {
+    if (svg_plot(path, (PlotLabels){"Worldline (t vs x)", "x [ly]", "t [yr]"}, x, n, sw, 1)) {
         return 1;
     }
     printf("arrived at %.3f ly: %.2f yr on board, %.2f yr on Earth\n", r.x, r.tau, r.t);
@@ -171,8 +175,9 @@ static int orbit_svg(const char *dir)
                     {"innermost stable 6M", 6.0, "#009e73", 0}};
     char path[512];
     (void)snprintf(path, sizeof path, "%s/orbit.svg", dir);
-    if (svg_xy(path, "Orbit around a black hole: r0 = 20 M, L = 4.2 M (5 turns)", "M", 22.0, s, 2,
-               rings, 3)) {
+    if (svg_xy(path,
+               (XYFrame){"Orbit around a black hole: r0 = 20 M, L = 4.2 M (5 turns)", "M", 22.0}, s,
+               2, rings, 3)) {
         return 1;
     }
     printf("%d periapses: the orbit turns %.6f rad per lap (elliptic integral %.6f, weak-field 6 "
