@@ -7,18 +7,20 @@ requires-python = ">=3.14"
 
 [dependency-groups]
 dev = [
-    "clang-format==23.1.5",
-    "clang-tidy==23.1.6",
-    "ruff==0.17.6",
-    "mypy==2.4.1",
-    "numpy==2.5.5",
-    "yamllint==1.38.0",
-    "gersemi==0.29.2",
-    "tombi==1.11.4",
+  "clang-format==23.1.5",
+  "clang-tidy==23.1.6",
+  "gersemi==0.29.2",
+  "mypy==2.4.1",
+  "numpy==2.5.5",
+  "ruff==0.17.6",
+  "tombi==1.11.4",
+  "yamllint==1.38.0",
 ]
 
-[tool.uv]
-package = false
+[tool.mypy]
+python_version = "3.14"
+strict = true
+files = ["scripts"]
 
 [tool.ruff]
 target-version = "py314"
@@ -39,7 +41,5 @@ ignore = [
   "S603",
 ]
 
-[tool.mypy]
-python_version = "3.14"
-strict = true
-files = ["scripts"]
+[tool.uv]
+package = false
