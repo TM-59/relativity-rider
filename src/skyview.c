@@ -60,15 +60,15 @@ static MapPoint place(Direction d)
     return (MapPoint){rho * cos(d.azimuth), rho * sin(d.azimuth)};
 }
 
-int sv_reset(double next)
+int sv_reset(double next_beta)
 {
-    if (!(next >= 0.0) || next > 0.995) {
+    if (!(next_beta >= 0.0) || next_beta > 0.995) {
         return -1;
     }
     if (!catalogued) {
         catalogue();
     }
-    beta = next;
+    beta = next_beta;
     double g = ab_gamma(beta), rgb[3];
     int forward = 0, rest_forward = 0;
     double flux_rest = 0.0, flux_ship = 0.0;
