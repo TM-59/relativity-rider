@@ -31,19 +31,22 @@ enum {
     CS_COUNT
 };
 
-/* Numeric story effects, one bit each, so the bench can remove them one by one. */
-enum {
-    CE_PAD = 1u
-        << 0, /* Oren tops up the tank, and his echo steadies the readout and calls the turn */
-    CE_CALIB = 1u << 1,   /* waiting at the Gate: a light round trip to Earth (1.2 yr), then a
-                             steadier readout and the call in the dust */
-    CE_CACHE = 1u << 2,   /* the Depot's fuel cache */
-    CE_DUST = 1u << 3,    /* the dust lane: in leg 3 the readout wobbles more and the tank leaks */
-    CE_TANKER = 1u << 4,  /* waiting at Kestrel: hold on the marker until the tanker has pumped */
-    CE_SILENCE = 1u << 5, /* the echo is gone for the last two legs; a dry tank now means a tow back
-                             to the leg's start */
-    CE_ALL = (1u << 6) - 1u
-};
+/* Numeric story effects, one bit each, so the bench can remove them one by one. Unsigned macros,
+ * since the bits are masked against Courier.effects (an enum constant would be a signed int). */
+/* Oren tops up the tank, and his echo steadies the readout and calls the turn */
+#define CE_PAD (1U << 0U)
+/* waiting at the Gate: a light round trip to Earth (1.2 yr), then a steadier readout and the call
+ * in the dust */
+#define CE_CALIB (1U << 1U)
+/* the Depot's fuel cache */
+#define CE_CACHE (1U << 2U)
+/* the dust lane: in leg 3 the readout wobbles more and the tank leaks */
+#define CE_DUST (1U << 3U)
+/* waiting at Kestrel: hold on the marker until the tanker has pumped */
+#define CE_TANKER (1U << 4U)
+/* the echo is gone for the last two legs; a dry tank now means a tow back to the leg's start */
+#define CE_SILENCE (1U << 5U)
+#define CE_ALL ((1U << 6U) - 1U)
 
 enum { CC_COAST, CC_BURN, CC_BRAKE };
 enum { CB_NONE, CB_CLEAR, CB_RESCUE, CB_GLANCE };
