@@ -43,14 +43,15 @@ static void play_row(char *buf, size_t cap, int i, const RunResult *r)
             first = 0;
         }
     }
-    snprintf(buf + n, cap - n, "]}");
+    (void)snprintf(buf + n, cap - n, "]}");
 }
 
 static void ablation_row(char *buf, size_t cap, int i, const RunResult *r)
 {
-    snprintf(buf, cap,
-             "{\"seed\": \"%d\", \"years\": %.2f, \"ship\": %.2f, \"red\": %.2f, \"failures\": %d}",
-             i, r->years, r->ship, r->red, r->failures);
+    (void)snprintf(
+        buf, cap,
+        "{\"seed\": \"%d\", \"years\": %.2f, \"ship\": %.2f, \"red\": %.2f, \"failures\": %d}", i,
+        r->years, r->ship, r->red, r->failures);
 }
 
 static void tension_row(char *buf, size_t cap, int i, int run, const RunResult *r)
@@ -68,7 +69,7 @@ static void tension_row(char *buf, size_t cap, int i, int run, const RunResult *
     for (int k = 0; k < C_LEGS; k++) {
         n += (size_t)snprintf(buf + n, cap - n, "%s%d", k ? ", " : "", r->failure[k]);
     }
-    snprintf(buf + n, cap - n, "]}");
+    (void)snprintf(buf + n, cap - n, "]}");
 }
 
 /* ------------------------------------------------------------------ arms */
@@ -101,13 +102,23 @@ static TripJob tension_job(int i, int run)
 static FILE *open_out(const char *dir, const char *name)
 {
     char path[512];
-    snprintf(path, sizeof path, "%s/%s", dir, name);
+    (void)snprintf(path, sizeof path, "%s/%s", dir, name);
     FILE *f = fopen(path, "w");
     if (!f) {
-        fprintf(stderr, "cannot write %s\n", path);
+        (void)fprintf(stderr, "cannot write %s\n", path);
         exit(1);
     }
     return f;
+}
+
+/* Finish one table: a failed write anywhere in it, or a failed close, ends the bench with 1. */
+static void close_out(FILE *f, const char *name)
+{
+    int bad = ferror(f) != 0;
+    if (fclose(f) != 0 || bad) {
+        (void)fprintf(stderr, "cannot write %s\n", name);
+        exit(1);
+    }
 }
 
 static void write_rows(FILE *f, const char *indent, const RunResult *res, int arm)
@@ -115,17 +126,17 @@ static void write_rows(FILE *f, const char *indent, const RunResult *res, int ar
     char row[256];
     for (int i = 0; i < ABLATION_SEEDS; i++) {
         ablation_row(row, sizeof row, i, &res[arm * ABLATION_SEEDS + i]);
-        fprintf(f, "%s%s%s\n", indent, row, i + 1 < ABLATION_SEEDS ? "," : "");
+        (void)fprintf(f, "%s%s%s\n", indent, row, i + 1 < ABLATION_SEEDS ? "," : "");
     }
 }
 
 static void write_arm_pair(FILE *f, const char *name, const RunResult *res, int off, int last)
 {
-    fprintf(f, "    \"%s\": {\n      \"on\": [\n", name);
+    (void)fprintf(f, "    \"%s\": {\n      \"on\": [\n", name);
     write_rows(f, "        ", res, ARM_ON);
-    fprintf(f, "      ],\n      \"off\": [\n");
+    (void)fprintf(f, "      ],\n      \"off\": [\n");
     write_rows(f, "        ", res, off);
-    fprintf(f, "      ]\n    }%s\n", last ? "" : ",");
+    (void)fprintf(f, "      ]\n    }%s\n", last ? "" : ",");
 }
 
 static const char *GEN = "tests/story_bench.c (make story)";
@@ -163,87 +174,90 @@ static int write_all(const char *dir)
     char row[1024];
 
     FILE *f = open_out(dir, "play-order.json");
-    fprintf(f,
-            "{\n  \"version\": 1,\n  \"generator\": \"%s\",\n  \"note\": \"Scenes open at fixed "
-            "progress points: the start of the trip and the end of a leg. "
-            "gate 0 = wait at the Gate for the calibration echo, 1 = go on now; star 0 = wait for "
-            "the tanker, 1 = turn for home now. quiet lists the heavy scenes "
-            "shown with no 'marker reached' banner raised before the next frame of flight. Do not "
-            "edit by hand.\",\n  \"seeds\": [\n",
-            GEN);
+    (void)fprintf(
+        f,
+        "{\n  \"version\": 1,\n  \"generator\": \"%s\",\n  \"note\": \"Scenes open at fixed "
+        "progress points: the start of the trip and the end of a leg. "
+        "gate 0 = wait at the Gate for the calibration echo, 1 = go on now; star 0 = wait for "
+        "the tanker, 1 = turn for home now. quiet lists the heavy scenes "
+        "shown with no 'marker reached' banner raised before the next frame of flight. Do not "
+        "edit by hand.\",\n  \"seeds\": [\n",
+        GEN);
     for (int i = 0; i < np; i++) {
         play_row(row, sizeof row, i, &res[i]);
-        fprintf(f, "    %s%s\n", row, i + 1 < np ? "," : "");
+        (void)fprintf(f, "    %s%s\n", row, i + 1 < np ? "," : "");
     }
-    fprintf(f, "  ]\n}\n");
-    fclose(f);
+    (void)fprintf(f, "  ]\n}\n");
+    close_out(f, "play-order.json");
 
     const RunResult *ab = res + np;
     f = open_out(dir, "ablation.json");
-    fprintf(f,
-            "{\n  \"version\": 1,\n  \"generator\": \"%s\",\n  \"note\": \"Same %d seeds in every "
-            "arm. on = all story numbers, going on from the Gate and turning for home at once; "
-            "off = scenes still open but every story number is neutral; beats = only that scene's "
-            "numbers removed; choices = one choice fixed per path, "
-            "the other at its default. Do not edit by hand.\",\n",
-            GEN, ABLATION_SEEDS);
-    fprintf(f,
-            "  \"metrics\": {\n"
-            "    \"years\": {\"better\": \"lower\", \"kind\": \"outcome\", \"felt\": \"screen\", "
-            "\"label\": \"Earth years on Oren's clock when Vela lands at home (shown on his clock "
-            "card); every year is flown or waited on the marker, no flat additions\"},\n"
-            "    \"ship\": {\"better\": \"lower\", \"kind\": \"outcome\", \"felt\": \"screen\", "
-            "\"label\": \"ship years on Vela's own clock when she lands (shown on her clock card): "
-            "the part of her life the trip took\"},\n"
-            "    \"red\": {\"better\": \"lower\", \"kind\": \"outcome\", \"felt\": \"screen\", "
-            "\"label\": \"ship years flown with the tank gauge in the red (below 1.2 of rapidity); "
-            "an empty tank stops the engine until help comes\"},\n"
-            "    \"failures\": {\"better\": \"lower\", \"kind\": \"outcome\", \"felt\": "
-            "\"screen\", \"label\": \"failures on the way (counted on screen): a dry tank (a drone "
-            "drifts out to you, or after the silence Kestrel's tug drags you back to the start of "
-            "the leg), a tow after flying 0.8 ly past the marker or 9 ship years in one leg, or "
-            "the tanker's clamp glancing off\"}\n"
-            "  },\n  \"effects\": {\n    \"on\": [\n");
+    (void)fprintf(
+        f,
+        "{\n  \"version\": 1,\n  \"generator\": \"%s\",\n  \"note\": \"Same %d seeds in every "
+        "arm. on = all story numbers, going on from the Gate and turning for home at once; "
+        "off = scenes still open but every story number is neutral; beats = only that scene's "
+        "numbers removed; choices = one choice fixed per path, "
+        "the other at its default. Do not edit by hand.\",\n",
+        GEN, ABLATION_SEEDS);
+    (void)fprintf(
+        f, "  \"metrics\": {\n"
+           "    \"years\": {\"better\": \"lower\", \"kind\": \"outcome\", \"felt\": \"screen\", "
+           "\"label\": \"Earth years on Oren's clock when Vela lands at home (shown on his clock "
+           "card); every year is flown or waited on the marker, no flat additions\"},\n"
+           "    \"ship\": {\"better\": \"lower\", \"kind\": \"outcome\", \"felt\": \"screen\", "
+           "\"label\": \"ship years on Vela's own clock when she lands (shown on her clock card): "
+           "the part of her life the trip took\"},\n"
+           "    \"red\": {\"better\": \"lower\", \"kind\": \"outcome\", \"felt\": \"screen\", "
+           "\"label\": \"ship years flown with the tank gauge in the red (below 1.2 of rapidity); "
+           "an empty tank stops the engine until help comes\"},\n"
+           "    \"failures\": {\"better\": \"lower\", \"kind\": \"outcome\", \"felt\": "
+           "\"screen\", \"label\": \"failures on the way (counted on screen): a dry tank (a drone "
+           "drifts out to you, or after the silence Kestrel's tug drags you back to the start of "
+           "the leg), a tow after flying 0.8 ly past the marker or 9 ship years in one leg, or "
+           "the tanker's clamp glancing off\"}\n"
+           "  },\n  \"effects\": {\n    \"on\": [\n");
     write_rows(f, "      ", ab, ARM_ON);
-    fprintf(f, "    ],\n    \"off\": [\n");
+    (void)fprintf(f, "    ],\n    \"off\": [\n");
     write_rows(f, "      ", ab, ARM_OFF);
-    fprintf(f, "    ]\n  },\n  \"beats\": {\n");
+    (void)fprintf(f, "    ]\n  },\n  \"beats\": {\n");
     write_arm_pair(f, "pad", ab, ARM_PAD, 0);
     write_arm_pair(f, "depot", ab, ARM_DEPOT, 0);
     write_arm_pair(f, "dust", ab, ARM_DUST, 0);
     write_arm_pair(f, "silence", ab, ARM_SILENCE, 1);
-    fprintf(f, "  },\n  \"choices\": {\n    \"gate\": {\"paths\": {\n      \"0\": [\n");
+    (void)fprintf(f, "  },\n  \"choices\": {\n    \"gate\": {\"paths\": {\n      \"0\": [\n");
     write_rows(f, "        ", ab, ARM_CALIB);
-    fprintf(f, "      ],\n      \"1\": [\n");
+    (void)fprintf(f, "      ],\n      \"1\": [\n");
     write_rows(f, "        ", ab, ARM_ON);
-    fprintf(f, "      ]\n    }},\n    \"star\": {\"paths\": {\n      \"0\": [\n");
+    (void)fprintf(f, "      ]\n    }},\n    \"star\": {\"paths\": {\n      \"0\": [\n");
     write_rows(f, "        ", ab, ARM_WAIT);
-    fprintf(f, "      ],\n      \"1\": [\n");
+    (void)fprintf(f, "      ],\n      \"1\": [\n");
     write_rows(f, "        ", ab, ARM_ON);
-    fprintf(f, "      ]\n    }}\n  }\n}\n");
-    fclose(f);
+    (void)fprintf(f, "      ]\n    }}\n  }\n}\n");
+    close_out(f, "ablation.json");
 
     const RunResult *tn = res + np + na;
     f = open_out(dir, "tension.json");
-    fprintf(f, "{\n  \"version\": 1,\n  \"generator\": \"%s\",\n  \"policy\": \"%s\",\n", GEN,
-            POLICY);
-    fprintf(f,
-            "  \"crisis\": \"the tank gauge in the red (below 1.2) at any moment in the leg, or a "
-            "failure (a failure counts as a crisis)\",\n"
-            "  \"failure\": \"the tank ran dry and a drone or Kestrel's tug had to come, the "
-            "rocket flew 0.8 ly past the marker or "
-            "took 9 ship years over one leg, or the tanker's clamp glanced off\",\n"
-            "  \"segments\": [\"Earth to the Gate\", \"out to the Depot\", \"through the dust to "
-            "Kestrel\", \"back to the Depot\", \"the last leg home\"],\n"
-            "  \"note\": \"%d seeds x %d runs; every run has its own stirred seed; the path comes "
-            "from the run number.\",\n  \"seeds\": [\n",
-            TENSION_SEEDS, TENSION_RUNS);
+    (void)fprintf(f, "{\n  \"version\": 1,\n  \"generator\": \"%s\",\n  \"policy\": \"%s\",\n", GEN,
+                  POLICY);
+    (void)fprintf(
+        f,
+        "  \"crisis\": \"the tank gauge in the red (below 1.2) at any moment in the leg, or a "
+        "failure (a failure counts as a crisis)\",\n"
+        "  \"failure\": \"the tank ran dry and a drone or Kestrel's tug had to come, the "
+        "rocket flew 0.8 ly past the marker or "
+        "took 9 ship years over one leg, or the tanker's clamp glanced off\",\n"
+        "  \"segments\": [\"Earth to the Gate\", \"out to the Depot\", \"through the dust to "
+        "Kestrel\", \"back to the Depot\", \"the last leg home\"],\n"
+        "  \"note\": \"%d seeds x %d runs; every run has its own stirred seed; the path comes "
+        "from the run number.\",\n  \"seeds\": [\n",
+        TENSION_SEEDS, TENSION_RUNS);
     for (int i = 0; i < nt; i++) {
         tension_row(row, sizeof row, i / TENSION_RUNS, i % TENSION_RUNS, &tn[i]);
-        fprintf(f, "    %s%s\n", row, i + 1 < nt ? "," : "");
+        (void)fprintf(f, "    %s%s\n", row, i + 1 < nt ? "," : "");
     }
-    fprintf(f, "  ]\n}\n");
-    fclose(f);
+    (void)fprintf(f, "  ]\n}\n");
+    close_out(f, "tension.json");
 
     double sec = 0;
     for (int i = 0; i < ABLATION_SEEDS; i++) {
@@ -259,10 +273,10 @@ static int write_all(const char *dir)
 static char *slurp(const char *dir, const char *name)
 {
     char path[512];
-    snprintf(path, sizeof path, "%s/%s", dir, name);
+    (void)snprintf(path, sizeof path, "%s/%s", dir, name);
     FILE *f = fopen(path, "rb");
     if (!f) {
-        fprintf(stderr, "missing %s\n", path);
+        (void)fprintf(stderr, "missing %s\n", path);
         exit(1);
     }
     if (fseek(f, 0, SEEK_END) != 0) {
@@ -277,7 +291,7 @@ static char *slurp(const char *dir, const char *name)
     if (!buf || fread(buf, 1, (size_t)size, f) != (size_t)size) {
         exit(1);
     }
-    fclose(f);
+    (void)fclose(f); /* read only: the text is already in buf */
     return buf;
 }
 
@@ -307,7 +321,7 @@ static int check(const char *dir)
             repeated = keys[j] == keys[i];
         }
         if (repeated) {
-            fputs("[seed] duplicate run key\n", stderr);
+            (void)fputs("[seed] duplicate run key\n", stderr);
             failures++;
         }
     }
@@ -349,8 +363,8 @@ static int check(const char *dir)
             found++;
         }
         if (found != copies[i]) {
-            fprintf(stderr, "[bench] %s.json does not match the code (%d of %d copies): %s\n", file,
-                    found, copies[i], row);
+            (void)fprintf(stderr, "[bench] %s.json does not match the code (%d of %d copies): %s\n",
+                          file, found, copies[i], row);
             failures++;
         }
     }
@@ -358,8 +372,8 @@ static int check(const char *dir)
     free(abl);
     free(ten);
     if (failures) {
-        fprintf(stderr, "story bench check: %d failure(s); run make story to regenerate\n",
-                failures);
+        (void)fprintf(stderr, "story bench check: %d failure(s); run make story to regenerate\n",
+                      failures);
         return 1;
     }
     puts("story bench check: 8 re-run rows match docs/narrative; all run seeds distinct");
@@ -374,6 +388,6 @@ int main(int argc, char **argv)
     if (argc == 2) {
         return write_all(argv[1]);
     }
-    fputs("usage: story_bench <dir> | story_bench --check <dir>\n", stderr);
+    (void)fputs("usage: story_bench <dir> | story_bench --check <dir>\n", stderr);
     return 2;
 }
