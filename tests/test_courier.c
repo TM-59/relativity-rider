@@ -51,13 +51,13 @@ static void start(Courier *c, Pilot *p, unsigned effects)
 
 static char *slurp(const char *path)
 {
-    static char text[2][1 << 17];
-    static int slot;
+    static char text[2][1U << 17U];
+    static unsigned slot;
     FILE *f = fopen(path, "rb");
     assert(f);
-    char *buf = text[slot++ & 1];
+    char *buf = text[slot++ & 1U];
     size_t len = fread(buf, 1, sizeof text[0] - 1, f);
-    fclose(f);
+    (void)fclose(f); /* read only: the text is already in buf */
     buf[len] = 0;
     return buf;
 }
@@ -134,7 +134,7 @@ static void check_choice(const char *text, const char *head)
     assert(at);
     for (int path = 0; path < 2; path++) {
         char key[16];
-        snprintf(key, sizeof key, "\"%d\": [", path);
+        (void)snprintf(key, sizeof key, "\"%d\": [", path);
         at = strstr(at, key);
         assert(at);
         read_rows(&at, v[path]);
@@ -168,7 +168,7 @@ static void check_beat(const char *text, BeatRule rule)
     int need = rule.need, reward = rule.reward;
     static double v[2][ABLATION_SEEDS][METRICS];
     char head[64];
-    snprintf(head, sizeof head, "\"%s\": {", beat);
+    (void)snprintf(head, sizeof head, "\"%s\": {", beat);
     const char *at = strstr(strstr(text, "\"beats\": {"), head);
     assert(at);
     for (int arm = 0; arm < 2; arm++) {
@@ -191,7 +191,7 @@ static void check_beat(const char *text, BeatRule rule)
 
 int main(void)
 {
-    setvbuf(stdout, NULL, _IONBF, 0);
+    (void)setvbuf(stdout, NULL, _IONBF, 0);
     /* [physics] the story never moves the rocket by itself: with every story number on or off,
      * holding Burn from rest is rocket_step() at 1 g for 0.001 yr steps, bit for bit, and matches
      * the closed form of hyperbolic motion. */
