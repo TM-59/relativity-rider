@@ -1,4 +1,4 @@
-# Style tools for the C code and the Python scripts under scripts/, pinned by uv.lock.
+# Style tools pinned by uv.lock: the C code and the Python scripts under scripts/, and yamllint for YAML.
 [project]
 name = "relativity-rider-style"
 version = "0.1.0"
@@ -11,6 +11,7 @@ dev = [
     "ruff==0.17.6",
     "mypy==2.4.1",
     "numpy==2.5.5",
+    "yamllint==1.38.0",
 ]
 
 [tool.uv]

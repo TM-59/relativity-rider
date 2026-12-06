@@ -1,0 +1,8 @@
+---
+# yamllint for the YAML files (make lint passes them by name).
+extends: default
+rules:
+  # GitHub Actions needs the key `on:`; yamllint's documentation for it
+  # keeps the truthy check on values and turns it off for keys.
+  truthy:
+    check-keys: false
