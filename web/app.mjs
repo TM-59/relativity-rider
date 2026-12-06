@@ -1,8 +1,8 @@
-import createRider from './physics.mjs';
-import { SCENES, UI, NAMES } from './story.mjs';
-import { startOrbits } from './orbits.mjs';
-import { startSky } from './sky.mjs';
 import { BgmPlayer, cue } from './bgm.mjs';
+import { startOrbits } from './orbits.mjs';
+import createRider from './physics.mjs';
+import { startSky } from './sky.mjs';
+import { NAMES, SCENES, UI } from './story.mjs';
 
 /** @typedef {import('./physics.mjs').RiderModule} RiderModule */
 /** @typedef {import('./story.mjs').Words} Words */
@@ -647,7 +647,10 @@ function drawScene() {
   ctx.strokeStyle = C.world;
   ctx.lineWidth = 3;
   ctx.beginPath();
-  trail.forEach(([x, t], i) => (i ? ctx.lineTo(X(x), Y(t)) : ctx.moveTo(X(x), Y(t))));
+  trail.forEach(([x, t], i) => {
+    if (i) ctx.lineTo(X(x), Y(t));
+    else ctx.moveTo(X(x), Y(t));
+  });
   ctx.lineTo(X(state.x), Y(state.t));
   ctx.stroke();
   // Exhaust: a short flare against the thrust direction while the engine is on.
@@ -722,9 +725,10 @@ function drawPlot() {
     ctx.strokeStyle = colour;
     ctx.lineWidth = 2;
     ctx.beginPath();
-    samples.forEach((s, i) =>
-      i ? ctx.lineTo(X(s.tau), Y(s[key])) : ctx.moveTo(X(s.tau), Y(s[key])),
-    );
+    samples.forEach((s, i) => {
+      if (i) ctx.lineTo(X(s.tau), Y(s[key]));
+      else ctx.moveTo(X(s.tau), Y(s[key]));
+    });
     ctx.stroke();
   }
 }
