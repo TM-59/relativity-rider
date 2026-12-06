@@ -1,7 +1,39 @@
 // The view from the window (M3): src/aberration.c and src/skyview.c compute where every catalogue star is seen from a
 // ship moving at beta, its Doppler factor, colour and visible-band brightness (WebAssembly); this module only reads
 // plain numbers and draws them. Field names follow the enums of src/skyview.h.
-const $ = (id) => document.getElementById(id);
+/**
+ * An element of the page; every id used here is in web/index.html.
+ * @param {string} id
+ * @returns {HTMLElement}
+ */
+const $ = (id) => {
+  const el = document.getElementById(id);
+  if (!el) throw new Error(`#${id} is missing from the page`);
+  return el;
+};
+/**
+ * An element of the page that must be of the given kind.
+ * @template {HTMLElement} T
+ * @param {string} id
+ * @param {new () => T} kind
+ * @returns {T}
+ */
+const element = (id, kind) => {
+  const el = $(id);
+  if (!(el instanceof kind)) throw new Error(`#${id} is not a ${kind.name}`);
+  return el;
+};
+/**
+ * The named numbers of a C reader, in the order of its enum.
+ * @template {string} K
+ * @param {readonly K[]} keys
+ * @param {(field: number) => number} value
+ * @returns {Record<K, number>}
+ */
+const readFields = (keys, value) =>
+  /** @type {Record<K, number>} */ (Object.fromEntries(keys.map((name, i) => [name, value(i)])));
+/** @typedef {'x0' | 'y0' | 'x' | 'y' | 'cosRest' | 'cosShip' | 'doppler' | 'tempRest' | 'tempShip' | 'fluxRest' | 'fluxShip' | 'r0' | 'g0' | 'b0' | 'r' | 'g' | 'b'} StarField */
+/** @type {SkyField[]} */
 const FIELDS = [
   'beta',
   'gamma',
@@ -22,6 +54,7 @@ const FIELDS = [
   'curveN',
   'sunT',
 ];
+/** @type {StarField[]} */
 const STAR = [
   'x0',
   'y0',
@@ -53,38 +86,55 @@ const C = {
   same: '#ffffff55',
 };
 const DEG = 180 / Math.PI;
+/** @type {Record<number, string>} */
 const NOTES = {
   0.5: 'At 0.5 c a star square to the motion is seen 60° from the front, blue-shifted by γ = 1.155. Ahead, light arrives 1.73 times bluer.',
   0.9: 'At 0.9 c half of all stars crowd into a cone of 25.8° round the direction of motion. Ahead they are 4.36 times bluer; behind, 4.36 times redder.',
   0.99: 'At 0.99 c half of all stars sit inside 8.1°. Straight ahead D = 14.1: a 5800 K star glows at 82,000 K. Its visible brightness is past its peak (×3.5 near D = 3.2) and falling, because most of its light is now ultraviolet.',
 };
 
+/**
+ * @param {import('./physics.mjs').RiderModule} engine
+ * @param {(desktop: number) => number} textPx
+ */
 export function startSky(engine, textPx) {
-  let state,
-    stars = [],
-    curves = [],
-    texts = [],
-    beta = 0.9,
-    sweep = null,
+  /** @type {Record<SkyField, number>} The C values; read by set() before the first render. */
+  let state;
+  /** @type {Record<StarField, number>[]} */
+  let stars = [];
+  /** @type {number[][]} */
+  let curves = [];
+  /** @type {DrawnText[]} */
+  let texts = [];
+  /** @type {{t: number} | null} */
+  let sweep = null;
+  const betaInput = element('sky-beta', HTMLInputElement);
+  let beta = 0.9,
     last = 0;
+  /**
+   * @param {string} name
+   * @param {number} px
+   */
   const note = (name, px) => {
     texts = texts.filter((row) => row.text !== name).concat({ text: name, px });
   };
   function pull() {
-    state = Object.fromEntries(FIELDS.map((name, i) => [name, engine._sv_value(i)]));
+    state = readFields(FIELDS, (i) => engine._sv_value(i));
     stars = Array.from({ length: state.stars }, (_, i) =>
-      Object.fromEntries(STAR.map((name, f) => [name, engine._sv_star(i, f)])),
+      readFields(STAR, (f) => engine._sv_star(i, f)),
     );
     curves = CURVES.map((_, k) =>
       Array.from({ length: state.curveN }, (_, i) => engine._sv_curve(i, k)),
     );
   }
+  /** @param {number} next */
   function set(next) {
     if (engine._sv_reset(next)) return;
     beta = next;
     pull();
     render();
   }
+  /** @param {HTMLCanvasElement} canvas */
   function canvasSize(canvas) {
     const bounds = canvas.getBoundingClientRect(),
       dpr = Math.min(devicePixelRatio || 1, 2);
@@ -96,17 +146,24 @@ export function startSky(engine, textPx) {
       canvas.height = h;
     }
     const ctx = canvas.getContext('2d');
+    if (!ctx) throw new Error(`#${canvas.id} has no 2D context`);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     return { ctx, w: bounds.width, h: bounds.height };
   }
+  /**
+   * @param {number} r
+   * @param {number} g
+   * @param {number} b
+   */
   const rgb = (r, g, b) =>
     `rgb(${Math.round(255 * r)},${Math.round(255 * g)},${Math.round(255 * b)})`;
+  /** @param {number} flux */
   const size = (flux) =>
     Math.min(6, Math.max(0.7, 0.9 + 1.1 * (Math.log10(Math.max(flux, 1e-9)) + 2.5)));
 
   // Two whole-sky discs centred on the direction of motion: radius = angle from it / 180 deg.
   function drawDiscs() {
-    const { ctx, w, h } = canvasSize($('sky-view'));
+    const { ctx, w, h } = canvasSize(element('sky-view', HTMLCanvasElement));
     if (!w) return;
     const label = textPx(11);
     note('sky labels', label);
@@ -175,7 +232,7 @@ export function startSky(engine, textPx) {
 
   // Left: where a star at Earth-frame angle theta is seen. Right: D, D^2 and the visible brightness against the ship angle (log scale).
   function drawCurves() {
-    const { ctx, w, h } = canvasSize($('sky-curves'));
+    const { ctx, w, h } = canvasSize(element('sky-curves', HTMLCanvasElement));
     if (!w || !curves.length) return;
     const axis = textPx(10);
     note('sky curve axes', axis);
@@ -192,13 +249,26 @@ export function startSky(engine, textPx) {
             [0, 0, w, h / 2],
             [0, h / 2, w, h / 2],
           ];
+    /** @param {number[]} box */
     const frame = ([bx, by, bw, bh]) => {
       const left = bx + Math.round(axis * 3.2) + 8,
         right = bx + bw - 10,
         top = by + axis + 14,
         base = by + bh - 2 * axis - 10;
-      return { left, right, top, base, X: (deg) => left + (deg / 180) * (right - left) };
+      return {
+        left,
+        right,
+        top,
+        base,
+        /** @param {number} deg */
+        X: (deg) => left + (deg / 180) * (right - left),
+      };
     };
+    /** @typedef {ReturnType<typeof frame>} Frame */
+    /**
+     * @param {Frame} f
+     * @param {string} title
+     */
     const xAxis = (f, title) => {
       ctx.strokeStyle = '#ffffff40';
       ctx.lineWidth = 1;
@@ -215,6 +285,13 @@ export function startSky(engine, textPx) {
       ctx.textAlign = 'right';
       ctx.fillText(title, f.right, f.base + 2 * axis + 6);
     };
+    /**
+     * @param {Frame} f
+     * @param {number[]} ys
+     * @param {(v: number) => number} Y
+     * @param {string} colour
+     * @param {number[]} dash
+     */
     const path = (f, ys, Y, colour, dash) => {
       ctx.strokeStyle = colour;
       ctx.lineWidth = 2;
@@ -225,8 +302,9 @@ export function startSky(engine, textPx) {
       ctx.setLineDash([]);
     };
     // 1. aberration
-    const a = frame(boxes[0]),
-      Ya = (v) => a.base - (v / 180) * (a.base - a.top);
+    const a = frame(boxes[0]);
+    /** @param {number} v */
+    const Ya = (v) => a.base - (v / 180) * (a.base - a.top);
     xAxis(a, 'angle at rest θ [°]');
     ctx.textAlign = 'right';
     for (let d = 0; d <= 180; d += 90) ctx.fillText(`${d}`, a.left - 4, Ya(d) + axis * 0.35);
@@ -243,11 +321,12 @@ export function startSky(engine, textPx) {
     // 2. Doppler factor and brightness, log10 from -2 to 2
     const b = frame(boxes[1]),
       lo = -2,
-      hi = 2,
-      Yb = (v) =>
-        b.base -
-        ((Math.min(hi, Math.max(lo, Math.log10(Math.max(v, 1e-9)))) - lo) / (hi - lo)) *
-          (b.base - b.top);
+      hi = 2;
+    /** @param {number} v */
+    const Yb = (v) =>
+      b.base -
+      ((Math.min(hi, Math.max(lo, Math.log10(Math.max(v, 1e-9)))) - lo) / (hi - lo)) *
+        (b.base - b.top);
     xAxis(b, 'angle on board θ′ [°]');
     ctx.textAlign = 'right';
     for (let e = lo; e <= hi; e++)
@@ -268,11 +347,15 @@ export function startSky(engine, textPx) {
     path(b, curves[3], Yb, C.band, [6, 4]);
   }
 
+  /**
+   * @param {number} v
+   * @param {number} [d]
+   */
   const fmt = (v, d = 2) => (Number.isFinite(v) ? v.toFixed(d) : '—');
   function render() {
     if (!state) return;
     $('sky-beta-out').textContent = `${fmt(beta)} c`;
-    $('sky-beta').value = String(beta);
+    betaInput.value = String(beta);
     $('sky-status').textContent =
       beta === 0
         ? 'At rest: the sky as it is'
@@ -298,6 +381,7 @@ export function startSky(engine, textPx) {
       snapshot: { ...state, betaInput: beta, sweeping: Boolean(sweep), starsDrawn: stars.length },
     };
   }
+  /** @param {number} timestamp */
   function frame(timestamp) {
     if (sweep) {
       if (!last) last = timestamp;
@@ -313,9 +397,9 @@ export function startSky(engine, textPx) {
     } else last = 0;
     requestAnimationFrame(frame);
   }
-  $('sky-beta').oninput = (event) => {
+  betaInput.oninput = () => {
     sweep = null;
-    set(Number(event.target.value));
+    set(Number(betaInput.value));
   };
   for (const value of [0.5, 0.9, 0.99])
     $(`sky-${String(value).replace('.', '')}`).onclick = () => {
