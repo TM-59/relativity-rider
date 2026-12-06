@@ -181,13 +181,15 @@ async function compareSky() {
     engine._sv_reset(native[0]);
     head.forEach((name, c) => {
       if (c === 0) return;
-      let m;
-      const value = (m = /^f(\d+)$/.exec(name))
-        ? engine._sv_value(+m[1])
-        : (m = /^s(\d+)_(\d+)$/.exec(name))
-          ? engine._sv_star(+m[1], +m[2])
-          : (m = /^c(\d+)_(\d+)$/.exec(name))
-            ? engine._sv_curve(+m[1], +m[2])
+      const field = /^f(\d+)$/.exec(name);
+      const star = /^s(\d+)_(\d+)$/.exec(name);
+      const curve = /^c(\d+)_(\d+)$/.exec(name);
+      const value = field
+        ? engine._sv_value(+field[1])
+        : star
+          ? engine._sv_star(+star[1], +star[2])
+          : curve
+            ? engine._sv_curve(+curve[1], +curve[2])
             : NaN;
       const error = Math.abs(value - native[c]) / Math.max(1, Math.abs(native[c]));
       maxError = Math.max(maxError, error);
@@ -243,7 +245,8 @@ async function skyWindow(page) {
     v.beta === 0.3 && Math.abs(v.gamma - 1 / Math.sqrt(1 - 0.09)) < 1e-12,
     'the slider reaches C',
   );
-  const at09 = (await page.locator('#sky-09').click(), await sv()).bandAhead;
+  await page.locator('#sky-09').click();
+  const at09 = (await sv()).bandAhead;
   await page.locator('#sky-099').click();
   v = await sv();
   check(
@@ -567,7 +570,7 @@ async function run() {
 
   const page = await context.newPage();
   track(page);
-  await ready(page, origin + '/');
+  await ready(page, `${origin}/`);
   const initial = await snapshot(page);
   check(
     initial.paused && initial.steps === 0 && initial.x === 0 && initial.v === 0,
@@ -673,7 +676,7 @@ async function run() {
   // A hand-flown trip with the real buttons can also stop on the star.
   const hand = await context.newPage();
   track(hand);
-  await ready(hand, origin + '/');
+  await ready(hand, `${origin}/`);
   // Pilot with the real mouse buttons: burn to the half-way point, flip and burn back, then trim at low speed.
   /** @param {string} id */
   const hold = async (id) => {
@@ -697,7 +700,9 @@ async function run() {
     await hand.clock.runFor(17);
   await hand.mouse.up();
   let trims = 0;
-  for (let i = 0; i < 1500 && !(s = await snapshot(hand)).arrived; i++) {
+  for (let i = 0; i < 1500; i++) {
+    s = await snapshot(hand);
+    if (s.arrived) break;
     const d = s.dest - s.x,
       want = Math.max(-0.04, Math.min(0.04, 0.8 * d));
     if (s.v < want - 0.01) {
@@ -730,7 +735,7 @@ async function run() {
   for (const [name, choices] of paths) {
     const pg = await context.newPage();
     track(pg);
-    await ready(pg, origin + '/');
+    await ready(pg, `${origin}/`);
     story[name] = await flyStory(pg, choices, name === 'waited');
     await pg.close();
   }
@@ -743,7 +748,7 @@ async function run() {
   {
     const pg = await context.newPage();
     track(pg);
-    await ready(pg, origin + '/');
+    await ready(pg, `${origin}/`);
     await pg.locator('#story').click();
     await pg.locator('#lang').click();
     s = await snapshot(pg);
@@ -767,7 +772,7 @@ async function run() {
   });
   const mobile = await mobileContext.newPage();
   track(mobile);
-  await ready(mobile, origin + '/');
+  await ready(mobile, `${origin}/`);
   await mobile.locator('#accel').scrollIntoViewIfNeeded();
   const box = await boxOf(mobile.locator('#accel'));
   const cdp = await mobileContext.newCDPSession(mobile);
@@ -804,7 +809,7 @@ async function run() {
   const sizes = () => {
     const out = { dom: 99, where: '', canvas: 99, gate: Boolean(window.__tmGate) };
     const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
-    for (let node; (node = walker.nextNode()); ) {
+    for (let node = walker.nextNode(); node; node = walker.nextNode()) {
       const el = node.parentElement;
       if (!node.textContent?.trim() || !el) continue;
       const style = getComputedStyle(el),
@@ -950,7 +955,7 @@ async function run() {
   const fallback = await context.newPage();
   track(fallback);
   await fallback.route('**/art/**', (route) => route.fulfill({ status: 404, body: '' }));
-  await fallback.goto(origin + '/');
+  await fallback.goto(`${origin}/`);
   await fallback.waitForFunction(() => window.rrView?.snapshot);
   await fallback.clock.install();
   await fallback.getByRole('button', { name: '1 g flip-and-burn trip' }).click();
@@ -964,7 +969,7 @@ async function run() {
   // Model failure is a visible, noninteractive error state.
   const broken = await context.newPage();
   await broken.route('**/physics.wasm', (route) => route.fulfill({ status: 200, body: '' }));
-  await broken.goto(origin + '/');
+  await broken.goto(`${origin}/`);
   await broken.getByText('Rocket model unavailable — reload to retry').waitFor();
   check(
     (await broken.locator('#accel').isDisabled()) && (await broken.locator('#demo').isDisabled()),
@@ -991,7 +996,7 @@ async function run() {
       .filter((file) => file.endsWith('.jpg'))
       .sort(),
   };
-  fs.writeFileSync('docs/validation.json', JSON.stringify(result, null, 2) + '\n');
+  fs.writeFileSync('docs/validation.json', `${JSON.stringify(result, null, 2)}\n`);
   console.log(JSON.stringify(result, null, 2));
 }
 run()
