@@ -50,10 +50,10 @@ static void test_time_dilation_while_coasting(void)
 static void test_boost_preserves_the_interval(void)
 {
     double t2, x2;
-    boost(0.8, 3.0, 1.5, &t2, &x2);
+    boost(0.8, (Event){3.0, 1.5}, &t2, &x2);
     CHECK(fabs(interval2(t2, x2) - interval2(3.0, 1.5)) < 1e-12, "interval changed under boost");
     double t3, x3;
-    boost(-0.8, t2, x2, &t3, &x3);
+    boost(-0.8, (Event){t2, x2}, &t3, &x3);
     CHECK(fabs(t3 - 3.0) < 1e-12 && fabs(x3 - 1.5) < 1e-12, "inverse boost should restore the event");
 }
 

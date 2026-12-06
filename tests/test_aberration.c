@@ -90,13 +90,13 @@ static void test_against_boost(void)
     for (int k = 2; k < NBETAS; k++)
         for (int i = 0; i <= 180; i++) {
             double b = BETAS[k], th = i * PI / 180.0, w2, kx2, ky = -sin(th);
-            boost(atanh(b), 1.0, -cos(th), &w2, &kx2);
+            boost(atanh(b), (Event){1.0, -cos(th)}, &w2, &kx2);
             worstD = fmax(worstD, fabs(w2 / ab_doppler_rest(b, cos(th)) - 1.0));
             worst = fmax(worst, fabs(-kx2 / w2 - ab_cos_ship(b, cos(th))));
             worst = fmax(worst, fabs(kx2 * kx2 + ky * ky - w2 * w2)); /* still null */
             /* The emission event, a light-travel time r = 1 back along the ray, is D r away on board. */
             double t2, x2;
-            boost(atanh(b), -1.0, cos(th), &t2, &x2);
+            boost(atanh(b), (Event){-1.0, cos(th)}, &t2, &x2);
             worstR = fmax(worstR, fabs(-t2 / ab_doppler_rest(b, cos(th)) - 1.0));
         }
     CHECK(worstD < 1e-13, "D = omega' / omega from the Lorentz boost: %.3g", worstD);

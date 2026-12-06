@@ -18,8 +18,12 @@ double lorentz_gamma(const Rocket *r);
 void rocket_step(Rocket *r, double a, double dtau);
 /* Interval t^2 - x^2 between two events. */
 double interval2(double dt, double dx);
-/* Boost an event into a frame moving at rapidity phi. */
-void boost(double phi, double t, double x, double *t2, double *x2);
+/* An event: coordinate time t [yr] and position x [ly]. */
+typedef struct {
+    double t, x;
+} Event;
+/* Boost an event into a frame moving at rapidity phi; its coordinates there go to *t2 and *x2. */
+void boost(double phi, Event e, double *t2, double *x2);
 /* Relativistic velocity addition. */
 double add_velocity(double u, double v);
 

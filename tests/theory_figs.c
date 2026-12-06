@@ -50,7 +50,7 @@ static void fig_boost(void)
     double worst = 0.0, s0 = interval2(3.0, 1.5);
     for (double phi = -1.5; phi <= 1.5001; phi += 0.02, n++) {
         double t2, x2;
-        boost(phi, 3.0, 1.5, &t2, &x2);
+        boost(phi, (Event){3.0, 1.5}, &t2, &x2);
         xs[n] = (float)phi;
         ya[n] = (float)t2;
         yb[n] = (float)x2;
@@ -58,20 +58,20 @@ static void fig_boost(void)
         worst = fmax(worst, fabs(interval2(t2, x2) - s0));
     }
     double t2, x2, t3, x3;
-    boost(0.7, 3.0, 1.5, &t2, &x2);
-    boost(-0.7, t2, x2, &t3, &x3);
+    boost(0.7, (Event){3.0, 1.5}, &t2, &x2);
+    boost(-0.7, (Event){t2, x2}, &t3, &x3);
     value("interval-event", "interval t^2 - x^2 of the event (t, x) = (3, 1.5) (theory 9 - 2.25)", s0, 6.75);
     value("interval-invariance", "largest change of that interval over 151 boosts of rapidity -1.5 to 1.5 (theory 0)", worst, 0.0);
     value("boost-inverse", "distance from (3, 1.5) after a boost of 0.7 and a boost of -0.7 (theory 0)", hypot(t3 - 3.0, x3 - 1.5), 0.0);
-    boost(atanh(0.5), 3.0, 1.5, &t2, &x2);
+    boost(atanh(0.5), (Event){3.0, 1.5}, &t2, &x2);
     value("boost-rest", "x' of the event in the frame moving at 0.5: the event lies on that frame's own worldline x = 0.5 t (theory 0)", x2, 0.0);
     value("boost-proper-time", "t' of the event in that frame: the proper time along x = 0.5 t (theory sqrt(6.75))", t2, sqrt(6.75));
-    boost(0.9, 2.0, 2.0, &t2, &x2);
+    boost(0.9, (Event){2.0, 2.0}, &t2, &x2);
     value("light-stays-light", "x' / t' of an event on the light cone, (2, 2), after a boost of 0.9 (theory 1: light moves at c in every frame)", x2 / t2, 1.0);
-    boost(0.4, 1.0, 0.0, &t2, &x2);
-    boost(0.5, t2, x2, &t3, &x3);
+    boost(0.4, (Event){1.0, 0.0}, &t2, &x2);
+    boost(0.5, (Event){t2, x2}, &t3, &x3);
     double t4, x4;
-    boost(0.9, 1.0, 0.0, &t4, &x4);
+    boost(0.9, (Event){1.0, 0.0}, &t4, &x4);
     value("boosts-compose", "two boosts of rapidity 0.4 and 0.5 against one of 0.9, distance between the results (theory 0: rapidities add)", hypot(t3 - t4, x3 - x4), 0.0);
     Series s[] = {{"t'", ya, "#1f77b4"}, {"x'", yb, "#d62728"}, {"t'^2 - x'^2", yc, "#2ca02c"}};
     plot("boost.svg", "The event (t, x) = (3, 1.5) in frames of every rapidity", "rapidity of the frame", "yr, ly, yr^2", n, s, 3);
@@ -132,16 +132,16 @@ static void fig_dilation(void)
     for (double v = 0.0; v <= 0.9901; v += 0.01, n++) {
         double phi = atanh(v), t1, x1, t2, x2;
         /* Earth's worldline x = 0 and the star's x = 4.2; pick the star event simultaneous in the rocket frame with Earth's (0, 0): t = v x. */
-        boost(phi, 0.0, 0.0, &t1, &x1);
-        boost(phi, v * DEST, DEST, &t2, &x2);
+        boost(phi, (Event){0.0, 0.0}, &t1, &x1);
+        boost(phi, (Event){v * DEST, DEST}, &t2, &x2);
         xs[n] = (float)v;
         ya[n] = (float)(x2 - x1);
         yb[n] = (float)(DEST * sqrt(1.0 - v * v));
         worst = fmax(worst, fabs(t2 - t1));
     }
     double t1, x1, t2, x2;
-    boost(atanh(0.8), 0.0, 0.0, &t1, &x1);
-    boost(atanh(0.8), 0.8 * DEST, DEST, &t2, &x2);
+    boost(atanh(0.8), (Event){0.0, 0.0}, &t1, &x1);
+    boost(atanh(0.8), (Event){0.8 * DEST, DEST}, &t2, &x2);
     value("contraction-0.8", "distance Earth-star in the frame of a rocket at 0.8 c, both ends at the same rocket time (theory 4.2 x 0.6)", x2 - x1, DEST * 0.6);
     value("contraction-simultaneous", "largest difference of the two rocket-frame times used for those lengths (theory 0: measured at one instant)", worst, 0.0);
     Series c[] = {{"from boost()", ya, "#1f77b4"}, {"4.2 sqrt(1 - v^2)", yb, "#d62728"}};
@@ -173,9 +173,9 @@ static void fig_simultaneity(void)
     value("now-flip-earth-frame", "Earth time of the flip in Earth's own frame [yr] (theory sinh(a tau_half) / a)", th, t / 2.0);
     value("now-round-flip", "Earth clock gained, by the rocket's simultaneity, during the 200 steps round the flip, per year on board", (after - before) / (200.0 * rr_value(RR_DTAU)), 0.0);
     value("now-second-half", "the same averaged over the whole second half, while the rocket slows down (it has to catch up to the Earth time of the arrival)", (t - at_flip) / half, 0.0);
-    boost(atanh(0.6), 5.0, 0.0, &tb, &xb);
+    boost(atanh(0.6), (Event){5.0, 0.0}, &tb, &xb);
     double te, xe;
-    boost(atanh(0.6), 5.0 + 0.6 * 3.0, 3.0, &te, &xe);
+    boost(atanh(0.6), (Event){5.0 + 0.6 * 3.0, 3.0}, &te, &xe);
     value("now-line", "rocket-frame time difference between (5, 0) and (5 + 0.6 x 3, 3) at v = 0.6: events on the line t - t0 = v (x - x0) are simultaneous on board (theory 0)", te - tb, 0.0);
     Series s[] = {{"Earth frame", ya, "#d62728"}, {"on board: t - v x", yb, "#1f77b4"}, {"rocket's clock", yc, "#888888"}};
     plot("simultaneity.svg", "Earth's clock 'now' along the 1 g trip, by two definitions of now", "proper time on board [yr]", "years", n, s, 3);
@@ -786,7 +786,7 @@ static void fig_doppler(void)
     double worst = 0.0;
     for (int i = 0; i <= 180; i++) {
         double th = i * PI6 / 180.0, w2, k2;
-        boost(atanh(0.9), 1.0, -cos(th), &w2, &k2);
+        boost(atanh(0.9), (Event){1.0, -cos(th)}, &w2, &k2);
         worst = fmax(worst, fabs(w2 / ab_doppler_rest(0.9, cos(th)) - 1.0));
     }
     double g = ab_gamma(0.9), cnull = (1.0 - 1.0 / g) / 0.9;
@@ -860,7 +860,7 @@ static void fig_brightness(void)
         worst = fmax(worst, fabs(fig_seen(nu, D, 5800.0) / ab_planck(nu, D * 5800.0) - 1.0));
     }
     double D = sqrt(19.0), rest = fig_integral(1.0, 5800.0), moving = fig_integral(D, 5800.0), t2, x2;
-    boost(atanh(0.9), -1.0, 1.0, &t2, &x2);
+    boost(atanh(0.9), (Event){-1.0, 1.0}, &t2, &x2);
     value("planck-invariance", "largest relative difference between D^3 B(nu / D, T) and B(nu, D T), 100 D x 100 nu (theory 0: I_nu / nu^3 is invariant)", worst, 0.0);
     value("stefan-d4", "bolometric intensity of a 5800 K black body seen with D = sqrt 19 over at rest, by quadrature (theory D^4 = 361)", moving / rest, pow(D, 4.0));
     value("flux-d2", "bolometric flux of a point star: intensity D^4 times solid angle D^-2 (theory D^2 = 19)", moving / rest * ab_solid_angle(0.9, 1.0), 19.0);
