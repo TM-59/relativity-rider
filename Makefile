@@ -80,7 +80,7 @@ web: dist/physics.mjs
 	cp web/bgm/* dist/bgm/
 	mkdir -p dist/art
 	cp assets/art/* dist/art/
-	$(PYTHON) scripts/check-size.py
+	$(PYTHON) scripts/check_size.py
 
 dist/physics.mjs: src/relativity.c src/rider.c src/relativity.h src/rider.h src/courier.c src/courier.h src/courier_web.c $(GEO) $(GEO_H) $(SKY) $(SKY_H)
 	mkdir -p dist
@@ -113,7 +113,7 @@ theory-figs: theory_figs
 
 # Fails when a statement of docs/theory has no figure, a link is broken, or a referenced function or test is gone.
 theory-check:
-	$(PYTHON) scripts/theory-check.py
+	$(PYTHON) scripts/theory_check.py
 
 clean:
 	rm -f relativity-rider test_relativity test_gif test_rider test_schwarzschild test_aberration test_courier story_bench theory_figs
@@ -130,13 +130,13 @@ TM_UNIT_BINS := test_relativity test_gif test_rider test_schwarzschild test_aber
 
 .PHONY: test-unit check test-trace test-perf test-e2e tm-ctest tm-deps test-tm-unit test-tm-trace test-tm-perf test-tm-e2e
 test-unit:
-	$(TM_TEST_PYTHON) scripts/local-test.py unit
+	$(TM_TEST_PYTHON) scripts/local_test.py unit
 
 check:
-	$(TM_TEST_PYTHON) scripts/local-test.py all
+	$(TM_TEST_PYTHON) scripts/local_test.py all
 
 test-trace test-perf test-e2e:
-	$(TM_TEST_PYTHON) scripts/local-test.py $(@:test-%=%)
+	$(TM_TEST_PYTHON) scripts/local_test.py $(@:test-%=%)
 
 tm-ctest:
 	mkdir -p test-results
