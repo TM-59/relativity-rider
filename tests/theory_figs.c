@@ -215,12 +215,15 @@ static void fig_simultaneity(void)
         ya[n] = (float)t;           /* Earth's clock now, by Earth's own simultaneity */
         yb[n] = (float)(t - v * x); /* Earth's clock now, by the rocket's: the event (t - v x, 0) */
         yc[n] = (float)rr_value(RR_TAU);
-        if ((int)rr_value(RR_STEPS) == RR_DEMO_HALF - 100)
+        if ((int)rr_value(RR_STEPS) == RR_DEMO_HALF - 100) {
             before = t - v * x;
-        if ((int)rr_value(RR_STEPS) == RR_DEMO_HALF)
+        }
+        if ((int)rr_value(RR_STEPS) == RR_DEMO_HALF) {
             at_flip = t - v * x;
-        if ((int)rr_value(RR_STEPS) == RR_DEMO_HALF + 100)
+        }
+        if ((int)rr_value(RR_STEPS) == RR_DEMO_HALF + 100) {
             after = t - v * x;
+        }
         n++;
         rr_step(1);
     }
@@ -291,8 +294,9 @@ static void fig_hyperbola(void)
           worst_t, 0.0);
     value("hyperbola-v", "largest difference between v and tanh(a tau) (theory 0)", worst_v, 0.0);
     Rocket three = {0, 0, 0, 0};
-    for (int k = 0; k < 600; k++)
+    for (int k = 0; k < 600; k++) {
         rocket_step(&three, a, 0.005);
+    }
     value("after-3yr-x",
           "distance covered in 3 yr of proper time at 1 g [ly] (theory (cosh(3a) - 1) / a)",
           three.x, (cosh(3.0 * a) - 1.0) / a);
@@ -321,8 +325,9 @@ static void fig_hyperbola(void)
         rocket_step(&q, a, 0.005);
     }
     Rocket y = {0, 0, 0, 0};
-    for (int k = 0; k < 1000; k++)
+    for (int k = 0; k < 1000; k++) {
         rocket_step(&y, a, 0.001);
+    }
     value("v-after-1yr", "speed after one year on board at 1 g (theory tanh(1.0323))", velocity(&y),
           tanh(ONE_G));
     value("one-g", "ONE_G against 9.80665 m/s^2 x one Julian year / c (theory 1.03227)", ONE_G,
@@ -338,8 +343,9 @@ static void val_step(void)
     double a = ONE_G;
     Rocket one = {0, 0, 0, 0}, many = {0, 0, 0, 0}, mixed = {0, 0, 0, 0};
     rocket_step(&one, a, 2.0);
-    for (int k = 0; k < 100000; k++)
+    for (int k = 0; k < 100000; k++) {
         rocket_step(&many, a, 2.0 / 100000);
+    }
     value("step-size-x",
           "x after 2 yr at 1 g in 100000 steps against one step [ly] (exact step: 0 but for "
           "rounding)",
@@ -480,8 +486,9 @@ static void fig_demo(void)
           "steps taken by one call asking for 5000 (theory 400: one call is clamped)",
           rr_value(RR_STEPS) - 300.0, 400.0);
     rr_reset(0);
-    for (int k = 0; k < 30; k++)
+    for (int k = 0; k < 30; k++) {
         rr_step(400);
+    }
     value("manual-limit", "steps after 30 calls of 400 with no thrust (theory RR_MAX_STEPS 8000)",
           rr_value(RR_STEPS), 8000.0);
     value("manual-never-arrives", "RR_ARRIVED for a rocket that never left (theory 0)",
@@ -576,7 +583,7 @@ static void fig_geo_potential(void)
         yd[n] = (float)fmin(1.1, 1.0 + 2.0 * geo_potential((GeoField){GEO_NEWTON, 1.0, 4.2}, r));
     }
     double worst = 0.0;
-    for (int kind = 0; kind < 3; kind++)
+    for (int kind = 0; kind < 3; kind++) {
         for (double r = 2.5; r < 60.0; r += 0.37) {
             double e = 1e-5 * r, num = -(geo_potential((GeoField){kind, 1.0, 4.0}, r + e) -
                                          geo_potential((GeoField){kind, 1.0, 4.0}, r - e)) /
@@ -584,6 +591,7 @@ static void fig_geo_potential(void)
             worst = fmax(worst, fabs(num - geo_force((GeoField){kind, 1.0, 4.0}, r)) /
                                     fmax(1e-3, fabs(geo_force((GeoField){kind, 1.0, 4.0}, r))));
         }
+    }
     value("potential-force",
           "largest relative gap between geo_force and -dV/dr by central differences, 3 kinds, r = "
           "2.5..60 (theory 0, up to the difference error)",
@@ -646,9 +654,11 @@ static void fig_geo_circular(void)
 static void fig_geo_isco(void)
 {
     double rmin = 50.0;
-    for (double x = 3.01; x < 50.0; x += 0.0001)
-        if (geo_circular_L(1.0, x) < geo_circular_L(1.0, rmin))
+    for (double x = 3.01; x < 50.0; x += 0.0001) {
+        if (geo_circular_L(1.0, x) < geo_circular_L(1.0, rmin)) {
             rmin = x;
+        }
+    }
     value("isco-scan",
           "radius of the least angular momentum among circular orbits, scanned in steps of 1e-4 M "
           "(theory 6M)",
@@ -722,8 +732,10 @@ static void fig_geo_light(void)
     }
     Ring rings[] = {{"horizon 2M", 2.0, "#111111", 1}, {"photon sphere 3M", 3.0, "#cc79a7", 0}};
     if (svg_xy(path("light.svg"),
-               (XYFrame){"Light passing a black hole (b_c = 5.196 M)", "M", 16.0}, s, 6, rings, 2))
+               (XYFrame){"Light passing a black hole (b_c = 5.196 M)", "M", 16.0}, s, 6, rings,
+               2)) {
         exit(1);
+    }
     double best = 0.0, at = 0.0;
     for (double r = 2.1; r < 10.0; r += 1e-5) {
         double v = geo_potential((GeoField){GEO_LIGHT, 1.0, 1.0}, r);
@@ -740,8 +752,9 @@ static void fig_geo_light(void)
     double turns[2];
     for (int side = 0; side < 2; side++) {
         Orbit o = light_from(geo_critical_b(1.0) * (side ? 1.001 : 0.999), 40.0);
-        for (int k = 0; k < 400000 && o.state == GEO_MOVING && !(o.pr > 0.0 && o.r > 40.0); k++)
+        for (int k = 0; k < 400000 && o.state == GEO_MOVING && !(o.pr > 0.0 && o.r > 40.0); k++) {
             geo_step(&o, 0.01);
+        }
         turns[side] = side ? o.phi : o.state;
     }
     value("light-below", "state of light with b = 0.999 b_c (theory 1: captured)", turns[0], 1.0);
@@ -872,8 +885,9 @@ static void fig_geo_precession(void)
     Ring rings[] = {{"horizon 2M", 2.0, "#111111", 1}, {"innermost stable 6M", 6.0, "#009e73", 0}};
     if (svg_xy(path("rosette.svg"),
                (XYFrame){"Periapsis 10 M, apoapsis 30 M: three orbits", "M", 32.0}, xy, 2, rings,
-               2))
+               2)) {
         exit(1);
+    }
 }
 
 /* S26: clocks near the hole. */
@@ -885,8 +899,9 @@ static void fig_geo_clocks(void)
         Orbit o;
         geo_init(&o, GEO_MASSIVE, 1.0, geo_circular_L(1.0, r), r, 0.0);
         double h = 2.0 * 3.14159265358979323846 * pow(r, 1.5) / 400.0;
-        for (int k = 0; k < 400; k++)
+        for (int k = 0; k < 400; k++) {
             geo_step(&o, h);
+        }
         double v = geo_local_speed(1.0, r);
         Rocket local = {0.0, 0.0, 0.0, atanh(v)};
         worst = fmax(worst, fabs(o.s / o.t - geo_static_rate(1.0, r) / lorentz_gamma(&local)));
@@ -928,8 +943,9 @@ static void fig_geo_fall(void)
     for (int k = 0; k < 1000000 && o.state == GEO_MOVING; k++) {
         Orbit before = o;
         geo_step(&o, 1e-3);
-        if (before.r > 3.0 && o.r <= 3.0)
+        if (before.r > 3.0 && o.r <= 3.0) {
             tau3 = before.s + 1e-3 * (before.r - 3.0) / (before.r - o.r);
+        }
         if (k % 40 == 0 && n < MAXN) {
             xs[n] = (float)o.r;
             ya[n] = (float)o.s;
@@ -979,10 +995,11 @@ static void fig_geo_order(void)
                     double mid = 0.5 * (lo + hi);
                     at = before;
                     geo_leapfrog(&at, mid);
-                    if (at.pr < 0.0)
+                    if (at.pr < 0.0) {
                         lo = mid;
-                    else
+                    } else {
                         hi = mid;
+                    }
                 }
                 phi = at.phi;
                 break;
@@ -1044,8 +1061,9 @@ static void fig_geo_newton(void)
 static void val_geo_adapter(void)
 {
     so_reset(0, 20.0, 4.2);
-    for (int i = 0; i < 100; i++)
+    for (int i = 0; i < 100; i++) {
         so_step(SO_CALL_MAX);
+    }
     value("adapter-precession",
           "measured turn per lap after 200000 steps from r0 = 20, L = 4.2 [rad] (theory the "
           "elliptic integral)",
@@ -1053,15 +1071,17 @@ static void val_geo_adapter(void)
     value("adapter-drift", "largest abs(H / H0 - 1) over those steps (theory 0)",
           so_value(SO_DRIFT), 0.0);
     so_reset(1, 0.0, 6.0);
-    for (int i = 0; i < 10 && so_value(SO_STATE) == SO_MOVING; i++)
+    for (int i = 0; i < 10 && so_value(SO_STATE) == SO_MOVING; i++) {
         so_step(SO_CALL_MAX);
+    }
     value("adapter-deflection",
           "light b = 6: angle gained inside 30 M over the straight line, integrated [rad] (theory "
           "the quadrature)",
           so_value(SO_DEFLECT), so_value(SO_DEFLECT_INNER));
     so_reset(0, 40.0, 3.2);
-    for (int i = 0; i < 100 && so_value(SO_STATE) == SO_MOVING; i++)
+    for (int i = 0; i < 100 && so_value(SO_STATE) == SO_MOVING; i++) {
         so_step(SO_CALL_MAX);
+    }
     value("adapter-plunge",
           "state of r0 = 40, L = 3.2 < sqrt 12 (theory 1: captured), while Newton's orbit stays",
           so_value(SO_STATE) + so_value(SO_NSTATE), 1.0);
@@ -1085,8 +1105,9 @@ static void fig_aberration(void)
     double worst = 0.0, worst0 = 0.0;
     for (int i = 0; i <= 2000; i++) {
         double c = -1.0 + i / 1000.0;
-        for (double b = 0.1; b < 0.9951; b += 0.1)
+        for (double b = 0.1; b < 0.9951; b += 0.1) {
             worst = fmax(worst, fabs(ab_cos_rest(b, ab_cos_ship(b, c)) - c));
+        }
         worst0 = fmax(worst0, fabs(ab_cos_ship(1e-12, c) - c));
     }
     value("ab-90-0.5",
@@ -1124,13 +1145,15 @@ static void fig_aberration_rapidity(void)
     double th = PI6 / 3.0,
            shift = log(tan(0.5 * acos(ab_cos_ship(0.9, cos(th))))) - log(tan(0.5 * th)),
            worst = 0.0;
-    for (double b1 = -0.9; b1 <= 0.91; b1 += 0.3)
-        for (double b2 = -0.6; b2 <= 0.91; b2 += 0.5)
+    for (double b1 = -0.9; b1 <= 0.91; b1 += 0.3) {
+        for (double b2 = -0.6; b2 <= 0.91; b2 += 0.5) {
             for (int i = 0; i <= 100; i++) {
                 double c = -1.0 + i / 50.0;
                 worst = fmax(worst, fabs(ab_cos_ship(b2, ab_cos_ship(b1, c)) -
                                          ab_cos_ship(add_velocity(b1, b2), c)));
             }
+        }
+    }
     value("ab-shift",
           "ln tan(theta'/2) - ln tan(theta/2) at theta = 60 deg, beta 0.9 (theory -atanh 0.9)",
           shift, -atanh(0.9));
@@ -1207,12 +1230,14 @@ static void fig_star_density(void)
     }
     enum { N = 20000 };
     double sum = ab_solid_angle(0.99, -1.0) + ab_solid_angle(0.99, 1.0), h = 2.0 / N;
-    for (int i = 1; i < N; i++)
+    for (int i = 1; i < N; i++) {
         sum += (i % 2 ? 4.0 : 2.0) * ab_solid_angle(0.99, -1.0 + i * h);
+    }
     sv_reset(0.9);
     int inside = 0;
-    for (int i = 0; i < SV_STARS_MAX; i++)
+    for (int i = 0; i < SV_STARS_MAX; i++) {
         inside += sv_star(i, SV_COS_SHIP) >= 0.9 - 1e-12;
+    }
     value("solid-jacobian",
           "largest relative difference between d cos theta' / d cos theta (finite differences) and "
           "1 / D^2 at 0.9 c (theory 0)",
@@ -1248,8 +1273,9 @@ static double fig_integral(double D, double T)
 {
     enum { N = 200000 };
     double top = 40.0 * D * T / AB_C2, h = top / N, sum = fig_seen(top, D, T);
-    for (int i = 1; i < N; i++)
+    for (int i = 1; i < N; i++) {
         sum += (i % 2 ? 4.0 : 2.0) * fig_seen(i * h, D, T);
+    }
     return sum * h / 3.0;
 }
 
@@ -1315,18 +1341,20 @@ static void fig_colour(void)
             best = r;
             bd = D;
         }
-        if (D > bd && r < 1.0 && back == 0.0)
+        if (D > bd && r < 1.0 && back == 0.0) {
             back = D;
+        }
     }
     double a = 50.0, b = 3000.0, g = 0.5 * (sqrt(5.0) - 1.0), T = 5800.0;
     for (int i = 0; i < 200; i++) {
         double x1 = b - g * (b - a), x2 = a + g * (b - a);
         double f1 = 1.0 / (pow(x1, 5.0) * expm1(AB_C2 / (x1 * T))),
                f2 = 1.0 / (pow(x2, 5.0) * expm1(AB_C2 / (x2 * T)));
-        if (f1 > f2)
+        if (f1 > f2) {
             b = x2;
-        else
+        } else {
             a = x1;
+        }
     }
     double rgb[3];
     ab_colour(6500.0, rgb);
