@@ -20,6 +20,6 @@ tm_check("test_schwarzschild [REQ-black-hole-orbits]" "unit;trace" ./test_schwar
 tm_check("test_aberration [REQ-aberration]" "unit;trace" ./test_aberration)
 tm_check("test_courier [REQ-courier]" "unit;trace" ./test_courier)
 tm_check("story_bench --check [REQ-courier]" "unit;trace" ./story_bench --check docs/narrative)
-tm_check("theory-check" "unit" ${TM_PYTHON} scripts/theory-check.py)
+tm_check("theory-check" "unit" ${TM_PYTHON} scripts/theory_check.py)
 tm_check("bench" "perf" ${TM_MAKE} -j1 bench)
 tm_check("smoke" "e2e" ${TM_MAKE} -j1 smoke)
