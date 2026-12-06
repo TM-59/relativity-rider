@@ -185,7 +185,7 @@ int main(void)
         for (const char *c = text; (c = strstr(c, "\"quiet\": [")); c++) assert(strncmp(c, all, sizeof all - 1) == 0);
         printf("[order] %d seeds: pad .. home in the designed order; both endings reached\n", seeds);
         RunResult r;
-        run_trip(play_key(3), CE_ALL, 1, 0, &r);
+        run_trip((TripJob){play_key(3), CE_ALL, 1, 0}, &r);
         assert(r.completed && r.order_len == CS_COUNT && r.ending == 0 && r.quiet[CS_DUST] && r.quiet[CS_STAR] && r.quiet[CS_SILENCE]);
         for (int k = 0; k < CS_COUNT; k++) assert(r.order[k] == DESIGN[k]);
     }
