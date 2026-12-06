@@ -31,13 +31,13 @@ export const UI = {
       'back to the Midway buoy',
       'the last leg home',
     ],
-    leg: (n, name) => `Leg ${n} of 5 · ${name}`,
+    leg: (/** @type {number} */ n, /** @type {string} */ name) => `Leg ${n} of 5 · ${name}`,
     turnNow: 'Oren: “Turn now.”',
-    holding: (left) => `Holding on the marker · ${left.toFixed(1)} yr left`,
+    holding: (/** @type {number} */ left) => `Holding on the marker · ${left.toFixed(1)} yr left`,
     drifting: 'Engine dead · drifting until help comes',
     burning: 'Burning toward the marker',
     braking: 'Braking',
-    coasting: (v) => `Coasting at ${Math.abs(v).toFixed(2)} c`,
+    coasting: (/** @type {number} */ v) => `Coasting at ${Math.abs(v).toFixed(2)} c`,
     onMark: 'On the marker',
     banners: ['', 'MARKER REACHED', 'RESCUED · A FAILURE', 'THE CLAMP GLANCED OFF · A FAILURE'],
     engineOn: 'Engine on · 1 g',
@@ -45,7 +45,7 @@ export const UI = {
     engineOff: 'Engine off · coasting',
     engineDead: 'Engine dead · drifting',
     goal: 'Hold Burn toward the marker. When Oren calls “turn now” — or the brake distance reaches the distance left — let go and hold Brake. You stop on the marker within 0.05 ly, slower than 0.05 c.',
-    clocks: (tau, t) =>
+    clocks: (/** @type {number} */ tau, /** @type {number} */ t) =>
       `Vela's clock: ${tau.toFixed(2)} yr. Oren's clock: ${t.toFixed(2)} yr. Between them: ${(t - tau).toFixed(2)} yr.`,
     restart: 'Fly it again',
     toObservatory: 'Back to free flight',
@@ -80,13 +80,13 @@ export const UI = {
       '中間ブイへ戻る',
       '家までの最後の区間',
     ],
-    leg: (n, name) => `区間 ${n}/5 · ${name}`,
+    leg: (/** @type {number} */ n, /** @type {string} */ name) => `区間 ${n}/5 · ${name}`,
     turnNow: 'オレン「いま、反転」',
-    holding: (left) => `目標の上で待機中 · 残り ${left.toFixed(1)} 年`,
+    holding: (/** @type {number} */ left) => `目標の上で待機中 · 残り ${left.toFixed(1)} 年`,
     drifting: 'エンジン停止 · 救助が来るまで漂流中',
     burning: '目標へ噴射中',
     braking: '制動中',
-    coasting: (v) => `慣性飛行 ${Math.abs(v).toFixed(2)} c`,
+    coasting: (/** @type {number} */ v) => `慣性飛行 ${Math.abs(v).toFixed(2)} c`,
     onMark: '目標の上',
     banners: ['', '目標に到着', '救助された · 失敗 1 回', 'クランプが外れた · 失敗 1 回'],
     engineOn: 'エンジン作動 · 1 g',
@@ -94,7 +94,7 @@ export const UI = {
     engineOff: 'エンジン停止 · 慣性飛行',
     engineDead: 'エンジン停止 · 漂流中',
     goal: '目標へ向けて「噴射」を押し続ける。オレンが「いま、反転」と言ったら — あるいは制動距離が残りの距離に届いたら — 手を離して「制動」を押す。目標から 0.05 光年以内、0.05 c 未満で止まれば到着。',
-    clocks: (tau, t) =>
+    clocks: (/** @type {number} */ tau, /** @type {number} */ t) =>
       `ヴェラの時計: ${tau.toFixed(2)} 年。オレンの時計: ${t.toFixed(2)} 年。二人の差: ${(t - tau).toFixed(2)} 年。`,
     restart: 'もう一度飛ぶ',
     toObservatory: '自由飛行に戻る',
@@ -102,6 +102,14 @@ export const UI = {
 };
 
 // who: 'oren' | 'vela' | 'hask' | '' (narration). Lines with `when` show only on that path.
+/** @typedef {{en: string, ja: string}} Words */
+/** @typedef {'oren' | 'vela' | 'hask' | ''} Who */
+/** @typedef {[Who, Words] | [Who, Words, 'calibrated' | 'uncalibrated']} Line */
+/**
+ * A scene of the story; `endings` replaces the lines at Home (one list per ending).
+ * @typedef {{id: string, title: Words, heavy?: boolean, lines?: Line[], endings?: Words[][], note?: Words, options: Words[]}} Scene
+ */
+/** @type {Scene[]} */
 export const SCENES = [
   {
     id: 'pad',
