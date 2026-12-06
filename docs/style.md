@@ -55,6 +55,11 @@ clang-tidy は glibc に無い Annex K の関数(`fprintf_s` など)を求める
 #33 は件数が多いが大半が DOM の要素の null と注釈の無い変数(TS7005・TS2531・TS18047)で、要素を引く関数 1 つと JSDoc で直せる量と見て分けない。
 C の #39〜#43 の件数は各 Issue で数える(#43 の theory_figs.c は clang-format 475・clang-tidy 68)。
 
+#43 の診断(2026-12-06、#39〜#42 の後の m78/style-c42。生ログは git 管理外の `test-results/style-c43/`): `tests/theory_figs.c`(34 関数)は
+clang-format 477 か所、clang-tidy 68 件(readability-braces-around-statements 29・bugprone-float-loop-counter 19・
+clang-analyzer FloatLoopCounter 12・cert-err33-c 7・bugprone-easily-swappable-parameters 1)、cc 0。
+変更が 300 行を超えるので、機械的な整形と波括弧を #56、残る 39 件(浮動小数の for 15 関数・戻り値 4 関数・periapsis の引数)を #57 に分けた。
+
 ## 振る舞いの一致の確かめ方
 
 - C: `make test`(CI と同じ)と、直す前後で端末版・試験・bench の全出力(`--headless`・`--gif`・`--orbit`・`--sky`・`--trace` 3 本・`theory_figs`・`story_bench` の JSON、各試験の stdout)を `cmp` で比べる。
@@ -72,3 +77,9 @@ C の #39〜#43 の件数は各 Issue で数える(#43 の theory_figs.c は cla
 | #34 | web/orbits.mjs・web/sky.mjs・web/story.mjs | Biome 7 / tsc 256 | 0 / 0 | 同上。これで tsc --checkJs は全体で 0 |
 | #37 | aberration・courier・courier_web・gif(.c/.h) | clang-format 349 / clang-tidy 119 | 0 / 0 | 端末版・試験・bench・theory_figs の全出力 57 ファイル(CSV・SVG・GIF・物語の 3 表・各試験の stdout)が diff -r で同じ。make smoke も同じ。引数の取り違えは CourierInput・AbBand、gif は姉妹の repo の同じ符号化器の直しと同じ差分 |
 | #38 | main・orbit・relativity・render(.c/.h)・rider.c | clang-format 285 / clang-tidy 110 | 0 / 0 | 同上。_POSIX_C_SOURCE は Makefile の POSIX に移した。Event・RenderTrail・OrbitStart(so_reset の外向きの形は WASM のため数のまま) |
+| #39 | rider.h・schwarzschild・skyview・svg(.c/.h)・courier_policy.h | clang-format 272 / clang-tidy 98 | 0 / 0 | 全出力 57 ファイルが diff -r で同じ。make smoke 160 checks で origin/main と同じ。GeoField・GeoApsides・URange・Direction・MapPoint・PlotLabels・XYFrame、XYSeries は詰め物の無い順 |
+| #40 | courier_run.h・story_bench.c・test_aberration.c | clang-format 254 / clang-tidy 95 | 0 / 0 | 同上(試験だけ)。TripJob・Choices、3 つの表は書き込みの失敗で exit 1、浮動小数の for は同じ増分の while |
+| #41 | test_courier・test_gif・test_relativity・test_rider | clang-format 205 / clang-tidy 87 | 0 / 0 | 同上。test_gif の雑音は試験の中の線形合同の列(どの C ライブラリでも同じ画素) |
+| #42 | test_schwarzschild.c | clang-format 103 / clang-tidy 32 | 0 / 0 | 同上。Stepping |
+| #56 | theory_figs.c(整形と波括弧) | clang-format 477 / clang-tidy 29 | 0 / 0 | 28 図と値の表を含む全出力 57 ファイルが diff -r で同じ |
+| #57 | theory_figs.c(残り) | clang-tidy 39 | 0 | 同上。values.md の書き込みの失敗で exit 1。これで clang-tidy は全体で 0 |
