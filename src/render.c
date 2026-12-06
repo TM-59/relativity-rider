@@ -29,13 +29,17 @@ size_t render_frame(const Rocket *r, const Rocket *trail, int trail_len, double 
     }
     double t_top = r->t + ROCKET_ROW * YR_PER_ROW,
            t_bottom = r->t - (RENDER_ROWS - 1 - ROCKET_ROW) * YR_PER_ROW;
-    for (double t = t_bottom; t <= t_top; t += YR_PER_ROW / 2.0) {
+    /* Half-row steps from the bottom row, accumulated as before (not an integer loop: the same
+     * rounding of every step keeps the frame byte for byte). */
+    double t = t_bottom;
+    while (t <= t_top) {
         put(g, r, 0.0, t, '|');
         put(g, r, dest_x, t, '#');
         if (t > 0.0) {
             put(g, r, t, t, '/');
             put(g, r, -t, t, '\\');
         }
+        t += YR_PER_ROW / 2.0;
     }
     for (int i = 0; i < trail_len; i++) {
         put(g, r, trail[i].x, trail[i].t, '.');
