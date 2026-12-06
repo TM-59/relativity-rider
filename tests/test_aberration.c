@@ -67,8 +67,9 @@ static void test_identity_and_round_trip(void)
             /* The two forms of D agree, and going back multiplies by 1 / D. */
             worstD2 = fmax(worstD2, fabs(ab_doppler_ship(b, cs) / ab_doppler_rest(b, c) - 1.0));
             worstD2 = fmax(worstD2, fabs(ab_doppler_rest(b, c) * ab_doppler_rest(-b, cs) - 1.0));
-            if (c > -0.999 && c < 0.999)
+            if (c > -0.999 && c < 0.999) {
                 worstT = fmax(worstT, fabs(cos(ab_theta_ship(b, acos(c))) - cs));
+            }
         }
     }
     CHECK(worst0 < 2e-12 && worstD < 2e-12, "beta -> 0 is the identity: %.3g, %.3g", worst0,
@@ -82,8 +83,8 @@ static void test_composition(void)
 {
     /* Two boosts along the same line compose like velocities: the aberrations compose likewise. */
     double worst = 0.0, worstD = 0.0;
-    for (double b1 = -0.9; b1 <= 0.91; b1 += 0.3)
-        for (double b2 = -0.6; b2 <= 0.91; b2 += 0.5)
+    for (double b1 = -0.9; b1 <= 0.91; b1 += 0.3) {
+        for (double b2 = -0.6; b2 <= 0.91; b2 += 0.5) {
             for (int i = 0; i <= 100; i++) {
                 double c = -1.0 + i / 50.0, b = add_velocity(b1, b2);
                 worst = fmax(worst, fabs(ab_cos_ship(b2, ab_cos_ship(b1, c)) - ab_cos_ship(b, c)));
@@ -92,6 +93,8 @@ static void test_composition(void)
                                      ab_doppler_rest(b, c) -
                                  1.0));
             }
+        }
+    }
     CHECK(worst < 1e-14 && worstD < 1e-14,
           "aberration and D compose like velocity addition: %.3g %.3g", worst, worstD);
 }
@@ -102,7 +105,7 @@ static void test_against_boost(void)
      * 4-momentum omega (1, -cos theta, -sin theta). The Lorentz boost of src/relativity.c gives
      * omega' and k'_x. */
     double worst = 0.0, worstD = 0.0, worstR = 0.0;
-    for (int k = 2; k < NBETAS; k++)
+    for (int k = 2; k < NBETAS; k++) {
         for (int i = 0; i <= 180; i++) {
             double b = BETAS[k], th = i * PI / 180.0, w2, kx2, ky = -sin(th);
             boost(atanh(b), (Event){1.0, -cos(th)}, &w2, &kx2);
@@ -115,6 +118,7 @@ static void test_against_boost(void)
             boost(atanh(b), (Event){-1.0, cos(th)}, &t2, &x2);
             worstR = fmax(worstR, fabs(-t2 / ab_doppler_rest(b, cos(th)) - 1.0));
         }
+    }
     CHECK(worstD < 1e-13, "D = omega' / omega from the Lorentz boost: %.3g", worstD);
     CHECK(worst < 1e-12, "aberration from the boosted wave vector: %.3g", worst);
     CHECK(worstR < 1e-13, "the distance to the emission event becomes D r: %.3g", worstR);
@@ -125,18 +129,20 @@ static void test_solid_angle_and_counts(void)
     /* d cos theta' / d cos theta = 1 / D^2 (central differences), and the sky still adds up to 4
      * pi. */
     double worst = 0.0;
-    for (int k = 2; k < NBETAS - 1; k++)
+    for (int k = 2; k < NBETAS - 1; k++) {
         for (int i = 1; i < 200; i++) {
             double b = BETAS[k], c = -1.0 + i / 100.0, h = 1e-6;
             double fd = (ab_cos_ship(b, c + h) - ab_cos_ship(b, c - h)) / (2.0 * h);
             worst = fmax(worst, fabs(fd / ab_solid_angle(b, c) - 1.0));
         }
+    }
     CHECK(worst < 1e-6, "dOmega'/dOmega = 1/D^2 against finite differences: %.3g", worst);
     for (int k = 0; k < NBETAS; k++) {
         enum { N = 20000 };
         double b = BETAS[k], sum = ab_solid_angle(b, -1.0) + ab_solid_angle(b, 1.0), h = 2.0 / N;
-        for (int i = 1; i < N; i++)
+        for (int i = 1; i < N; i++) {
             sum += (i % 2 ? 4.0 : 2.0) * ab_solid_angle(b, -1.0 + i * h);
+        }
         CHECK(fabs(sum * h / 3.0 - 2.0) < 1e-7,
               "integral of dOmega' over the sky is 4 pi at beta %g: %.12g", b,
               2.0 * PI * sum * h / 3.0);
@@ -153,8 +159,9 @@ static void test_solid_angle_and_counts(void)
               "ahead at beta %g: %g stars, expected %g", b, sv_value(SV_FORWARD),
               sv_value(SV_FORWARD_EXPECTED));
         int inside = 0;
-        for (int i = 0; i < SV_STARS_MAX; i++)
+        for (int i = 0; i < SV_STARS_MAX; i++) {
             inside += sv_star(i, SV_COS_SHIP) >= b - 1e-12;
+        }
         CHECK(inside == (int)sv_value(SV_REST_FORWARD),
               "the cone acos(beta) holds the stars of the rest-frame front half (%d vs %g)", inside,
               sv_value(SV_REST_FORWARD));
@@ -166,8 +173,9 @@ static double integrate(double (*f)(double, double, double), double a1, double a
                         int n)
 {
     double h = top / n, sum = f(0.0, a1, a2) + f(top, a1, a2);
-    for (int i = 1; i < n; i++)
+    for (int i = 1; i < n; i++) {
         sum += (i % 2 ? 4.0 : 2.0) * f(i * h, a1, a2);
+    }
     return sum * h / 3.0;
 }
 static double seen(double nu, double D, double T) { return D * D * D * ab_planck(nu / D, T); }
@@ -176,11 +184,12 @@ static void test_intensity_powers(void)
 {
     /* I_nu / nu^3 is invariant: the shifted black body at T is the black body at D T. */
     double worst = 0.0;
-    for (int k = 2; k < NBETAS; k++)
+    for (int k = 2; k < NBETAS; k++) {
         for (int i = 1; i <= 100; i++) {
             double D = ab_doppler_rest(BETAS[k], -1.0 + i / 50.0), nu = i * 4e-5, T = 5800.0;
             worst = fmax(worst, fabs(seen(nu, D, T) / ab_planck(nu, D * T) - 1.0));
         }
+    }
     CHECK(worst < 1e-12, "D^3 B(nu/D, T) = B(nu, D T): %.3g", worst);
     /* Bolometric intensity D^4 (Stefan), flux of a point star D^2, over the whole spectrum. */
     for (int k = 2; k < NBETAS; k++) {
@@ -201,8 +210,9 @@ static void test_intensity_powers(void)
         enum { N = 40000 };
         double a = 1.0 / AB_BAND_HI, b = 1.0 / AB_BAND_LO, h = (b - a) / N,
                sum = ab_planck(a, T) + ab_planck(b, T);
-        for (int i = 1; i < N; i++)
+        for (int i = 1; i < N; i++) {
             sum += (i % 2 ? 4.0 : 2.0) * ab_planck(a + i * h, T);
+        }
         CHECK(fabs(ab_band(T, AB_VISIBLE) / (sum * h / 3.0) - 1.0) < 1e-10,
               "visible band with 400 Simpson intervals at %g K", T);
     }
@@ -223,10 +233,11 @@ static void test_wien_and_colour(void)
         double a = 50.0, b = 3000.0, g = 0.5 * (sqrt(5.0) - 1.0);
         for (int i = 0; i < 200; i++) {
             double x1 = b - g * (b - a), x2 = a + g * (b - a);
-            if (planck_lambda(x1, T) > planck_lambda(x2, T))
+            if (planck_lambda(x1, T) > planck_lambda(x2, T)) {
                 b = x2;
-            else
+            } else {
                 a = x1;
+            }
         }
         CHECK(fabs(0.5 * (a + b) / ab_peak_nm(T) - 1.0) < 1e-7,
               "peak of B_lambda at %g K: %.6f nm vs %.6f", T, 0.5 * (a + b), ab_peak_nm(T));
@@ -248,9 +259,11 @@ static void test_adapter(void)
           "bad beta is refused");
     sv_reset(0.0);
     double worst = 0.0;
-    for (int i = 0; i < SV_STARS_MAX; i++)
-        for (int f = 0; f < 2; f++)
+    for (int i = 0; i < SV_STARS_MAX; i++) {
+        for (int f = 0; f < 2; f++) {
             worst = fmax(worst, fabs(sv_star(i, SV_X0 + f) - sv_star(i, SV_X + f)));
+        }
+    }
     CHECK(worst == 0.0 && sv_value(SV_FORWARD) == sv_value(SV_REST_FORWARD) &&
               sv_value(SV_FLUX_SHIP) == sv_value(SV_FLUX_REST),
           "at rest the window shows the rest-frame sky");
@@ -297,26 +310,36 @@ static const int TRACE_ANGLES[] = {0, 45, 90, 135, 180};
 static void trace(void)
 {
     printf("beta");
-    for (int f = 0; f < SV_FIELDS; f++)
+    for (int f = 0; f < SV_FIELDS; f++) {
         printf(",f%d", f);
-    for (int s = 0; s < 3; s++)
-        for (int f = 0; f < SV_STAR_FIELDS; f++)
+    }
+    for (int s = 0; s < 3; s++) {
+        for (int f = 0; f < SV_STAR_FIELDS; f++) {
             printf(",s%d_%d", TRACE_STARS[s], f);
-    for (int a = 0; a < 5; a++)
-        for (int c = 0; c < SV_CURVES; c++)
+        }
+    }
+    for (int a = 0; a < 5; a++) {
+        for (int c = 0; c < SV_CURVES; c++) {
             printf(",c%d_%d", TRACE_ANGLES[a], c);
+        }
+    }
     printf("\n");
     for (int k = 0; k < 5; k++) {
         sv_reset(TRACE_BETAS[k]);
         printf("%.17g", TRACE_BETAS[k]);
-        for (int f = 0; f < SV_FIELDS; f++)
+        for (int f = 0; f < SV_FIELDS; f++) {
             printf(",%.17g", sv_value(f));
-        for (int s = 0; s < 3; s++)
-            for (int f = 0; f < SV_STAR_FIELDS; f++)
+        }
+        for (int s = 0; s < 3; s++) {
+            for (int f = 0; f < SV_STAR_FIELDS; f++) {
                 printf(",%.17g", sv_star(TRACE_STARS[s], f));
-        for (int a = 0; a < 5; a++)
-            for (int c = 0; c < SV_CURVES; c++)
+            }
+        }
+        for (int a = 0; a < 5; a++) {
+            for (int c = 0; c < SV_CURVES; c++) {
                 printf(",%.17g", sv_curve(TRACE_ANGLES[a], c));
+            }
+        }
         printf("\n");
     }
 }
