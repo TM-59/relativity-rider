@@ -70,6 +70,6 @@ with top speed $\tanh a\tau_{half}$ and top Lorentz factor $1 + aD/2$ at the fli
 
 ## References
 
-- M. Born, "Die Theorie des starren Elektrons in der Kinematik des Relativitätsprinzips", *Annalen der Physik* 30, 1–56, 1909.
-- C. W. Misner, K. S. Thorne, J. A. Wheeler, *Gravitation*, W. H. Freeman, 1973.
-- W. Rindler, *Relativity: Special, General, and Cosmological*, 2nd ed., Oxford University Press, 2006.
+- M. Born, "Die Theorie des starren Elektrons in der Kinematik des Relativitätsprinzips", _Annalen der Physik_ 30, 1–56, 1909.
+- C. W. Misner, K. S. Thorne, J. A. Wheeler, _Gravitation_, W. H. Freeman, 1973.
+- W. Rindler, _Relativity: Special, General, and Cosmological_, 2nd ed., Oxford University Press, 2006.

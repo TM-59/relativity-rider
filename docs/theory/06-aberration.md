@@ -90,14 +90,14 @@ $$\frac{I_\nu}{\nu^3} = \frac{I'_{\nu'}}{\nu'^3} \;\Rightarrow\; I'_{\nu'}(\nu')
 
 What a star looks like then depends on which quantity is meant. The powers used on this page:
 
-| Quantity | Factor | Why |
-|---|---|---|
-| specific intensity at the shifted frequency | $D^3$ | the invariant $I_\nu/\nu^3$ |
-| bolometric intensity (surface brightness) | $D^4$ | one more $D$ from $d\nu' = D\,d\nu$ |
-| solid angle of a patch, or of a star's disc | $D^{-2}$ | S34 |
-| bolometric flux of a **point star at rest**, seen by the moving ship | $D^2$ | intensity times solid angle, $D^4 \cdot D^{-2}$ |
-| the same written with the distance measured on board, $r' = D\,r$ | $D^4$ (at fixed $r'$) | $D^2/r^2 = D^4/r'^2$ |
-| flux density of a power-law spectrum $F_\nu \propto \nu^{-\alpha}$ at a fixed observed frequency | $D^{1+\alpha}$ | $F'_{\nu'}(\nu') = D\,F_\nu(\nu'/D)$ |
+| Quantity                                                                                         | Factor                | Why                                             |
+| ------------------------------------------------------------------------------------------------ | --------------------- | ----------------------------------------------- |
+| specific intensity at the shifted frequency                                                      | $D^3$                 | the invariant $I_\nu/\nu^3$                     |
+| bolometric intensity (surface brightness)                                                        | $D^4$                 | one more $D$ from $d\nu' = D\,d\nu$             |
+| solid angle of a patch, or of a star's disc                                                      | $D^{-2}$              | S34                                             |
+| bolometric flux of a **point star at rest**, seen by the moving ship                             | $D^2$                 | intensity times solid angle, $D^4 \cdot D^{-2}$ |
+| the same written with the distance measured on board, $r' = D\,r$                                | $D^4$ (at fixed $r'$) | $D^2/r^2 = D^4/r'^2$                            |
+| flux density of a power-law spectrum $F_\nu \propto \nu^{-\alpha}$ at a fixed observed frequency | $D^{1+\alpha}$        | $F'_{\nu'}(\nu') = D\,F_\nu(\nu'/D)$            |
 
 The often-quoted $D^3$ and $D^4$ for a point source belong to a moving **source** (a steady jet and a discrete blob, flux densities $D^{2+\alpha}$ and $D^{3+\alpha}$) with the distance taken in the observer's frame; for the rider moving through resting stars at a given distance in the stars' frame, the bolometric flux grows as $D^2$. The program uses $D^2$ (through the visible band, S36).
 

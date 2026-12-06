@@ -164,10 +164,14 @@ test-tm-e2e: tm-ctest tm-deps
 # C: clang-format, clang-tidy (.clang-tidy) and the compiler with -Wall -Wextra -Wpedantic -Werror.
 # Python (scripts/*.py): Ruff format, Ruff with every rule, mypy strict. These are pinned by uv.lock.
 # JavaScript, CSS, HTML, JSON: Biome (recommended rules, warnings fail) and tsc --checkJs strict,
-# pinned by package-lock.json. TIDY_EXTRA passes -isystem paths when the C library headers are elsewhere.
+# pinned by package-lock.json. Markdown and YAML: Prettier, markdownlint-cli2 (package-lock.json) and
+# yamllint (uv.lock); a symlink (AGENTS.md -> CLAUDE.md) is checked through its target.
+# TIDY_EXTRA passes -isystem paths when the C library headers are elsewhere.
 RUN        = uv run --locked
 STYLE_C    = $(shell git ls-files '*.c' '*.h')
 STYLE_TU   = $(shell git ls-files '*.c')
+STYLE_MD   = $(shell git ls-files -s '*.md' | awk '$$1 != "120000" {print $$4}')
+STYLE_YAML = $(shell git ls-files '*.yml' '*.yaml')
 TIDY_EXTRA ?=
 .PHONY: fmt lint typecheck check-style
 fmt:
@@ -175,12 +179,16 @@ fmt:
 	$(RUN) ruff format scripts
 	$(RUN) ruff check --fix scripts
 	npm run fmt
+	npx prettier --log-level warn --write $(STYLE_MD) $(STYLE_YAML)
 lint:
 	$(RUN) clang-format --dry-run --Werror $(STYLE_C)
 	$(RUN) clang-tidy $(STYLE_TU) -- -std=c11 -Isrc -Itests $(POSIX) $(TIDY_EXTRA)
 	$(RUN) ruff format --check scripts
 	$(RUN) ruff check scripts
 	npm run lint
+	npx prettier --check $(STYLE_MD) $(STYLE_YAML)
+	npx markdownlint-cli2 $(STYLE_MD)
+	$(RUN) yamllint -s $(STYLE_YAML)
 typecheck:
 	for f in $(STYLE_TU); do $(CC) $(CFLAGS) $(POSIX) -Isrc -Itests -fsyntax-only $$f || exit 1; done
 	$(RUN) mypy

@@ -1,0 +1,7 @@
+---
+# markdownlint-cli2 for the Markdown files (make lint passes them by name).
+# Prettier formats the Markdown, so the rules that may conflict with it are
+# left out through markdownlint's own style for Prettier
+# (node_modules/markdownlint/style/prettier.json).
+config:
+  extends: markdownlint/style/prettier

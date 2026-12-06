@@ -122,8 +122,8 @@ of the Earth-frame diagram, not on the horizontal line $t = t_0$. In particular,
 
 ## References
 
-- A. Einstein, "Zur Elektrodynamik bewegter Körper", *Annalen der Physik* 17, 891–921, 1905.
-- H. A. Lorentz, "Electromagnetic phenomena in a system moving with any velocity smaller than that of light", *Proc. R. Neth. Acad. Arts Sci.* 6, 809–831, 1904; "La théorie électromagnétique de Maxwell et son application aux corps mouvants", 1892.
-- G. F. FitzGerald, "The ether and the Earth's atmosphere", *Science* 13, 390, 1889.
+- A. Einstein, "Zur Elektrodynamik bewegter Körper", _Annalen der Physik_ 17, 891–921, 1905.
+- H. A. Lorentz, "Electromagnetic phenomena in a system moving with any velocity smaller than that of light", _Proc. R. Neth. Acad. Arts Sci._ 6, 809–831, 1904; "La théorie électromagnétique de Maxwell et son application aux corps mouvants", 1892.
+- G. F. FitzGerald, "The ether and the Earth's atmosphere", _Science_ 13, 390, 1889.
 - H. Minkowski, "Raum und Zeit", 1908.
-- E. F. Taylor, J. A. Wheeler, *Spacetime Physics*, 2nd ed., W. H. Freeman, 1992.
+- E. F. Taylor, J. A. Wheeler, _Spacetime Physics_, 2nd ed., W. H. Freeman, 1992.
