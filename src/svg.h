@@ -20,7 +20,8 @@ typedef struct {
     int dashed;
 } XYSeries;
 
-/* A circle about the origin (horizon, photon sphere, innermost stable orbit). fill: 0 outline, 1 filled. */
+/* A circle about the origin (horizon, photon sphere, innermost stable orbit). fill: 0 outline, 1
+ * filled. */
 typedef struct {
     const char *name;
     double r;
@@ -28,7 +29,8 @@ typedef struct {
     int fill;
 } Ring;
 
-/* Write a square chart with equal axes from -extent to extent, curves clipped to the frame. Returns 0 on success. */
+/* Write a square chart with equal axes from -extent to extent, curves clipped to the frame. Returns
+ * 0 on success. */
 int svg_xy(const char *path, const char *title, const char *unit, double extent,
            const XYSeries *series, int nseries, const Ring *rings, int nrings);
 
