@@ -59,6 +59,16 @@ int courier_ending(const Courier *c)
 
 static int on(const Courier *c, unsigned effect) { return (c->effects & effect) != 0; }
 
+/* Counts a running timer down by one step; 1 when this step ran it out (a stopped timer stays). */
+static int count_down(double *left, double step)
+{
+    if (!(*left > 0.0)) {
+        return 0;
+    }
+    *left -= step;
+    return *left <= 1e-12;
+}
+
 /* 1 once the readout has been calibrated against Oren's echo at the Gate (CE_CALIB). */
 static int calibrated(const Courier *c) { return c->gate == 0 && on(c, CE_CALIB); }
 
@@ -253,7 +263,7 @@ void courier_tick(Courier *c, int frames, int command)
         c->command = command;
         for (int k = 0; k < C_SUBSTEPS; k++) {
             double a = 0.0, g = ONE_G;
-            if (c->drift > 0.0 && (c->drift -= C_DT) <= 1e-12) {
+            if (count_down(&c->drift, C_DT)) {
                 c->drift = 0.0;
                 if (c->refuel == 2) {
                     catch_rocket(c);
@@ -288,7 +298,7 @@ void courier_tick(Courier *c, int frames, int command)
             }
         }
         c->frames++;
-        if (c->banner_left > 0.0 && (c->banner_left -= C_DT * C_SUBSTEPS) <= 1e-12) {
+        if (count_down(&c->banner_left, C_DT * C_SUBSTEPS)) {
             c->banner = CB_NONE;
         }
         double x = c->rocket.x, v = velocity(&c->rocket), frame = C_DT * C_SUBSTEPS;
@@ -297,15 +307,18 @@ void courier_tick(Courier *c, int frames, int command)
         if (c->held > 0.0) {
             /* Clamped on the marker: the leg goes on when the hold is over. Both clocks keep
              * running. */
-            if ((c->held += frame) >= need - 1e-9) {
+            c->held += frame;
+            if (c->held >= need - 1e-9) {
                 c->held = -1.0;
                 start_leg(c);
             }
             continue;
-        } else if (on_mark && need <= 0.0) {
+        }
+        if (on_mark && need <= 0.0) {
             clear_leg(c);
             continue;
-        } else if (on_mark && command == CC_COAST && c->drift <= 0.0) {
+        }
+        if (on_mark && command == CC_COAST && c->drift <= 0.0) {
             /* The tanker reaches only for a rocket at rest on the marker. Too fast and the clamp
              * glances off: a failure, and a drone brings the tanker round again while you wait (the
              * second pass always holds). The Gate's calibration clamp takes any rocket on the
@@ -324,9 +337,9 @@ void courier_tick(Courier *c, int frames, int command)
             continue;
         }
         if (c->refuel == 2) {
+            /* drifting until Kestrel's tug finds the rocket: one failure, already counted */
             continue;
-        } /* drifting until Kestrel's tug finds the rocket: one failure, already counted
-           */
+        }
         double dir = c->target_x >= c->from_x ? 1.0 : -1.0;
         double past = (x - c->target_x) * dir, behind = (c->from_x - x) * dir;
         int away = range(c) * v < 0.0; /* still flying away from the marker */
