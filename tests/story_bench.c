@@ -143,7 +143,7 @@ static const char *POLICY = "A pilot who reads the panel, not the code: holds Bu
 static int write_all(const char *dir)
 {
     int np = PLAY_SEEDS, na = ARMS * ABLATION_SEEDS, nt = TENSION_SEEDS * TENSION_RUNS;
-    RunResult *res = calloc((size_t)(np + na + nt), sizeof *res);
+    RunResult *res = calloc((size_t)np + (size_t)na + (size_t)nt, sizeof *res);
     if (!res) {
         return 1;
     }
@@ -265,14 +265,18 @@ static char *slurp(const char *dir, const char *name)
         fprintf(stderr, "missing %s\n", path);
         exit(1);
     }
-    fseek(f, 0, SEEK_END);
+    if (fseek(f, 0, SEEK_END) != 0) {
+        exit(1);
+    }
     long size = ftell(f);
-    fseek(f, 0, SEEK_SET);
-    char *buf = malloc((size_t)size + 1);
+    if (size < 0 || fseek(f, 0, SEEK_SET) != 0) {
+        exit(1);
+    }
+    /* calloc leaves the byte after the text at 0: the buffer is a string once read. */
+    char *buf = calloc((size_t)size + 1, 1);
     if (!buf || fread(buf, 1, (size_t)size, f) != (size_t)size) {
         exit(1);
     }
-    buf[size] = 0;
     fclose(f);
     return buf;
 }
