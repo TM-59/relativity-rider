@@ -18,14 +18,14 @@ static int close_to(double a, double b) { return fabs(a - b) <= 1e-9 * fmax(1.0,
 
 /* Fly with the pilot, answering scenes with the given choices, until `target` opens. Returns frames
  * flown. */
-static int drive(Courier *c, Pilot *p, int target, int gate, int turned)
+static int drive(Courier *c, Pilot *p, int target, Choices ch)
 {
     int frames = 0;
     while (c->scene != target) {
         assert(c->leg < C_LEGS && frames < RUN_GUARD_FRAMES);
         if (c->scene != CS_NONE) {
-            assert(courier_answer(c, c->scene == CS_GATE   ? gate
-                                     : c->scene == CS_STAR ? turned
+            assert(courier_answer(c, c->scene == CS_GATE   ? ch.gate
+                                     : c->scene == CS_STAR ? ch.turned
                                                            : 0) == 0);
             continue;
         }
@@ -62,9 +62,11 @@ static char *slurp(const char *path)
     return buf;
 }
 
-/* Two-sided sign test over the seeds: p for the larger of the two one-way counts. */
-static double sign_p(int k, int n)
+/* Two-sided sign test over the ABLATION_SEEDS seeds: p for the larger of the two one-way counts k.
+ */
+static double sign_p(int k)
 {
+    const int n = ABLATION_SEEDS;
     double tail = 0.0;
     for (int x = k; x <= n; x++) {
         double comb = 1.0;
@@ -102,7 +104,7 @@ static int better(double a[ABLATION_SEEDS][METRICS], double b[ABLATION_SEEDS][ME
         base += b[i][m];
     }
     double rel = fabs(diff) / fmax(fabs(base), ABLATION_SEEDS);
-    return lower > higher && sign_p(lower, ABLATION_SEEDS) <= 0.05 && rel >= 0.05;
+    return lower > higher && sign_p(lower) <= 0.05 && rel >= 0.05;
 }
 
 /* Reads one choice's two paths from ablation.json; each path must win at least one outcome, and
@@ -136,8 +138,16 @@ static void check_choice(const char *text, const char *head)
 
 /* [beat] one beat's numbers removed: at least `need` outcomes worse without it (a reward) or better
  * (a punishment or a loss). */
-static void check_beat(const char *text, const char *beat, int need, int reward)
+typedef struct {
+    const char *beat; /* the beat's name in ablation.json */
+    int need;         /* outcomes that must move */
+    int reward;       /* 1: they get worse without the beat; 0: they get better */
+} BeatRule;
+
+static void check_beat(const char *text, BeatRule rule)
 {
+    const char *beat = rule.beat;
+    int need = rule.need, reward = rule.reward;
     static double v[2][ABLATION_SEEDS][METRICS];
     char head[64];
     snprintf(head, sizeof head, "\"%s\": {", beat);
@@ -266,9 +276,9 @@ int main(void)
         start(&a, &p, CE_ALL);
         start(&b, &q, CE_ALL);
         start(&c, &s, CE_ALL & ~CE_CALIB);
-        drive(&a, &p, CS_GATE, 0, 1);
-        drive(&b, &q, CS_GATE, 1, 1);
-        drive(&c, &s, CS_GATE, 0, 1);
+        drive(&a, &p, CS_GATE, (Choices){0, 1});
+        drive(&b, &q, CS_GATE, (Choices){1, 1});
+        drive(&c, &s, CS_GATE, (Choices){0, 1});
         assert(courier_options(CS_GATE) == 2 && !courier_heavy(CS_GATE) && a.banner == CB_CLEAR);
         assert(courier_answer(&a, 0) == 0 && courier_answer(&b, 1) == 0 &&
                courier_answer(&c, 0) == 0);
@@ -281,8 +291,8 @@ int main(void)
             courier_tick(&a, (CourierInput){1, pilot_command(&p, &a)});
         }
         assert(a.rocket.tau - tau0 >= 1.6 - 1e-9 && a.rocket.t - t0 >= 1.6 - 1e-9 && a.held < 0.0);
-        drive(&a, &p, CS_DUST, 0, 1);
-        drive(&b, &q, CS_DUST, 1, 1);
+        drive(&a, &p, CS_DUST, (Choices){0, 1});
+        drive(&b, &q, CS_DUST, (Choices){1, 1});
         assert(courier_answer(&a, 0) == 0 && courier_answer(&b, 0) == 0 && a.leg == 2 &&
                b.leg == 2);
         a.rocket.tau = b.rocket.tau;
@@ -301,8 +311,8 @@ int main(void)
         Pilot p, q;
         start(&a, &p, CE_ALL);
         start(&b, &q, CE_ALL & ~CE_CACHE);
-        drive(&a, &p, CS_DEPOT, 1, 1);
-        drive(&b, &q, CS_DEPOT, 1, 1);
+        drive(&a, &p, CS_DEPOT, (Choices){1, 1});
+        drive(&b, &q, CS_DEPOT, (Choices){1, 1});
         assert(a.banner == CB_CLEAR && a.banner_left > 0.0 && !courier_heavy(CS_DEPOT));
         double fa = a.fuel, fb = b.fuel;
         int loud = a.loud;
@@ -324,8 +334,8 @@ int main(void)
         Pilot p, q;
         start(&a, &p, CE_ALL);
         start(&b, &q, CE_ALL & ~CE_DUST);
-        drive(&a, &p, CS_DUST, 1, 1);
-        drive(&b, &q, CS_DUST, 1, 1);
+        drive(&a, &p, CS_DUST, (Choices){1, 1});
+        drive(&b, &q, CS_DUST, (Choices){1, 1});
         assert(courier_answer(&a, 0) == 0 && courier_answer(&b, 0) == 0);
         assert(a.leg == 2 && close_to(courier_leak(&a), 0.6) && courier_leak(&b) == 0.0);
         double f = a.fuel;
@@ -346,7 +356,7 @@ int main(void)
         Courier a;
         Pilot p;
         start(&a, &p, CE_ALL);
-        drive(&a, &p, CS_STAR, 1, turned);
+        drive(&a, &p, CS_STAR, (Choices){1, turned});
         assert(courier_options(CS_STAR) == 2 && courier_heavy(CS_STAR) && a.banner == CB_NONE);
         int loud = a.loud;
         double f = a.fuel;
@@ -390,8 +400,8 @@ int main(void)
         Pilot p, q;
         start(&a, &p, CE_ALL);
         start(&b, &q, CE_ALL & ~CE_SILENCE);
-        drive(&a, &p, CS_SILENCE, 1, 1);
-        drive(&b, &q, CS_SILENCE, 1, 1);
+        drive(&a, &p, CS_SILENCE, (Choices){1, 1});
+        drive(&b, &q, CS_SILENCE, (Choices){1, 1});
         assert(courier_heavy(CS_SILENCE) && a.banner == CB_NONE && b.banner == CB_NONE);
         int loud = a.loud;
         assert(courier_answer(&a, 0) == 0 && courier_answer(&b, 0) == 0);
@@ -422,10 +432,10 @@ int main(void)
      * and each choice trades. */
     {
         const char *text = slurp("docs/narrative/ablation.json");
-        check_beat(text, "pad", 2, 1);
-        check_beat(text, "depot", 2, 1);
-        check_beat(text, "dust", 2, 0);
-        check_beat(text, "silence", 2, 0);
+        check_beat(text, (BeatRule){"pad", 2, 1});
+        check_beat(text, (BeatRule){"depot", 2, 1});
+        check_beat(text, (BeatRule){"dust", 2, 0});
+        check_beat(text, (BeatRule){"silence", 2, 0});
         check_choice(text, "\"gate\": {\"paths\"");
         check_choice(text, "\"star\": {\"paths\"");
     }
@@ -443,7 +453,7 @@ int main(void)
         Courier a;
         Pilot p;
         start(&a, &p, CE_ALL);
-        drive(&a, &p, CS_GATE, 0, 0);
+        drive(&a, &p, CS_GATE, (Choices){0, 0});
         assert(a.banner == CB_CLEAR && a.loud == 1);
         assert(courier_answer(&a, 2) == 1 && courier_answer(&a, -1) == 1);
         courier_tick(&a, (CourierInput){-1, CC_BURN});
