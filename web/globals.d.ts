@@ -158,7 +158,7 @@ type OrbitSnapshot = Record<OrbitField, number> & {
   trailPoints: number;
   apsesDrawn: number;
   labelInfo: LabelInfo | null;
-  preset: string;
+  preset: string | null;
   kindInput: number;
   r0Input: number;
   LInput: number;

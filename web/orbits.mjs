@@ -1,6 +1,43 @@
 // The black-hole experiment (M2): src/orbit.c integrates a Schwarzschild geodesic and its Newtonian twin in C
 // (WebAssembly); this module only reads plain numbers and draws them. Field names follow the enum of src/orbit.h.
-const $ = (id) => document.getElementById(id);
+/**
+ * An element of the page; every id used here is in web/index.html.
+ * @param {string} id
+ * @returns {HTMLElement}
+ */
+const $ = (id) => {
+  const el = document.getElementById(id);
+  if (!el) throw new Error(`#${id} is missing from the page`);
+  return el;
+};
+/**
+ * An element of the page that must be of the given kind.
+ * @template {HTMLElement} T
+ * @param {string} id
+ * @param {new () => T} kind
+ * @returns {T}
+ */
+const element = (id, kind) => {
+  const el = $(id);
+  if (!(el instanceof kind)) throw new Error(`#${id} is not a ${kind.name}`);
+  return el;
+};
+/**
+ * The named numbers of a C reader, in the order of its enum.
+ * @template {string} K
+ * @param {readonly K[]} keys
+ * @param {(field: number) => number} value
+ * @returns {Record<K, number>}
+ */
+const readFields = (keys, value) =>
+  /** @type {Record<K, number>} */ (Object.fromEntries(keys.map((name, i) => [name, value(i)])));
+/** @param {string} id */
+const canvasById = (id) => element(id, HTMLCanvasElement);
+/** @param {string} id */
+const inputById = (id) => element(id, HTMLInputElement);
+/** @param {string} id */
+const buttonById = (id) => element(id, HTMLButtonElement);
+/** @type {OrbitField[]} */
 const FIELDS = [
   'kind',
   'M',
@@ -60,9 +97,11 @@ const C = {
   ink: '#c9cfe3',
   grid: '#ffffff1c',
 };
+/** @type {Record<number, number>} */
 const STEPS = { 0: 12, 1: 8 },
   TICK = 1 / 60,
   DEG = 180 / Math.PI;
+/** @type {Record<string, {kind: number, r0: number, L: number, note: string}>} */
 const PRESETS = {
   rosette: {
     kind: 0,
@@ -96,23 +135,36 @@ const PRESETS = {
   },
 };
 
+/**
+ * @param {import('./physics.mjs').RiderModule} engine
+ * @param {(desktop: number) => number} textPx
+ */
 export function startOrbits(engine, textPx) {
-  let labelInfo = null,
-    state,
-    curve = [],
-    ncurve = [],
-    trail = [],
-    ntrail = [],
-    apses = [],
-    paused = true,
+  /** @type {LabelInfo | null} */
+  let labelInfo = null;
+  /** @type {Record<OrbitField, number>} The C values; read by reset() before the first render. */
+  let state;
+  /** @type {number[]} */
+  let curve = [];
+  /** @type {number[]} */
+  let ncurve = [];
+  /** @type {number[]} */
+  let apses = [];
+  /** @type {number[][]} */
+  let trail = [];
+  /** @type {number[][]} */
+  let ntrail = [];
+  /** @type {DrawnText[]} */
+  let texts = [];
+  /** @type {string | null} */
+  let preset = 'rosette';
+  let paused = true,
     last = 0,
-    acc = 0,
-    texts = [],
-    preset = 'rosette';
+    acc = 0;
   let kind = 0,
     r0 = 20,
     L = 4.2;
-  const read = () => Object.fromEntries(FIELDS.map((name, i) => [name, engine._so_value(i)]));
+  const read = () => readFields(FIELDS, (i) => engine._so_value(i));
   function pull() {
     state = read();
     curve = Array.from({ length: state.curveN }, (_, i) => engine._so_curve(i));
@@ -127,9 +179,14 @@ export function startOrbits(engine, textPx) {
     ]);
     apses = Array.from({ length: Math.min(state.apses, 256) }, (_, i) => engine._so_apsis(i));
   }
+  /**
+   * @param {string} name
+   * @param {number} px
+   */
   const note = (name, px) => {
     texts = texts.filter((row) => row.text !== name).concat({ text: name, px });
   };
+  /** @param {HTMLCanvasElement} canvas */
   function canvasSize(canvas) {
     const bounds = canvas.getBoundingClientRect(),
       dpr = Math.min(devicePixelRatio || 1, 2);
@@ -141,10 +198,12 @@ export function startOrbits(engine, textPx) {
       canvas.height = h;
     }
     const ctx = canvas.getContext('2d');
+    if (!ctx) throw new Error(`#${canvas.id} has no 2D context`);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     return { ctx, w: bounds.width, h: bounds.height };
   }
 
+  /** @param {boolean} run */
   function reset(run) {
     if (engine._so_reset(kind, r0, L)) return;
     pull();
@@ -152,6 +211,7 @@ export function startOrbits(engine, textPx) {
     acc = 0;
     render();
   }
+  /** @param {number} next */
   function setKind(next) {
     kind = next;
     if (kind === 1 && (L < 3 || L > 10)) L = 5.21;
@@ -160,7 +220,7 @@ export function startOrbits(engine, textPx) {
     reset(false);
   }
   function syncInputs() {
-    const slider = $('bh-l');
+    const slider = inputById('bh-l');
     if (kind === 1) {
       slider.min = '3';
       slider.max = '10';
@@ -169,8 +229,8 @@ export function startOrbits(engine, textPx) {
       slider.max = '6';
     }
     slider.value = String(L);
-    $('bh-r0').value = String(r0);
-    $('bh-r0').disabled = kind === 1;
+    inputById('bh-r0').value = String(r0);
+    inputById('bh-r0').disabled = kind === 1;
     $('bh-r0-row').classList.toggle('off', kind === 1);
     $('bh-l-name').textContent = kind === 1 ? 'Impact parameter b' : 'Angular momentum L';
     $('bh-particle').setAttribute('aria-pressed', String(kind === 0));
@@ -184,13 +244,15 @@ export function startOrbits(engine, textPx) {
     preset = null;
     setKind(1);
   };
-  $('bh-r0').oninput = (event) => {
-    r0 = Number(event.target.value);
+  const r0Input = inputById('bh-r0'),
+    lInput = inputById('bh-l');
+  r0Input.oninput = () => {
+    r0 = Number(r0Input.value);
     preset = null;
     reset(false);
   };
-  $('bh-l').oninput = (event) => {
-    L = Number(event.target.value);
+  lInput.oninput = () => {
+    L = Number(lInput.value);
     preset = null;
     reset(false);
   };
@@ -213,7 +275,7 @@ export function startOrbits(engine, textPx) {
   }
 
   function drawOrbit() {
-    const { ctx, w, h } = canvasSize($('bh-orbit'));
+    const { ctx, w, h } = canvasSize(canvasById('bh-orbit'));
     if (!w) return;
     const label = textPx(11);
     note('orbit labels', label);
@@ -221,8 +283,10 @@ export function startOrbits(engine, textPx) {
       cx = w / 2,
       cy = h / 2,
       k = (Math.min(w, h) / 2 - label - 8) / view;
-    const X = (x) => cx + x * k,
-      Y = (y) => cy - y * k;
+    /** @param {number} x */
+    const X = (x) => cx + x * k;
+    /** @param {number} y */
+    const Y = (y) => cy - y * k;
     ctx.fillStyle = '#0b0e20';
     ctx.fillRect(0, 0, w, h);
     ctx.font = `${label}px system-ui`;
@@ -233,6 +297,7 @@ export function startOrbits(engine, textPx) {
     while (stepR * k < 3.4 * label) stepR *= 2;
     ctx.strokeStyle = C.grid;
     ctx.lineWidth = 1;
+    /** @type {number[]} */
     const rings = [];
     for (let r = stepR; r < view; r += stepR) {
       ctx.beginPath();
@@ -240,6 +305,11 @@ export function startOrbits(engine, textPx) {
       ctx.stroke();
       rings.push(r);
     }
+    /**
+     * @param {number} r
+     * @param {string} colour
+     * @param {number[]} dash
+     */
     const ring = (r, colour, dash) => {
       ctx.strokeStyle = colour;
       ctx.setLineDash(dash);
@@ -258,6 +328,12 @@ export function startOrbits(engine, textPx) {
     ctx.strokeStyle = '#ffffff60';
     ctx.lineWidth = 1;
     ctx.stroke();
+    /**
+     * @param {number[][]} points
+     * @param {string} colour
+     * @param {number[]} dash
+     * @param {number} width
+     */
     const path = (points, colour, dash, width) => {
       if (points.length < 2) return;
       ctx.strokeStyle = colour;
@@ -271,6 +347,7 @@ export function startOrbits(engine, textPx) {
     path(ntrail, C.newton, [6, 5], 1.6);
     path(trail, C.gr, [], 2.2);
     // Periapsis marks: a short tick at each measured periapsis direction, at r_p.
+    /** @type {number[][]} */
     const ticks = [];
     if (state.kind === 0 && state.rp > 0) {
       ctx.strokeStyle = '#ffffffb0';
@@ -291,6 +368,11 @@ export function startOrbits(engine, textPx) {
         ticks.push(seg);
       }
     }
+    /**
+     * @param {number} x
+     * @param {number} y
+     * @param {string} colour
+     */
     const dot = (x, y, colour) => {
       ctx.fillStyle = colour;
       ctx.beginPath();
@@ -304,6 +386,11 @@ export function startOrbits(engine, textPx) {
     // (in angle) from every periapsis direction; a box crossed by no tick is required, the backing box only tidies.
     ctx.textBaseline = 'middle';
     ctx.textAlign = 'left';
+    /** @typedef {{text: string, x: number, y: number, w: number, h: number}} Box */
+    /**
+     * @param {number} angle
+     * @returns {Box[]}
+     */
     const boxes = (angle) =>
       rings.map((r) => {
         const text = `${r} M`,
@@ -312,11 +399,26 @@ export function startOrbits(engine, textPx) {
           y = cy - r * k * Math.sin(angle);
         return { text, x: x - 2, y: y - label * 0.65, w: tw + 4, h: label * 1.3 };
       });
+    /** @param {Box} b */
     const inside = (b) => b.x >= 0 && b.y >= 0 && b.x + b.w <= w && b.y + b.h <= h - label - 10;
+    /**
+     * @param {Box} b
+     * @param {number[]} segment
+     */
     const crosses = (b, [x0, y0, x1, y1]) => {
       // segment against rectangle: either end inside, or the segment meets one of the four edges
+      /**
+       * @param {number} x
+       * @param {number} y
+       */
       const inRect = (x, y) => x >= b.x && x <= b.x + b.w && y >= b.y && y <= b.y + b.h;
       if (inRect(x0, y0) || inRect(x1, y1)) return true;
+      /**
+       * @param {number} ax
+       * @param {number} ay
+       * @param {number} bx
+       * @param {number} by
+       */
       const meet = (ax, ay, bx, by) => {
         const d = (x1 - x0) * (by - ay) - (y1 - y0) * (bx - ax);
         if (!d) return false;
@@ -331,11 +433,13 @@ export function startOrbits(engine, textPx) {
         meet(b.x + b.w, b.y, b.x + b.w, b.y + b.h)
       );
     };
+    /** @param {number} angle */
     const gap = (angle) =>
       apses.reduce(
         (m, a) => Math.min(m, Math.abs(Math.atan2(Math.sin(a - angle), Math.cos(a - angle)))),
         Math.PI,
       );
+    /** @type {{angle: number, list: Box[], hits: number, score: number[]} | null} */
     let best = null;
     for (let deg = 0; deg < 360; deg += 15) {
       const angle = deg / DEG,
@@ -347,15 +451,17 @@ export function startOrbits(engine, textPx) {
         -gap(angle),
         Math.abs(Math.sin(angle - Math.PI / 12)),
       ];
+      const previous = best;
       const better =
-        !best ||
+        !previous ||
         (() => {
           for (let i = 0; i < score.length; i++)
-            if (score[i] !== best.score[i]) return score[i] < best.score[i];
+            if (score[i] !== previous.score[i]) return score[i] < previous.score[i];
           return false;
         })();
       if (better) best = { angle, list, hits, score };
     }
+    if (!best) throw new Error('no direction for the ring labels');
     for (const b of best.list) {
       ctx.fillStyle = '#0b0e20d0';
       ctx.fillRect(b.x, b.y, b.w, b.h);
@@ -376,7 +482,7 @@ export function startOrbits(engine, textPx) {
   }
 
   function drawPotential() {
-    const { ctx, w, h } = canvasSize($('bh-potential'));
+    const { ctx, w, h } = canvasSize(canvasById('bh-potential'));
     if (!w || !curve.length) return;
     const axis = textPx(10);
     note('potential axis', axis);
@@ -385,8 +491,9 @@ export function startOrbits(engine, textPx) {
       top = axis + 12,
       base = h - 2 * axis - 10;
     const r0c = state.curveR0,
-      r1c = state.curveR1,
-      X = (r) => left + ((r - r0c) / (r1c - r0c)) * (w - left - right);
+      r1c = state.curveR1;
+    /** @param {number} r */
+    const X = (r) => left + ((r - r0c) / (r1c - r0c)) * (w - left - right);
     // Vertical range: for a particle, magnify the well around the level E² (the well of a wide orbit is shallow);
     // for light, from 0 to a little above the level and the peak.
     const level = state.level,
@@ -403,6 +510,7 @@ export function startOrbits(engine, textPx) {
       lo = (wells.length ? Math.min(...wells) : level) - 0.8 * span;
       hi = level + 1.6 * span;
     }
+    /** @param {number} v */
     const Y = (v) => base - ((Math.min(Math.max(v, lo), hi) - lo) / (hi - lo)) * (base - top);
     ctx.fillStyle = '#0b0e20';
     ctx.fillRect(0, 0, w, h);
@@ -432,10 +540,12 @@ export function startOrbits(engine, textPx) {
     ctx.fillText(lo.toFixed(3), left - 4, base);
     ctx.fillText(hi.toFixed(3), left - 4, top + axis * 0.6);
     // Vertical marks at 3M and 6M.
-    for (const [r, colour] of [
+    /** @type {[number, string][]} */
+    const marks = [
       [state.photon, C.photon],
       [state.isco, C.isco],
-    ]) {
+    ];
+    for (const [r, colour] of marks) {
       ctx.strokeStyle = colour;
       ctx.setLineDash([3, 3]);
       ctx.beginPath();
@@ -444,6 +554,12 @@ export function startOrbits(engine, textPx) {
       ctx.stroke();
       ctx.setLineDash([]);
     }
+    /**
+     * @param {number[]} values
+     * @param {string} colour
+     * @param {number[]} dash
+     * @param {number} width
+     */
     const line = (values, colour, dash, width) => {
       ctx.strokeStyle = colour;
       ctx.setLineDash(dash);
@@ -472,6 +588,10 @@ export function startOrbits(engine, textPx) {
     }
   }
 
+  /**
+   * @param {number} v
+   * @param {number} [d]
+   */
   const fmt = (v, d = 2) => (Number.isFinite(v) ? v.toFixed(d) : '—');
   function status() {
     const s = state;
@@ -531,7 +651,7 @@ export function startOrbits(engine, textPx) {
       ? `${Math.max(0, s.apses - 1)} laps · energy error ${s.drift.toExponential(1)}`
       : `energy error ${s.drift.toExponential(1)}`;
     $('bh-freeze').textContent = paused && s.steps ? 'Continue' : 'Freeze';
-    $('bh-freeze').disabled = s.state !== 0 || (!s.steps && paused);
+    buttonById('bh-freeze').disabled = s.state !== 0 || (!s.steps && paused);
     if (preset) $('bh-note').textContent = PRESETS[preset].note;
     else
       $('bh-note').textContent = particle
@@ -553,6 +673,7 @@ export function startOrbits(engine, textPx) {
       },
     };
   }
+  /** @param {number} timestamp */
   function frame(timestamp) {
     if (!last) last = timestamp;
     const dt = Math.min((timestamp - last) / 1000, 0.25);
