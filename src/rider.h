@@ -30,8 +30,8 @@ enum {
 
 /* mode: 0 manual thrust, 1 scripted 1 g flip-and-burn trip to the star (controls locked). */
 int rr_reset(int mode);
-/* Manual thrust direction: -1 decelerate, 0 coast, 1 accelerate (about 1 g). Ignored in the demo.
- */
+/* Manual thrust direction: -1 decelerate, 0 coast, 1 accelerate (about 1 g).
+ * Ignored in the demo. */
 void rr_thrust(int sign);
 void rr_step(int count);
 double rr_value(int field);
