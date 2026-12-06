@@ -247,8 +247,9 @@ static void rescue(Courier *c, int kind)
     fail(c, CB_RESCUE);
 }
 
-void courier_tick(Courier *c, int frames, int command)
+void courier_tick(Courier *c, CourierInput in)
 {
+    int frames = in.frames, command = in.command;
     if (frames < 0 || c->scene != CS_NONE || c->leg >= C_LEGS) {
         return;
     }

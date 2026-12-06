@@ -27,7 +27,7 @@ static int drive(Courier *c, Pilot *p, int target, int gate, int turned)
         }
         double tau = c->rocket.tau, t = c->rocket.t;
         int fails = c->failures;
-        courier_tick(c, 1, pilot_command(p, c));
+        courier_tick(c, (CourierInput){1, pilot_command(p, c)});
         /* Every frame is 0.01 yr of ship time (a tug's catch adds its 0.4 yr at rest), and Earth time never runs slower. */
         double dtau = c->rocket.tau - tau;
         assert(fabs(dtau - 0.01) < 1e-9 || (c->failures >= fails && fabs(dtau - 0.41) < 1e-9));
@@ -151,15 +151,15 @@ int main(void)
         courier_init(&c, effects);
         assert(courier_answer(&c, 0) == 0 && c.target_x > 0.0);
         Rocket r = {0.0, 0.0, 0.0, 0.0};
-        courier_tick(&c, 30, CC_BURN);
+        courier_tick(&c, (CourierInput){30, CC_BURN});
         for (int k = 0; k < 300; k++) rocket_step(&r, ONE_G, 0.001);
         assert(c.rocket.x == r.x && c.rocket.t == r.t && c.rocket.tau == r.tau && c.rocket.phi == r.phi);
         assert(fabs(r.x - (cosh(ONE_G * r.tau) - 1.0) / ONE_G) < 1e-9 && fabs(r.t - sinh(ONE_G * r.tau) / ONE_G) < 1e-9);
         /* Coasting keeps the speed; Brake comes to rest exactly and stops there. */
         double v = velocity(&c.rocket);
-        courier_tick(&c, 5, CC_COAST);
+        courier_tick(&c, (CourierInput){5, CC_COAST});
         assert(close_to(velocity(&c.rocket), v));
-        courier_tick(&c, 60, CC_BRAKE);
+        courier_tick(&c, (CourierInput){60, CC_BRAKE});
         assert(c.rocket.phi == 0.0 && c.failures == 0);
     }
     puts("[physics] Burn = rocket_step at 1 g, bit for bit with and without the story; Coast keeps v; Brake stops at rest");
@@ -197,11 +197,11 @@ int main(void)
         assert(close_to(a.fuel, 3.6) && close_to(b.fuel, 3.6));
         assert(courier_answer(&a, 0) == 0 && courier_answer(&b, 0) == 0);
         assert(close_to(a.fuel, 4.4) && close_to(b.fuel, 3.6) && a.echo == 1 && b.echo == 1);
-        courier_tick(&a, 7, CC_COAST); courier_tick(&b, 7, CC_COAST);
+        courier_tick(&a, (CourierInput){7, CC_COAST}); courier_tick(&b, (CourierInput){7, CC_COAST});
         assert(fabs(courier_wobble(&b)) > 1e-3 && close_to(courier_wobble(&a) / courier_wobble(&b), 0.10));
         assert(courier_call_on(&a) && !courier_call_on(&b) && close_to(a.target_x, 0.8));
         /* The call comes once the distance needed to stop reaches the marker (two frames of travel early). */
-        while (!courier_cue(&a)) { courier_tick(&a, 1, CC_BURN); assert(a.rocket.x < 0.8); }
+        while (!courier_cue(&a)) { courier_tick(&a, (CourierInput){1, CC_BURN}); assert(a.rocket.x < 0.8); }
         double lead = 0.02 * sinh(a.rocket.phi);
         assert(courier_brake_distance(&a) >= 0.8 - a.rocket.x - lead && courier_brake_distance(&a) < 0.8 - a.rocket.x);
         puts("[mech] pad: tank 3.6 -> 4.4; Oren's echo: readout wobble x0.10 and a 'turn now' call");
@@ -220,7 +220,7 @@ int main(void)
         assert(close_to(courier_calibration_hold(), 2.0 * 0.8));
         assert(close_to(a.target_x, 0.8) && close_to(b.target_x, 2.0) && close_to(c.target_x, 2.0));
         double t0 = a.rocket.t, tau0 = a.rocket.tau;
-        while (a.target_x < 1.0) courier_tick(&a, 1, pilot_command(&p, &a));
+        while (a.target_x < 1.0) courier_tick(&a, (CourierInput){1, pilot_command(&p, &a)});
         assert(a.rocket.tau - tau0 >= 1.6 - 1e-9 && a.rocket.t - t0 >= 1.6 - 1e-9 && a.held < 0.0);
         drive(&a, &p, CS_DUST, 0, 1); drive(&b, &q, CS_DUST, 1, 1);
         assert(courier_answer(&a, 0) == 0 && courier_answer(&b, 0) == 0 && a.leg == 2 && b.leg == 2);
@@ -243,7 +243,7 @@ int main(void)
         assert(close_to(a.fuel - fa, 4.0) && close_to(b.fuel, fb) && a.scene == CS_DUST && b.scene == CS_DUST);
         assert(courier_heavy(CS_DUST) && a.banner == CB_NONE && a.banner_left == 0.0);
         assert(courier_answer(&a, 0) == 0);
-        courier_tick(&a, 1, pilot_command(&p, &a));
+        courier_tick(&a, (CourierInput){1, pilot_command(&p, &a)});
         assert(a.loud == loud && a.banner != CB_CLEAR);
         puts("[mech] depot: +4.0 fuel from the cache");
         puts("[quiet] dust: shown with no 'marker reached' banner, before or after");
@@ -257,7 +257,7 @@ int main(void)
         assert(courier_answer(&a, 0) == 0 && courier_answer(&b, 0) == 0);
         assert(a.leg == 2 && close_to(courier_leak(&a), 0.6) && courier_leak(&b) == 0.0);
         double f = a.fuel;
-        courier_tick(&a, 1, CC_COAST);
+        courier_tick(&a, (CourierInput){1, CC_COAST});
         assert(close_to(f - a.fuel, 0.6 * 0.01));
         b.rocket.tau = a.rocket.tau;
         assert(fabs(courier_wobble(&a)) > fabs(courier_wobble(&b)) && courier_call_on(&b) && !courier_call_on(&a));
@@ -278,22 +278,22 @@ int main(void)
         assert(courier_answer(&a, turned) == 0);
         assert(a.turned == turned && close_to(a.fuel - f, 4.6));
         assert(close_to(a.target_x, turned ? 2.0 : 4.2) && close_to(courier_hold_need(&a), turned ? 0.0 : 2.5));
-        courier_tick(&a, 1, pilot_command(&p, &a));
+        courier_tick(&a, (CourierInput){1, pilot_command(&p, &a)});
         assert(a.loud == loud && a.banner != CB_CLEAR);
         if (turned == 0) {
             Courier g = a;
             g.rocket.x = 4.2; g.rocket.phi = atanh(0.02);
             int fails = g.failures;
-            courier_tick(&g, 1, CC_COAST);
+            courier_tick(&g, (CourierInput){1, CC_COAST});
             assert(g.failures == fails + 1 && g.fail_leg[3] == 1 && g.missed && g.banner == CB_GLANCE && g.held == 0.0);
             assert(fabs(g.drift - 0.35) < 1e-9);
             Courier h = a;
             h.rocket.x = 4.2; h.rocket.phi = 0.0;
             f = h.fuel;
             double tau = h.rocket.tau;
-            courier_tick(&h, 1, CC_COAST);
+            courier_tick(&h, (CourierInput){1, CC_COAST});
             assert(h.held > 0.0 && close_to(h.fuel - f, 1.8) && h.failures == a.failures);
-            while (h.target_x > 3.0) courier_tick(&h, 1, CC_BURN);
+            while (h.target_x > 3.0) courier_tick(&h, (CourierInput){1, CC_BURN});
             assert(h.rocket.tau - tau >= 2.5 - 1e-9 && h.rocket.x == 4.2);
             puts("[quiet] star: shown with no 'marker reached' banner");
         }
@@ -310,17 +310,17 @@ int main(void)
         int loud = a.loud;
         assert(courier_answer(&a, 0) == 0 && courier_answer(&b, 0) == 0);
         assert(a.echo == 0 && b.echo == 1 && a.leg == 4 && !courier_call_on(&a) && courier_call_on(&b));
-        courier_tick(&a, 1, CC_COAST);
+        courier_tick(&a, (CourierInput){1, CC_COAST});
         assert(a.loud == loud && a.banner != CB_CLEAR);
         puts("[quiet] silence: shown with no 'marker reached' banner");
         a.fuel = b.fuel = 0.0005;
-        courier_tick(&a, 1, CC_BURN); courier_tick(&b, 1, CC_BURN);
+        courier_tick(&a, (CourierInput){1, CC_BURN}); courier_tick(&b, (CourierInput){1, CC_BURN});
         assert(a.fail_leg[4] == 1 && a.refuel == 2 && fabs(a.drift - 1.0) < 0.011);
         assert(b.fail_leg[4] == 1 && b.refuel == 1 && fabs(b.drift - 0.35) < 0.011);
-        while (b.drift > 0.0) courier_tick(&b, 1, CC_BURN);
+        while (b.drift > 0.0) courier_tick(&b, (CourierInput){1, CC_BURN});
         assert(b.fuel > 1.5 && b.fuel <= 1.6);
         double v = velocity(&a.rocket);
-        while (a.drift > 0.0) courier_tick(&a, 1, CC_COAST);
+        while (a.drift > 0.0) courier_tick(&a, (CourierInput){1, CC_COAST});
         assert(v != 0.0 && a.rocket.phi == 0.0 && a.fuel > 0.0 && a.fail_leg[4] == 1);
         puts("[mech] silence: a dry tank now drifts a year before Kestrel's tug catches the rocket");
     }
@@ -350,7 +350,7 @@ int main(void)
         drive(&a, &p, CS_GATE, 0, 0);
         assert(a.banner == CB_CLEAR && a.loud == 1);
         assert(courier_answer(&a, 2) == 1 && courier_answer(&a, -1) == 1);
-        courier_tick(&a, -1, CC_BURN);
+        courier_tick(&a, (CourierInput){-1, CC_BURN});
         assert(a.scene == CS_GATE);
     }
     puts("courier tests passed");
