@@ -33,13 +33,13 @@ static inline void run_trip(uint64_t key, unsigned effects, int gate, int turned
             int option = scene == CS_GATE ? gate : scene == CS_STAR ? turned : 0;
             courier_answer(&c, option);
             if (courier_heavy(scene)) {
-                courier_tick(&c, 1, pilot_command(&p, &c));  /* the first frame after the scene closes */
+                courier_tick(&c, (CourierInput){1, pilot_command(&p, &c)});  /* the first frame after the scene closes */
                 frames++;
                 out->quiet[scene] = calm && c.loud == loud && c.banner != CB_CLEAR;
             }
             continue;
         }
-        courier_tick(&c, 1, pilot_command(&p, &c));
+        courier_tick(&c, (CourierInput){1, pilot_command(&p, &c)});
         frames++;
     }
     out->completed = c.leg >= C_LEGS;
