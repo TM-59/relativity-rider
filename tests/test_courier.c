@@ -454,8 +454,8 @@ int main(void)
         check_beat(text, (BeatRule){"depot", 2, 1});
         check_beat(text, (BeatRule){"dust", 2, 0});
         check_beat(text, (BeatRule){"silence", 2, 0});
-        check_choice(text, "\"gate\": {\"paths\"");
-        check_choice(text, "\"star\": {\"paths\"");
+        check_choice(text, "\"gate\": {");
+        check_choice(text, "\"star\": {");
     }
 
     /* [tension] every run of the bench finishes the trip. */

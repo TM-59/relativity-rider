@@ -46,12 +46,28 @@ static void play_row(char *buf, size_t cap, int i, const RunResult *r)
     (void)snprintf(buf + n, cap - n, "]}");
 }
 
+/* A number to two decimals as Biome prints it: trailing zeros go, one digit stays after the point.
+ */
+static void two_decimals(char *buf, size_t cap, double v)
+{
+    (void)snprintf(buf, cap, "%.2f", v);
+    size_t n = strlen(buf);
+    while (n >= 2 && buf[n - 1] == '0' && buf[n - 2] != '.') {
+        buf[--n] = '\0';
+    }
+}
+
 static void ablation_row(char *buf, size_t cap, int i, const RunResult *r)
 {
-    (void)snprintf(
-        buf, cap,
-        "{\"seed\": \"%d\", \"years\": %.2f, \"ship\": %.2f, \"red\": %.2f, \"failures\": %d}", i,
-        r->years, r->ship, r->red, r->failures);
+    char years[32];
+    char ship[32];
+    char red[32];
+    two_decimals(years, sizeof years, r->years);
+    two_decimals(ship, sizeof ship, r->ship);
+    two_decimals(red, sizeof red, r->red);
+    (void)snprintf(buf, cap,
+                   "{\"seed\": \"%d\", \"years\": %s, \"ship\": %s, \"red\": %s, \"failures\": %d}",
+                   i, years, ship, red, r->failures);
 }
 
 static void tension_row(char *buf, size_t cap, int i, int run, const RunResult *r)
@@ -139,6 +155,16 @@ static void write_arm_pair(FILE *f, const char *name, const RunResult *res, int 
     (void)fprintf(f, "      ]\n    }%s\n", last ? "" : ",");
 }
 
+/* One choice: path 0 is the arm that takes the other branch, path 1 the default arm. */
+static void write_choice(FILE *f, const char *name, const RunResult *res, int path0, int last)
+{
+    (void)fprintf(f, "    \"%s\": {\n      \"paths\": {\n        \"0\": [\n", name);
+    write_rows(f, "          ", res, path0);
+    (void)fprintf(f, "        ],\n        \"1\": [\n");
+    write_rows(f, "          ", res, ARM_ON);
+    (void)fprintf(f, "        ]\n      }\n    }%s\n", last ? "" : ",");
+}
+
 static const char *GEN = "tests/story_bench.c (make story)";
 static const char *POLICY = "A pilot who reads the panel, not the code: holds Burn toward the "
                             "marker until the brake-distance readout reaches the "
@@ -211,11 +237,12 @@ static int write_all(const char *dir)
            "    \"red\": {\"better\": \"lower\", \"kind\": \"outcome\", \"felt\": \"screen\", "
            "\"label\": \"ship years flown with the tank gauge in the red (below 1.2 of rapidity); "
            "an empty tank stops the engine until help comes\"},\n"
-           "    \"failures\": {\"better\": \"lower\", \"kind\": \"outcome\", \"felt\": "
-           "\"screen\", \"label\": \"failures on the way (counted on screen): a dry tank (a drone "
+           "    \"failures\": {\n      \"better\": \"lower\",\n      \"kind\": \"outcome\",\n"
+           "      \"felt\": \"screen\",\n      \"label\": \"failures on the way (counted on "
+           "screen): a dry tank (a drone "
            "drifts out to you, or after the silence Kestrel's tug drags you back to the start of "
            "the leg), a tow after flying 0.8 ly past the marker or 9 ship years in one leg, or "
-           "the tanker's clamp glancing off\"}\n"
+           "the tanker's clamp glancing off\"\n    }\n"
            "  },\n  \"effects\": {\n    \"on\": [\n");
     write_rows(f, "      ", ab, ARM_ON);
     (void)fprintf(f, "    ],\n    \"off\": [\n");
@@ -225,15 +252,10 @@ static int write_all(const char *dir)
     write_arm_pair(f, "depot", ab, ARM_DEPOT, 0);
     write_arm_pair(f, "dust", ab, ARM_DUST, 0);
     write_arm_pair(f, "silence", ab, ARM_SILENCE, 1);
-    (void)fprintf(f, "  },\n  \"choices\": {\n    \"gate\": {\"paths\": {\n      \"0\": [\n");
-    write_rows(f, "        ", ab, ARM_CALIB);
-    (void)fprintf(f, "      ],\n      \"1\": [\n");
-    write_rows(f, "        ", ab, ARM_ON);
-    (void)fprintf(f, "      ]\n    }},\n    \"star\": {\"paths\": {\n      \"0\": [\n");
-    write_rows(f, "        ", ab, ARM_WAIT);
-    (void)fprintf(f, "      ],\n      \"1\": [\n");
-    write_rows(f, "        ", ab, ARM_ON);
-    (void)fprintf(f, "      ]\n    }}\n  }\n}\n");
+    (void)fprintf(f, "  },\n  \"choices\": {\n");
+    write_choice(f, "gate", ab, ARM_CALIB, 0);
+    write_choice(f, "star", ab, ARM_WAIT, 1);
+    (void)fprintf(f, "  }\n}\n");
     close_out(f, "ablation.json");
 
     const RunResult *tn = res + np + na;
