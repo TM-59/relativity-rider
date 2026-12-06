@@ -65,10 +65,9 @@ enum { SO_MOVING = 0, SO_CAPTURED = 1, SO_ESCAPED = 2, SO_LIMIT = 3 };
 #define SO_CURVE_POINTS 240
 #define SO_LIGHT_START 30.0
 
-/* next_kind 0: a particle at rest radially at r0 = start (a turning point) with angular momentum
- * L.
- * next_kind 1: light from SO_LIGHT_START with impact parameter b (= L, with E = 1); start is not
- * used. Returns 0, or -1 for bad input. */
+/* Starts a run. Returns 0, or -1 for bad input.
+ * - next_kind 0: a particle at rest radially at r0 = start (a turning point), angular momentum L.
+ * - next_kind 1: light from SO_LIGHT_START with impact parameter b = L (E = 1); start is unused. */
 int so_reset(int next_kind, double start, double L);
 /* at most SO_CALL_MAX steps per call */
 void so_step(int n);
@@ -78,8 +77,8 @@ double so_trail_y(int i);
 double so_ntrail_x(int i); /* the same start without the correction */
 double so_ntrail_y(int i);
 double so_apsis(int i); /* angle of the i-th periapsis passage (latest SO_APSES_MAX) */
-double so_curve(int i); /* 2V(r) of the geodesic on SO_CURVE_POINTS radii; the motion stays where it
-                           is below SO_LEVEL */
+/* 2V(r) of the geodesic on SO_CURVE_POINTS radii; the motion stays where it is below SO_LEVEL */
+double so_curve(int i);
 double so_ncurve(int i); /* the same for the comparison (Newton: 1 + 2V, flat light: L^2 / r^2) */
 
 #endif
