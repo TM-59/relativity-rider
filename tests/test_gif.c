@@ -33,7 +33,7 @@ static int decode_first(const char *path, GifDims *dims, unsigned char *out, int
     }
     static unsigned char file[1U << 22U];
     size_t len = fread(file, 1, sizeof file, f);
-    fclose(f);
+    (void)fclose(f); /* read only: the bytes are already in file */
     if (len < 13 || memcmp(file, "GIF89a", 6) != 0) {
         return -1;
     }
@@ -178,10 +178,13 @@ static void test_flat_frames_compress_well(void)
     memset(px, 2, sizeof px);
     write_one("/tmp/gif_flat.gif", 400, 200, px);
     FILE *f = fopen("/tmp/gif_flat.gif", "rb");
-    fseek(f, 0, SEEK_END);
-    long size = ftell(f);
-    fclose(f);
-    CHECK(size < 2000, "a flat 400x200 frame should be tiny, got %ld bytes", size);
+    CHECK(f != NULL, "cannot read the flat frame back");
+    if (!f) {
+        return;
+    }
+    long size = fseek(f, 0, SEEK_END) == 0 ? ftell(f) : -1;
+    (void)fclose(f); /* read only */
+    CHECK(size >= 0 && size < 2000, "a flat 400x200 frame should be tiny, got %ld bytes", size);
 }
 
 static void test_animation_structure(void)
@@ -198,11 +201,15 @@ static void test_animation_structure(void)
     }
     CHECK(gif_close(g) == 0, "close failed");
     FILE *f = fopen("/tmp/gif_anim.gif", "rb");
+    CHECK(f != NULL, "cannot read the animation back");
+    if (!f) {
+        return;
+    }
     static unsigned char file[1U << 16U];
     size_t len = fread(file, 1, sizeof file, f);
-    fclose(f);
-    CHECK(memcmp(file, "GIF89a", 6) == 0, "missing header");
-    CHECK(file[len - 1] == 0x3B, "missing trailer");
+    (void)fclose(f); /* read only */
+    CHECK(len >= 6 && memcmp(file, "GIF89a", 6) == 0, "missing header");
+    CHECK(len > 0 && file[len - 1] == 0x3B, "missing trailer");
     int frames = 0, loops = 0;
     for (size_t i = 0; i + 1 < len; i++) {
         if (file[i] == 0x21 && file[i + 1] == 0xF9 && file[i + 2] == 0x04) {
