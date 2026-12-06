@@ -55,8 +55,9 @@ double ab_band(double T, double lambda0, double lambda1)
     enum { N = 400 }; /* even */
     double a = 1.0 / lambda1, b = 1.0 / lambda0, h = (b - a) / N,
            sum = ab_planck(a, T) + ab_planck(b, T);
-    for (int i = 1; i < N; i++)
+    for (int i = 1; i < N; i++) {
         sum += (i % 2 ? 4.0 : 2.0) * ab_planck(a + i * h, T);
+    }
     return sum * h / 3.0;
 }
 
@@ -81,9 +82,11 @@ void ab_colour(double T, double rgb[3])
     double top = 0.0;
     for (int k = 0; k < 3; k++) {
         rgb[k] = planck_lambda(band[k], T) / planck_lambda(band[k], 6500.0);
-        if (rgb[k] > top)
+        if (rgb[k] > top) {
             top = rgb[k];
+        }
     }
-    for (int k = 0; k < 3; k++)
+    for (int k = 0; k < 3; k++) {
         rgb[k] = top > 0.0 ? rgb[k] / top : 0.0;
+    }
 }
