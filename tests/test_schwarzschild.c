@@ -25,10 +25,18 @@ static int failures, checks;
         }                                                                                          \
     } while (0)
 
+/* How to integrate: the step h and at most max steps. */
+typedef struct {
+    double h;
+    int max;
+} Stepping;
+
 /* Steps until the next periapsis and returns the angle there (refined to pr = 0); -1 if none within
  * max steps. */
-static double next_periapsis(Orbit *o, double h, int max)
+static double next_periapsis(Orbit *o, Stepping run)
 {
+    double h = run.h;
+    int max = run.max;
     for (int k = 0; k < max; k++) {
         Orbit before = *o;
         geo_step(o, h);
@@ -43,8 +51,10 @@ static double next_periapsis(Orbit *o, double h, int max)
 
 /* Steps until r grows back through r_mark and returns the angle there (secant on the fraction of
  * the last step). */
-static double angle_back_at(Orbit *o, double h, double r_mark, int max)
+static double angle_back_at(Orbit *o, double r_mark, Stepping run)
 {
+    double h = run.h;
+    int max = run.max;
     for (int k = 0; k < max && o->state == GEO_MOVING; k++) {
         Orbit before = *o;
         geo_step(o, h);
@@ -237,7 +247,7 @@ static void test_light(void)
         o.E = 1.0;
         o.pr = -sqrt(1.0 - 2.0 * geo_potential((GeoField){GEO_LIGHT, 1.0, b}, r0));
         double exact = geo_swept_angle(&o, r0), total = geo_swept_angle(&o, INFINITY) - PI;
-        double swept = angle_back_at(&o, 0.002 * b, r0, 10000000);
+        double swept = angle_back_at(&o, r0, (Stepping){0.002 * b, 10000000});
         CHECK(fabs(swept - exact) < 1e-8, "b = %g: integrated sweep %.12f, quadrature %.12f", b,
               swept, exact);
         double two = 4.0 / b + 15.0 * PI / (4.0 * b * b);
@@ -262,7 +272,7 @@ static void test_precession(void)
         double exact = geo_precession_exact(1.0, (GeoApsides){rp, ra}),
                quad = geo_swept_angle(&o, 0.0) - 2.0 * PI;
         double h = 2.0 * PI * pow(rp, 1.5) / 2000.0,
-               measured = next_periapsis(&o, h, 100000) - 2.0 * PI;
+               measured = next_periapsis(&o, (Stepping){h, 100000}) - 2.0 * PI;
         CHECK(fabs(quad - exact) < 1e-9 * fmax(1.0, exact) && fabs(measured - exact) < 1e-9,
               "rp = %g: quadrature %.3e, integrated %.3e off the elliptic integral", rp,
               quad - exact, measured - exact);
@@ -279,7 +289,7 @@ static void test_precession(void)
     /* Newton's ellipse does not turn. */
     Orbit n;
     geo_from_apsides(&n, GEO_NEWTON, 1.0, 10.0, 30.0);
-    double turn = next_periapsis(&n, 0.2, 100000) - 2.0 * PI;
+    double turn = next_periapsis(&n, (Stepping){0.2, 100000}) - 2.0 * PI;
     CHECK(fabs(turn) < 1e-9, "Newton's orbit closes (%.2e rad)", turn);
     CHECK(fabs(n.t - 2.0 * PI * pow(20.0, 1.5)) < 1e-7, "Newton's period 2 pi a^1.5 (%.9f)", n.t);
     geo_from_apsides(&n, GEO_NEWTON, 1.0, 10.0, 30.0);
@@ -293,7 +303,7 @@ static void test_order(void)
         double h = 0.8 / (1 << i);
         Orbit o;
         geo_from_apsides(&o, GEO_MASSIVE, 1.0, 10.0, 30.0);
-        err4[i] = fabs(next_periapsis(&o, h, 1000000) - exact);
+        err4[i] = fabs(next_periapsis(&o, (Stepping){h, 1000000}) - exact);
         geo_from_apsides(&o, GEO_MASSIVE, 1.0, 10.0, 30.0);
         double phi = -1.0;
         for (int k = 0; k < 1000000; k++) {
@@ -320,8 +330,8 @@ static void test_newton_limit(void)
         geo_from_apsides(&g, GEO_MASSIVE, 1.0, rp, 3.0 * rp);
         geo_from_apsides(&n, GEO_NEWTON, 1.0, rp, 3.0 * rp);
         double h = 2.0 * PI * pow(rp, 1.5) / 4000.0;
-        next_periapsis(&g, h, 1000000);
-        next_periapsis(&n, h, 1000000);
+        next_periapsis(&g, (Stepping){h, 1000000});
+        next_periapsis(&n, (Stepping){h, 1000000});
         double rel = fabs(g.t / n.t - 1.0);
         CHECK(rel < prev && rel < 10.0 / rp,
               "rp = %g: radial period in far-away time over Kepler's: off by %.3e", rp, rel);
