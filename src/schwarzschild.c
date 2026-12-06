@@ -267,8 +267,14 @@ int geo_apsides(const Orbit *o, double *rp, double *ra)
 /* 2 * integral of du / sqrt(g) from ua to ub; g vanishes at ub (and at ua when both_ends).
  * Gauss-Legendre, 5 points on 2000 panels, after a sine substitution that removes the inverse
  * square roots at the turning points. */
-static double sweep(const Roots *R, double ua, double ub, int both_ends)
+/* The interval of u = 1/r: from ua to the turning point ub. */
+typedef struct {
+    double ua, ub;
+} URange;
+
+static double sweep(const Roots *R, URange range, int both_ends)
 {
+    double ua = range.ua, ub = range.ub;
     static const double x[5] = {0.0, 0.53846931010568309104, -0.53846931010568309104,
                                 0.90617984593866399280, -0.90617984593866399280};
     static const double w[5] = {0.56888888888888888889, 0.47862867049936646804,
@@ -303,9 +309,9 @@ double geo_swept_angle(const Orbit *o, double r_from)
     }
     Roots R = roots(o);
     if (kind == GEO_BOUND) {
-        return sweep(&R, 1.0 / ra, 1.0 / rp, 1);
+        return sweep(&R, (URange){1.0 / ra, 1.0 / rp}, 1);
     }
-    return sweep(&R, 1.0 / r_from, 1.0 / rp, 0);
+    return sweep(&R, (URange){1.0 / r_from, 1.0 / rp}, 0);
 }
 
 double geo_circular_L(double M, double r)
