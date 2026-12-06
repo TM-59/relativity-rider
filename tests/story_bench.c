@@ -11,16 +11,10 @@
 #include <stdlib.h>
 #include <string.h>
 
-typedef struct {
-    uint64_t key;
-    unsigned effects;
-    int gate, turned;
-} Job;
-
-static RunResult run_job(Job j)
+static RunResult run_job(TripJob j)
 {
     RunResult r;
-    run_trip(j.key, j.effects, j.gate, j.turned, &r);
+    run_trip(j, &r);
     return r;
 }
 
@@ -32,11 +26,10 @@ static const char *ending_id(int e)
 
 static void play_row(char *buf, size_t cap, int i, const RunResult *r)
 {
-    int gate, turned;
-    play_choices(i, &gate, &turned);
+    Choices ch = play_choices(i);
     size_t n = (size_t)snprintf(
         buf, cap, "{\"seed\": \"%d\", \"choices\": {\"gate\": %d, \"star\": %d}, \"order\": [", i,
-        gate, turned);
+        ch.gate, ch.turned);
     for (int k = 0; k < r->order_len; k++) {
         n += (size_t)snprintf(buf + n, cap - n, "%s\"%s\"", k ? ", " : "", SCENE_ID[r->order[k]]);
     }
@@ -62,12 +55,11 @@ static void ablation_row(char *buf, size_t cap, int i, const RunResult *r)
 
 static void tension_row(char *buf, size_t cap, int i, int run, const RunResult *r)
 {
-    int gate, turned;
-    tension_choices(run, &gate, &turned);
+    Choices ch = tension_choices(run);
     size_t n = (size_t)snprintf(buf, cap,
                                 "{\"seed\": \"%d\", \"run\": %d, \"path\": {\"gate\": \"%d\", "
                                 "\"star\": \"%d\"}, \"completed\": %s, \"crisis\": [",
-                                i, run, gate, turned, r->completed ? "true" : "false");
+                                i, run, ch.gate, ch.turned, r->completed ? "true" : "false");
     for (int k = 0; k < C_LEGS; k++) {
         n += (size_t)snprintf(buf + n, cap - n, "%s%d", k ? ", " : "",
                               r->failure[k] > 0 ? r->failure[k] : r->crisis[k]);
@@ -90,21 +82,19 @@ static const int ARM_GATE[ARMS] = {
 static const int ARM_WAITED[ARMS] = {DEFAULT_TURNED, DEFAULT_TURNED, DEFAULT_TURNED, DEFAULT_TURNED,
                                      DEFAULT_TURNED, DEFAULT_TURNED, DEFAULT_TURNED, 0};
 
-static Job ablation_job(int arm, int i)
+static TripJob ablation_job(int arm, int i)
 {
-    return (Job){ablation_key(i), ARM_EFFECTS[arm], ARM_GATE[arm], ARM_WAITED[arm]};
+    return (TripJob){ablation_key(i), ARM_EFFECTS[arm], ARM_GATE[arm], ARM_WAITED[arm]};
 }
-static Job play_job(int i)
+static TripJob play_job(int i)
 {
-    int e, t;
-    play_choices(i, &e, &t);
-    return (Job){play_key(i), CE_ALL, e, t};
+    Choices ch = play_choices(i);
+    return (TripJob){play_key(i), CE_ALL, ch.gate, ch.turned};
 }
-static Job tension_job(int i, int run)
+static TripJob tension_job(int i, int run)
 {
-    int e, t;
-    tension_choices(run, &e, &t);
-    return (Job){tension_key(i, run), CE_ALL, e, t};
+    Choices ch = tension_choices(run);
+    return (TripJob){tension_key(i, run), CE_ALL, ch.gate, ch.turned};
 }
 
 /* ------------------------------------------------------------------ full output */
@@ -320,14 +310,14 @@ static int check(const char *dir)
     free(keys);
 
     enum { CHECKS = 8 };
-    Job jobs[CHECKS] = {play_job(0),
-                        play_job(PLAY_SEEDS - 1),
-                        ablation_job(ARM_ON, 0),
-                        ablation_job(ARM_OFF, 0),
-                        ablation_job(ARM_CALIB, ABLATION_SEEDS - 1),
-                        ablation_job(ARM_WAIT, ABLATION_SEEDS - 1),
-                        tension_job(0, 0),
-                        tension_job(TENSION_SEEDS - 1, TENSION_RUNS - 1)};
+    TripJob jobs[CHECKS] = {play_job(0),
+                            play_job(PLAY_SEEDS - 1),
+                            ablation_job(ARM_ON, 0),
+                            ablation_job(ARM_OFF, 0),
+                            ablation_job(ARM_CALIB, ABLATION_SEEDS - 1),
+                            ablation_job(ARM_WAIT, ABLATION_SEEDS - 1),
+                            tension_job(0, 0),
+                            tension_job(TENSION_SEEDS - 1, TENSION_RUNS - 1)};
     char *play = slurp(dir, "play-order.json"), *abl = slurp(dir, "ablation.json"),
          *ten = slurp(dir, "tension.json");
     char row[1024];
