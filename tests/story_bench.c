@@ -277,18 +277,13 @@ static char *slurp(const char *dir, const char *name)
     return buf;
 }
 
-static int cmp_key(const void *a, const void *b)
-{
-    uint64_t x = *(const uint64_t *)a, y = *(const uint64_t *)b;
-    return x < y ? -1 : x > y;
-}
-
 static int check(const char *dir)
 {
     int failures = 0;
     /* [seed] every pilot key in the bench is distinct (paired arms share a seed by design). */
-    int nk = PLAY_SEEDS + ABLATION_SEEDS + TENSION_SEEDS * TENSION_RUNS, k = 0;
-    uint64_t *keys = malloc(sizeof *keys * (size_t)nk);
+    enum { NK = PLAY_SEEDS + ABLATION_SEEDS + TENSION_SEEDS * TENSION_RUNS };
+    uint64_t keys[NK];
+    int k = 0;
     for (int i = 0; i < PLAY_SEEDS; i++) {
         keys[k++] = play_key(i);
     }
@@ -300,14 +295,18 @@ static int check(const char *dir)
             keys[k++] = tension_key(i, r);
         }
     }
-    qsort(keys, (size_t)nk, sizeof *keys, cmp_key);
-    for (int i = 1; i < nk; i++) {
-        if (keys[i] == keys[i - 1]) {
+    /* Each key that repeats an earlier one is one duplicate (as the neighbours of a sorted list).
+     */
+    for (int i = 1; i < NK; i++) {
+        int repeated = 0;
+        for (int j = 0; j < i && !repeated; j++) {
+            repeated = keys[j] == keys[i];
+        }
+        if (repeated) {
             fputs("[seed] duplicate run key\n", stderr);
             failures++;
         }
     }
-    free(keys);
 
     enum { CHECKS = 8 };
     TripJob jobs[CHECKS] = {play_job(0),
