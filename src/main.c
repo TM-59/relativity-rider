@@ -27,8 +27,9 @@ static int headless(const char *dir)
     char path[512];
     snprintf(path, sizeof path, "%s/run.csv", dir);
     FILE *csv = fopen(path, "w");
-    if (!csv)
+    if (!csv) {
         return 1;
+    }
     fprintf(csv, "tau,t,x,v,gamma\n");
     for (int k = 0; k <= 2 * N; k++) {
         tau[k] = (float)r.tau;
@@ -37,30 +38,35 @@ static int headless(const char *dir)
         v[k] = (float)velocity(&r);
         gam[k] = (float)lorentz_gamma(&r);
         fprintf(csv, "%.4f,%.4f,%.4f,%.5f,%.4f\n", r.tau, r.t, r.x, v[k], gam[k]);
-        if (k < 2 * N)
+        if (k < 2 * N) {
             rocket_step(&r, k < N ? a : -a, half_tau / N);
+        }
     }
     fclose(csv);
     int n = 2 * N + 1;
     snprintf(path, sizeof path, "%s/velocity.svg", dir);
     Series sv[] = {{"v / c", v, "#1f77b4"}};
     if (svg_plot(path, "Velocity during a 1 g flip-and-burn trip to 4.2 ly", "proper time [yr]",
-                 "v / c", tau, n, sv, 1))
+                 "v / c", tau, n, sv, 1)) {
         return 1;
+    }
     snprintf(path, sizeof path, "%s/gamma.svg", dir);
     Series sg[] = {{"gamma", gam, "#d62728"}};
-    if (svg_plot(path, "Lorentz factor", "proper time [yr]", "gamma", tau, n, sg, 1))
+    if (svg_plot(path, "Lorentz factor", "proper time [yr]", "gamma", tau, n, sg, 1)) {
         return 1;
+    }
     snprintf(path, sizeof path, "%s/clocks.svg", dir);
     Series sc[] = {{"coordinate time t [yr]", t, "#2ca02c"},
                    {"proper time tau [yr]", tau, "#9467bd"}};
     if (svg_plot(path, "Two clocks: Earth frame vs traveller", "proper time [yr]", "years", tau, n,
-                 sc, 2))
+                 sc, 2)) {
         return 1;
+    }
     snprintf(path, sizeof path, "%s/worldline.svg", dir);
     Series sw[] = {{"t [yr]", t, "#ff7f0e"}};
-    if (svg_plot(path, "Worldline (t vs x)", "x [ly]", "t [yr]", x, n, sw, 1))
+    if (svg_plot(path, "Worldline (t vs x)", "x [ly]", "t [yr]", x, n, sw, 1)) {
         return 1;
+    }
     printf("arrived at %.3f ly: %.2f yr on board, %.2f yr on Earth\n", r.x, r.tau, r.t);
     return 0;
 }
@@ -72,26 +78,32 @@ static int snapshot(void)
     int n = 0;
     for (int k = 0; k < 300; k++) {
         rocket_step(&r, ONE_G, 0.01);
-        if (k % 10 == 0 && n < TRAIL)
+        if (k % 10 == 0 && n < TRAIL) {
             trail[n++] = r;
+        }
     }
     static char buf[RENDER_COLS * RENDER_ROWS * 4];
-    if (!render_frame(&r, trail, n, DEST, buf, sizeof buf))
+    if (!render_frame(&r, trail, n, DEST, buf, sizeof buf)) {
         return 1;
+    }
     fputs(buf, stdout);
     return 0;
 }
 
 static int gif_colour(char c)
 {
-    if (c == '#')
+    if (c == '#') {
         return 2;
-    if (c == '@')
+    }
+    if (c == '@') {
         return 3;
-    if (c == '.')
+    }
+    if (c == '.') {
         return 4;
-    if (c == '/' || c == '\\')
+    }
+    if (c == '/' || c == '\\') {
         return 5;
+    }
     return 1;
 }
 
@@ -109,20 +121,25 @@ static int gif_demo(const char *path)
     Rocket r = {0, 0, 0, 0};
     int tlen = 0;
     Gif *g = gif_open(path, cw, ch, pal, 6);
-    if (!g)
+    if (!g) {
         return 1;
+    }
     for (int k = 0; k <= FRAMES; k++) {
-        if (tlen < TRAIL)
+        if (tlen < TRAIL) {
             trail[tlen++] = r;
+        }
         render_frame(&r, trail, tlen, DEST, buf, sizeof buf);
         gif_draw_text(px, cw, ch, buf, scale, gif_colour);
-        if (gif_frame(g, px, k == FRAMES ? 250 : 0))
+        if (gif_frame(g, px, k == FRAMES ? 250 : 0)) {
             return 1;
-        if (k < FRAMES)
+        }
+        if (k < FRAMES) {
             rocket_step(&r, k < FRAMES / 2 ? a : -a, 2.0 * half_tau / FRAMES);
+        }
     }
-    if (gif_close(g))
+    if (gif_close(g)) {
         return 1;
+    }
     printf("arrived at %.3f ly: %.2f yr on board, %.2f yr on Earth\n", r.x, r.tau, r.t);
     return 0;
 }
@@ -135,8 +152,9 @@ static int orbit_svg(const char *dir)
     enum { ORBITS = 5 };
     static float gx[SO_TRAIL_MAX], gy[SO_TRAIL_MAX], nx[SO_TRAIL_MAX], ny[SO_TRAIL_MAX];
     so_reset(0, 20.0, 4.2);
-    while (so_value(SO_APSES) < ORBITS && so_value(SO_STATE) == SO_MOVING)
+    while (so_value(SO_APSES) < ORBITS && so_value(SO_STATE) == SO_MOVING) {
         so_step(1);
+    }
     int n = (int)so_value(SO_TRAIL);
     for (int i = 0; i < n; i++) {
         gx[i] = (float)so_trail_x(i);
@@ -152,8 +170,9 @@ static int orbit_svg(const char *dir)
     char path[512];
     snprintf(path, sizeof path, "%s/orbit.svg", dir);
     if (svg_xy(path, "Orbit around a black hole: r0 = 20 M, L = 4.2 M (5 turns)", "M", 22.0, s, 2,
-               rings, 3))
+               rings, 3)) {
         return 1;
+    }
     printf("%d periapses: the orbit turns %.6f rad per lap (elliptic integral %.6f, weak-field 6 "
            "pi M / p %.6f)\n",
            (int)so_value(SO_APSES), so_value(SO_PREC), so_value(SO_PREC_EXACT),
@@ -171,8 +190,9 @@ static int sky_svg(const char *dir)
     char path[512];
     snprintf(path, sizeof path, "%s/sky.svg", dir);
     FILE *fp = fopen(path, "w");
-    if (!fp)
+    if (!fp) {
         return 1;
+    }
     fprintf(fp,
             "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 %d %d\" width=\"%d\" "
             "height=\"%d\" font-family=\"sans-serif\" font-size=\"13\">\n",
@@ -186,11 +206,12 @@ static int sky_svg(const char *dir)
         sv_reset(betas[p]);
         double cx = gap + R + p * (2 * R + gap), cy = top + R;
         fprintf(fp, "<circle cx=\"%.1f\" cy=\"%.1f\" r=\"%d\" fill=\"#0b0e20\"/>\n", cx, cy, R);
-        for (int deg = 30; deg < 180; deg += 30)
+        for (int deg = 30; deg < 180; deg += 30) {
             fprintf(
                 fp,
                 "<circle cx=\"%.1f\" cy=\"%.1f\" r=\"%.1f\" fill=\"none\" stroke=\"#ffffff30\"/>\n",
                 cx, cy, R * deg / 180.0);
+        }
         for (int i = 0; i < SV_STARS_MAX; i++) {
             double f = sv_star(i, SV_STAR_FLUX_SHIP), size = 0.8 + 1.1 * fmax(0.0, log10(f) + 2.5);
             fprintf(fp, "<circle cx=\"%.2f\" cy=\"%.2f\" r=\"%.2f\" fill=\"rgb(%d,%d,%d)\"/>\n",
@@ -198,11 +219,12 @@ static int sky_svg(const char *dir)
                     (int)(255 * sv_star(i, SV_R)), (int)(255 * sv_star(i, SV_G)),
                     (int)(255 * sv_star(i, SV_B)));
         }
-        if (p)
+        if (p) {
             fprintf(fp,
                     "<circle cx=\"%.1f\" cy=\"%.1f\" r=\"%.1f\" fill=\"none\" stroke=\"#f0e442\" "
                     "stroke-width=\"2\" stroke-dasharray=\"6 4\"/>\n",
                     cx, cy, R * sv_value(SV_HALF_CONE) / 3.14159265358979323846);
+        }
         fprintf(fp,
                 "<text x=\"%.1f\" y=\"%d\" text-anchor=\"middle\" font-weight=\"bold\" "
                 "fill=\"#222\">%s</text>\n",
@@ -221,8 +243,9 @@ static int sky_svg(const char *dir)
             "T.</text>\n",
             gap, h - 18);
     fprintf(fp, "</svg>\n");
-    if (fclose(fp))
+    if (fclose(fp)) {
         return 1;
+    }
     sv_reset(0.9);
     printf("at 0.9 c: %d of %d stars ahead (expected %.1f); half of them inside %.2f deg; D ahead "
            "%.4f, behind %.4f\n",
@@ -263,22 +286,27 @@ static int play(void)
         char c;
         double a = 0.0;
         while (read(STDIN_FILENO, &c, 1) == 1) {
-            if (c == 'q')
+            if (c == 'q') {
                 return 0;
-            if (c == 'w')
+            }
+            if (c == 'w') {
                 a = ONE_G;
-            if (c == 's')
+            }
+            if (c == 's') {
                 a = -ONE_G;
-            if (c == 'p')
+            }
+            if (c == 'p') {
                 paused = !paused;
+            }
         }
         if (!paused) {
             rocket_step(&r, a, 0.04);
             if (frame++ % 3 == 0) {
                 trail[head] = r;
                 head = (head + 1) % TRAIL;
-                if (tlen < TRAIL)
+                if (tlen < TRAIL) {
                     tlen++;
+                }
             }
         }
         render_frame(&r, trail, tlen, DEST, buf, sizeof buf);
@@ -297,15 +325,20 @@ static int play(void)
 
 int main(int argc, char **argv)
 {
-    if (argc > 1 && strcmp(argv[1], "--headless") == 0)
+    if (argc > 1 && strcmp(argv[1], "--headless") == 0) {
         return headless(argc > 2 ? argv[2] : ".");
-    if (argc > 1 && strcmp(argv[1], "--snapshot") == 0)
+    }
+    if (argc > 1 && strcmp(argv[1], "--snapshot") == 0) {
         return snapshot();
-    if (argc > 1 && strcmp(argv[1], "--sky") == 0)
+    }
+    if (argc > 1 && strcmp(argv[1], "--sky") == 0) {
         return sky_svg(argc > 2 ? argv[2] : ".");
-    if (argc > 1 && strcmp(argv[1], "--orbit") == 0)
+    }
+    if (argc > 1 && strcmp(argv[1], "--orbit") == 0) {
         return orbit_svg(argc > 2 ? argv[2] : ".");
-    if (argc > 1 && strcmp(argv[1], "--gif") == 0)
+    }
+    if (argc > 1 && strcmp(argv[1], "--gif") == 0) {
         return gif_demo(argc > 2 ? argv[2] : "demo.gif");
+    }
     return play();
 }
