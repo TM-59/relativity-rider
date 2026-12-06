@@ -297,7 +297,10 @@ export function startSky(engine, textPx) {
       ctx.lineWidth = 2;
       ctx.setLineDash(dash);
       ctx.beginPath();
-      ys.forEach((v, i) => (i ? ctx.lineTo(f.X(i), Y(v)) : ctx.moveTo(f.X(i), Y(v))));
+      ys.forEach((v, i) => {
+        if (i) ctx.lineTo(f.X(i), Y(v));
+        else ctx.moveTo(f.X(i), Y(v));
+      });
       ctx.stroke();
       ctx.setLineDash([]);
     };
