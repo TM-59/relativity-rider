@@ -157,7 +157,8 @@ test-tm-e2e: tm-ctest tm-deps
 # Python (scripts/*.py): Ruff format, Ruff with every rule, mypy strict. These are pinned by uv.lock.
 # JavaScript, CSS, HTML, JSON: Biome (recommended rules, warnings fail) and tsc --checkJs strict,
 # pinned by package-lock.json. Markdown and YAML: Prettier, markdownlint-cli2 (package-lock.json) and
-# yamllint (uv.lock); a symlink (AGENTS.md -> CLAUDE.md) is checked through its target. CMake: gersemi (uv.lock).
+# yamllint (uv.lock); a symlink (AGENTS.md -> CLAUDE.md) is checked through its target. CMake: gersemi,
+# TOML: tombi (both uv.lock; uv.lock itself is written by `uv lock`).
 # TIDY_EXTRA passes -isystem paths when the C library headers are elsewhere.
 RUN        = uv run --locked
 STYLE_C    = $(shell git ls-files '*.c' '*.h')
@@ -165,6 +166,7 @@ STYLE_TU   = $(shell git ls-files '*.c')
 STYLE_MD   = $(shell git ls-files -s '*.md' | awk '$$1 != "120000" {print $$4}')
 STYLE_YAML = $(shell git ls-files '*.yml' '*.yaml' .clang-format .clang-tidy)
 STYLE_CMAKE = $(shell git ls-files '*CMakeLists.txt' '*.cmake')
+STYLE_TOML = $(shell git ls-files '*.toml')
 TIDY_EXTRA ?=
 # Dockerfile and Makefile: hadolint and checkmake, official release binaries (docs/style.md has the
 # download and the sha256, checked here). They have no standard formatter.
@@ -173,7 +175,8 @@ CHECKMAKE ?= $(HOME)/.local/opt/checkmake-0.3.2/checkmake-v0.3.2.linux.amd64
 HADOLINT_SHA256  = c7187db94eeeeca956519a6af171adc31453941a1e777961f6e680f697c8c507
 CHECKMAKE_SHA256 = e2effb876913f3ee2caef0ba35f6202c5e8a3cd55a077d8d2b9ce2034257b6af
 GERSEMI    = $(RUN) gersemi --definitions tests/ctest
-.PHONY: fmt fmt-code fmt-docs lint lint-c lint-python lint-web lint-docs lint-build typecheck check-style
+.PHONY: fmt fmt-code fmt-docs lint lint-c lint-python lint-web lint-docs lint-toml lint-build
+.PHONY: typecheck check-style
 fmt: fmt-code fmt-docs
 fmt-code:
 	$(RUN) clang-format -i $(STYLE_C)
@@ -183,7 +186,8 @@ fmt-code:
 fmt-docs:
 	npx prettier --log-level warn --write $(STYLE_MD) $(STYLE_YAML)
 	$(GERSEMI) -i -- $(STYLE_CMAKE)
-lint: lint-c lint-python lint-web lint-docs lint-build
+	$(RUN) tombi format $(STYLE_TOML)
+lint: lint-c lint-python lint-web lint-docs lint-toml lint-build
 lint-c:
 	$(RUN) clang-format --dry-run --Werror $(STYLE_C)
 	$(RUN) clang-tidy $(STYLE_TU) -- -std=c11 -Isrc -Itests $(POSIX) $(TIDY_EXTRA)
@@ -196,6 +200,9 @@ lint-docs:
 	npx prettier --check $(STYLE_MD) $(STYLE_YAML)
 	npx markdownlint-cli2 $(STYLE_MD)
 	$(RUN) yamllint -s $(STYLE_YAML)
+lint-toml:
+	$(RUN) tombi format --check $(STYLE_TOML)
+	$(RUN) tombi lint --error-on-warnings $(STYLE_TOML)
 lint-build:
 	printf '%s  %s\n' $(HADOLINT_SHA256) $(HADOLINT) $(CHECKMAKE_SHA256) $(CHECKMAKE) | sha256sum -c --quiet
 	$(HADOLINT) Dockerfile
