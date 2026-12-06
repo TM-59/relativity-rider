@@ -50,10 +50,10 @@ static void test_time_dilation_while_coasting(void)
 static void test_boost_preserves_the_interval(void)
 {
     double t2, x2;
-    boost(0.8, 3.0, 1.5, &t2, &x2);
+    boost(0.8, (Event){3.0, 1.5}, &t2, &x2);
     CHECK(fabs(interval2(t2, x2) - interval2(3.0, 1.5)) < 1e-12, "interval changed under boost");
     double t3, x3;
-    boost(-0.8, t2, x2, &t3, &x3);
+    boost(-0.8, (Event){t2, x2}, &t3, &x3);
     CHECK(fabs(t3 - 3.0) < 1e-12 && fabs(x3 - 1.5) < 1e-12, "inverse boost should restore the event");
 }
 
@@ -83,11 +83,11 @@ static void test_render_fits_the_screen(void)
 {
     Rocket r = {2.0, 1.0, 1.5, 0.5};
     static char buf[RENDER_COLS * RENDER_ROWS * 2];
-    size_t used = render_frame(&r, &r, 1, 4.2, buf, sizeof buf);
+    size_t used = render_frame(&r, (RenderTrail){&r, 1}, 4.2, buf, sizeof buf);
     int lines = 0;
     for (size_t i = 0; i < used; i++) lines += buf[i] == '\n';
     CHECK(lines == RENDER_ROWS, "expected %d lines, got %d", RENDER_ROWS, lines);
-    CHECK(render_frame(&r, &r, 1, 4.2, buf, 8) == 0, "tiny buffer must be refused");
+    CHECK(render_frame(&r, (RenderTrail){&r, 1}, 4.2, buf, 8) == 0, "tiny buffer must be refused");
 }
 
 int main(void)

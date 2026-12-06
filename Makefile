@@ -5,6 +5,9 @@ SRC     := src/relativity.c src/svg.c src/render.c src/gif.c src/schwarzschild.c
 EMCC    ?= emcc
 PYTHON  ?= python3
 PORT    ?= 4217
+# The terminal mode (termios, STDIN_FILENO, nanosleep) of src/main.c is POSIX; the feature macro is
+# set here rather than in the source, where it would be a reserved identifier.
+POSIX   := -D_POSIX_C_SOURCE=200809L
 
 GEO     := src/schwarzschild.c src/orbit.c
 GEO_H   := src/schwarzschild.h src/orbit.h
@@ -13,7 +16,7 @@ GEO_H   := src/schwarzschild.h src/orbit.h
 all: relativity-rider
 
 relativity-rider: $(SRC) src/main.c
-	$(CC) $(CFLAGS) -o $@ $^ $(LDLIBS)
+	$(CC) $(CFLAGS) $(POSIX) -o $@ $^ $(LDLIBS)
 
 test_relativity: $(SRC) tests/test_relativity.c
 	$(CC) $(CFLAGS) -o $@ $^ $(LDLIBS)
@@ -174,12 +177,12 @@ fmt:
 	npm run fmt
 lint:
 	$(RUN) clang-format --dry-run --Werror $(STYLE_C)
-	$(RUN) clang-tidy $(STYLE_TU) -- -std=c11 -Isrc -Itests $(TIDY_EXTRA)
+	$(RUN) clang-tidy $(STYLE_TU) -- -std=c11 -Isrc -Itests $(POSIX) $(TIDY_EXTRA)
 	$(RUN) ruff format --check scripts
 	$(RUN) ruff check scripts
 	npm run lint
 typecheck:
-	for f in $(STYLE_TU); do $(CC) $(CFLAGS) -Isrc -Itests -fsyntax-only $$f || exit 1; done
+	for f in $(STYLE_TU); do $(CC) $(CFLAGS) $(POSIX) -Isrc -Itests -fsyntax-only $$f || exit 1; done
 	$(RUN) mypy
 	npm run typecheck
 check-style: lint typecheck
