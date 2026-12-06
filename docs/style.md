@@ -1,0 +1,62 @@
+# 整形・lint・型検査の台帳(#18 / #31〜#45、2026-12-06)
+
+入口は `uv sync --locked` と `npm ci`(道具を入れる)→ `make fmt` / `make lint` / `make typecheck` / `make check-style`。手で回す(フック・CI には入れない)。
+C ライブラリのヘッダーが既定の場所に無い端末では `make lint TIDY_EXTRA="-isystem <dir> -isystem <dir>/x86_64-linux-gnu"`。
+
+## 道具と版(2026-12-06 に PyPI・npm の最新の安定版を確かめて固定)
+
+| 言語                                 | 整形                   | lint                                                     | 型検査                                                    | 版の固定                                                       |
+| ------------------------------------ | ---------------------- | -------------------------------------------------------- | --------------------------------------------------------- | -------------------------------------------------------------- |
+| C(`src/` 24・`tests/` 10)            | clang-format 23.1.5    | clang-tidy 23.1.6(`.clang-tidy`、警告は全部エラー)       | コンパイラ `-std=c11 -Wall -Wextra -Wpedantic -Werror`    | `uv.lock`(PyPI の `clang-format`・`clang-tidy`)                |
+| Python(`scripts/*.py` 5)             | Ruff format 0.17.6     | Ruff 0.17.6(`select = ["ALL"]`)                          | mypy 2.4.1 strict                                         | `uv.lock`、Python 3.14(`.python-version`)                      |
+| JavaScript(`web/*.mjs` 5・`scripts/*.cjs` 2) | Biome 2.6.10   | Biome(推奨の全規則、警告も失敗)                          | TypeScript 7.0.2 `tsc --checkJs`(strict)                 | `package-lock.json`(`@types/node` 26.6.11)                     |
+| CSS・HTML・JSON(`web/`・ルートの JSON) | Biome 2.6.10         | Biome                                                    | —                                                         | 同上                                                           |
+
+外した規則は設定ファイルのコメントに理由つき: Ruff は D203/D213・COM812(道具が両立しないと示す組)と S603(2026-12-05 の決定。S607 は残す)。
+clang-tidy は glibc に無い Annex K の関数(`fprintf_s` など)を求める check 1 つだけを外す。
+
+## 追跡しているファイル(`git ls-files`、origin/main `37f99b8`、151 件)
+
+| 形式                    | 件数 | 受け持ち                                                                                                        |
+| ----------------------- | ---- | --------------------------------------------------------------------------------------------------------------- |
+| C(`.c` 20・`.h` 12)     | 32   | #37・#38・#39・#40・#41・#42・#43                                                                               |
+| Python                  | 5    | #35(bgm_bake.py)・#36(残り 4)                                                                                 |
+| JavaScript              | 7    | #32(`scripts/*.cjs`)・#33(app.mjs・bgm.mjs)・#34(orbits・sky・story)                                       |
+| CSS・HTML               | 2    | #44(web/style.css・web/index.html)                                                                            |
+| JSON                    | 14   | #44(ルートの test-*.json 3 は Biome の対象。docs の JSON は生成物かどうかを #44 で決める)                      |
+| Markdown・YAML・その他  | 25   | #44(md 15・yml 2・Makefile・Dockerfile・.gitignore・.dockerignore・LICENSE・CMakeLists.txt・run.csv)          |
+| 画像・音声              | 64   | 対象外(svg 34 は `make plots`・`make theory-figs` の生成物、jpg・png・gif・ogg はバイナリ)                    |
+
+## 初期の指摘(2026-12-06、origin/main `37f99b8`。生ログは git 管理外の `test-results/style-initial/`)
+
+| 検査                         | 終了値 | 件数                                                                                                                                                                                                                   |
+| ---------------------------- | ------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| clang-format --dry-run       | 1      | 31 ファイルで 1,941 か所(courier.c 145・story_bench.c 145・theory_figs.c 475・test_courier.c 106・test_schwarzschild.c 102・main.c 102 …)                                                                                   |
+| clang-tidy                   | 1      | 630 件(braces-around-statements 298・cert-err33-c 134・signed-bitwise 82・easily-swappable-parameters 34・float-loop-counter 31・FloatLoopCounter 24・insecureAPI.strcpy 8・その他 19)                                     |
+| cc -Wall -Wextra -Werror     | 0      | 0                                                                                                                                                                                                                      |
+| ruff format --check          | 1      | 2 ファイル(local-test.py・theory-check.py)                                                                                                                                                                            |
+| ruff check                   | 1      | 60 件(E501 16・T201 6・TRY003 5・EM101 5・INP001 4・D103 3・CPY001 3 …)                                                                                                                                                |
+| mypy strict                  | 1      | 23 件(theory-check.py 22・local-test.py 1)                                                                                                                                                                            |
+| Biome ci                     | 1      | 53 件(エラー 40・警告 13。format 10・index.html の a11y 19・style.css の noDescendingSpecificity 11・useTemplate 10・noAssignInExpressions 5・useIterableCallbackReturn 5 …)                                                                |
+| tsc --checkJs                | 2      | 714 件(app.mjs 346・orbits.mjs 171・smoke.cjs 103・sky.mjs 73・story.mjs 12・bgm-smoke.cjs 9。TS7005 260・TS7006 146・TS2531 113・TS18047 73・TS2339 53 …)                                                                |
+
+## 子 Issue ごとの件数
+
+| 子  | ファイル                                       | 整形                    | lint                       | 型       |
+| --- | ---------------------------------------------- | ----------------------- | -------------------------- | -------- |
+| #32 | scripts/bgm-smoke.cjs・scripts/smoke.cjs       | Biome 2                 | Biome 15                   | tsc 112  |
+| #33 | web/app.mjs・web/bgm.mjs                       | Biome 1                 | Biome 3                    | tsc 346  |
+| #34 | web/orbits.mjs・web/sky.mjs・web/story.mjs     | Biome 3                 | Biome 4                    | tsc 256  |
+| #35 | scripts/bgm_bake.py                            | 0                       | Ruff 1(INP001)            | mypy 0   |
+| #36 | bgm_gen.py・check-size.py・local-test.py・theory-check.py | Ruff 2      | Ruff 59                    | mypy 23  |
+| #37 | aberration・courier・courier_web・gif(.c/.h)   | clang-format 349        | clang-tidy 119             | cc 0     |
+| #38 | main・orbit・relativity・render(.c/.h)・rider.c | clang-format 285       | clang-tidy 110             | cc 0     |
+
+#33 は件数が多いが大半が DOM の要素の null と注釈の無い変数(TS7005・TS2531・TS18047)で、要素を引く関数 1 つと JSDoc で直せる量と見て分けない。
+C の #39〜#43 の件数は各 Issue で数える(#43 の theory_figs.c は clang-format 475・clang-tidy 68)。
+
+## 振る舞いの一致の確かめ方
+
+- C: `make test`(CI と同じ)と、直す前後で端末版・試験・bench の全出力(`--headless`・`--gif`・`--orbit`・`--sky`・`--trace` 3 本・`theory_figs`・`story_bench` の JSON、各試験の stdout)を `cmp` で比べる。
+- JavaScript: `make smoke`(WASM と native の trace の一致、390×844 と 844×390 の実測、画面の撮影)と `node scripts/bgm-smoke.cjs`。
+- Python: `make theory-check` と `python3 scripts/check-size.py` の出力・終了値、各道具の `--help` を直す前と `cmp` で比べる。
