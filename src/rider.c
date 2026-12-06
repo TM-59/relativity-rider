@@ -39,8 +39,9 @@ int rr_reset(int next_mode)
 
 void rr_thrust(int sign)
 {
-    if (mode)
+    if (mode) {
         return;
+    }
     thrust = sign > 0 ? 1 : sign < 0 ? -1 : 0;
 }
 
@@ -51,24 +52,30 @@ static int finished(void)
 
 void rr_step(int count)
 {
-    if (count < 0)
+    if (count < 0) {
         return;
-    if (count > 400)
+    }
+    if (count > 400) {
         count = 400;
+    }
     for (int i = 0; i < count && !finished(); i++) {
         double a = mode == 1 ? (steps < RR_DEMO_HALF ? ONE_G : -ONE_G) : thrust * ONE_G;
         rocket_step(&rocket, a, dtau);
         steps++;
-        if (fabs(velocity(&rocket)) > max_v)
+        if (fabs(velocity(&rocket)) > max_v) {
             max_v = fabs(velocity(&rocket));
-        if (steps % RR_TRAIL_EVERY == 0)
+        }
+        if (steps % RR_TRAIL_EVERY == 0) {
             record();
+        }
         /* Manual arrival needs a deliberate stop, so do not count the departure moment. */
-        if (mode == 0 && steps > 1 && at_rest_on_star())
+        if (mode == 0 && steps > 1 && at_rest_on_star()) {
             arrived = 1;
+        }
     }
-    if (mode == 1 && steps >= 2 * RR_DEMO_HALF && at_rest_on_star())
+    if (mode == 1 && steps >= 2 * RR_DEMO_HALF && at_rest_on_star()) {
         arrived = 1;
+    }
 }
 
 double rr_value(int field)

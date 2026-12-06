@@ -21,47 +21,54 @@ static void record(void)
     ty[k] = (float)(gr.r * sin(gr.phi));
     nx[k] = (float)(flat.r * cos(flat.phi));
     ny[k] = (float)(flat.r * sin(flat.phi));
-    if (trail_len < SO_TRAIL_MAX)
+    if (trail_len < SO_TRAIL_MAX) {
         trail_len++;
-    else
+    } else {
         trail_head = (trail_head + 1) % SO_TRAIL_MAX;
+    }
 }
 
 static void add_apsis(double phi)
 {
-    if (apses > 0)
+    if (apses > 0) {
         prec = phi - apsis[(apses - 1) % SO_APSES_MAX] - 2.0 * PI;
+    }
     apsis[apses % SO_APSES_MAX] = phi;
     apses++;
 }
 
 int so_reset(int next_kind, double start, double L)
 {
-    if (!(L >= 0.0) || L > 20.0)
+    if (!(L >= 0.0) || L > 20.0) {
         return -1;
+    }
     kind = next_kind == 1 ? 1 : 0;
     ell = L;
     steps = gstate = nstate = apses = trail_len = trail_head = 0;
     drift_max = 0.0;
     prec = deflect = NAN;
     if (kind == 0) {
-        if (!(start > 2.5 * M_HOLE) || start > 50.0)
+        if (!(start > 2.5 * M_HOLE) || start > 50.0) {
             return -1;
+        }
         r0 = start;
         phi0 = 0.0;
         geo_init(&gr, GEO_MASSIVE, M_HOLE, L, r0, 0.0);
         geo_init(&flat, GEO_NEWTON, M_HOLE, L, r0, 0.0);
         double rp, ra, rmin = 2.0 * M_HOLE;
         int b = geo_apsides(&gr, &rp, &ra);
-        if (b != GEO_PLUNGES)
+        if (b != GEO_PLUNGES) {
             rmin = rp;
+        }
         h = 2.0 * PI * pow(fmax(rmin, 2.0 * M_HOLE), 1.5) / 600.0;
         view = fmin(VIEW_MAX, 1.15 * (b == GEO_BOUND ? fmax(ra, r0) : r0));
-        if (geo_force(GEO_MASSIVE, M_HOLE, L, r0) > 0.0)
+        if (geo_force(GEO_MASSIVE, M_HOLE, L, r0) > 0.0) {
             add_apsis(0.0); /* started at the periapsis */
+        }
     } else {
-        if (L > 0.95 * SO_LIGHT_START)
+        if (L > 0.95 * SO_LIGHT_START) {
             return -1;
+        }
         r0 = SO_LIGHT_START;
         phi0 = PI + asin(L / r0);
         geo_init(&gr, GEO_LIGHT, M_HOLE, L, r0, 0.0);
@@ -81,8 +88,9 @@ int so_reset(int next_kind, double start, double L)
 
 static void advance(Orbit *o, int *state, double *returned_phi)
 {
-    if (*state != SO_MOVING)
+    if (*state != SO_MOVING) {
         return;
+    }
     Orbit before = *o;
     geo_step(o, h);
     if (o->state == GEO_CAPTURED) {
@@ -95,36 +103,45 @@ static void advance(Orbit *o, int *state, double *returned_phi)
         add_apsis(at.phi);
     }
     if (o->pr > 0.0 && before.r < r0 && o->r >= r0 &&
-        returned_phi) /* back out through the start radius */
+        returned_phi) { /* back out through the start radius */
         *returned_phi = before.phi + (o->phi - before.phi) * (r0 - before.r) / (o->r - before.r);
-    if (o->pr > 0.0 && o->r > 1.6 * view)
+    }
+    if (o->pr > 0.0 && o->r > 1.6 * view) {
         *state = SO_ESCAPED;
+    }
 }
 
 void so_step(int n)
 {
-    if (n > SO_CALL_MAX)
+    if (n > SO_CALL_MAX) {
         n = SO_CALL_MAX;
+    }
     for (int k = 0; k < n; k++) {
         if (steps >= SO_MAX_STEPS) {
-            if (gstate == SO_MOVING)
+            if (gstate == SO_MOVING) {
                 gstate = SO_LIMIT;
-            if (nstate == SO_MOVING)
+            }
+            if (nstate == SO_MOVING) {
                 nstate = SO_LIMIT;
+            }
             return;
         }
-        if (gstate != SO_MOVING && nstate != SO_MOVING)
+        if (gstate != SO_MOVING && nstate != SO_MOVING) {
             return;
+        }
         double back = NAN;
         advance(&gr, &gstate, kind == 1 ? &back : NULL);
         advance(&flat, &nstate, NULL);
-        if (kind == 1 && !isnan(back) && isnan(deflect))
+        if (kind == 1 && !isnan(back) && isnan(deflect)) {
             deflect = (back - phi0) - (PI - 2.0 * asin(ell / r0));
-        if (gstate == SO_MOVING)
+        }
+        if (gstate == SO_MOVING) {
             drift_max = fmax(drift_max, fabs(geo_energy(&gr) / H0 - 1.0));
+        }
         steps++;
-        if (steps % SO_TRAIL_EVERY == 0)
+        if (steps % SO_TRAIL_EVERY == 0) {
             record();
+        }
     }
 }
 
@@ -136,23 +153,26 @@ static double curve_r(int i)
 
 double so_curve(int i)
 {
-    if (i < 0 || i >= SO_CURVE_POINTS)
+    if (i < 0 || i >= SO_CURVE_POINTS) {
         return 0.0;
+    }
     return 2.0 * geo_potential(kind == 0 ? GEO_MASSIVE : GEO_LIGHT, M_HOLE, ell, curve_r(i));
 }
 
 double so_ncurve(int i)
 {
-    if (i < 0 || i >= SO_CURVE_POINTS)
+    if (i < 0 || i >= SO_CURVE_POINTS) {
         return 0.0;
+    }
     double r = curve_r(i);
     return kind == 0 ? 1.0 + 2.0 * geo_potential(GEO_NEWTON, M_HOLE, ell, r) : ell * ell / (r * r);
 }
 
 static double trail_at(const float *a, int i)
 {
-    if (i < 0 || i >= trail_len)
+    if (i < 0 || i >= trail_len) {
         return 0.0;
+    }
     return a[(trail_head + i) % SO_TRAIL_MAX];
 }
 
@@ -164,8 +184,9 @@ double so_ntrail_y(int i) { return trail_at(ny, i); }
 double so_apsis(int i)
 {
     int first = apses > SO_APSES_MAX ? apses - SO_APSES_MAX : 0;
-    if (i < 0 || first + i >= apses)
+    if (i < 0 || first + i >= apses) {
         return 0.0;
+    }
     return apsis[(first + i) % SO_APSES_MAX];
 }
 
@@ -272,8 +293,9 @@ double so_value(int field)
     case SO_DEFLECT:
         return isnan(deflect) ? -99.0 : deflect;
     case SO_DEFLECT_INNER: {
-        if (kind != 1 || bound == GEO_PLUNGES)
+        if (kind != 1 || bound == GEO_PLUNGES) {
             return -99.0;
+        }
         Orbit start;
         geo_init(&start, GEO_LIGHT, M_HOLE, ell, r0, 0.0);
         start.pr = -1.0;
@@ -281,8 +303,9 @@ double so_value(int field)
         return geo_swept_angle(&start, r0) - (PI - 2.0 * asin(ell / r0));
     }
     case SO_DEFLECT_TOTAL: {
-        if (kind != 1 || bound == GEO_PLUNGES)
+        if (kind != 1 || bound == GEO_PLUNGES) {
             return -99.0;
+        }
         Orbit start = gr;
         return geo_swept_angle(&start, INFINITY) - PI;
     }
