@@ -22,9 +22,9 @@ clang-tidy は glibc に無い Annex K の関数(`fprintf_s` など)を求める
 | C(`.c` 20・`.h` 12)     | 32   | #37・#38・#39・#40・#41・#42・#43                                                                               |
 | Python                  | 5    | #35(bgm_bake.py)・#36(残り 4)                                                                                 |
 | JavaScript              | 7    | #32(`scripts/*.cjs`)・#33(app.mjs・bgm.mjs)・#34(orbits・sky・story)                                       |
-| CSS・HTML               | 2    | #44(web/style.css・web/index.html)                                                                            |
-| JSON                    | 14   | #44(ルートの test-*.json 3 は Biome の対象。docs の JSON は生成物かどうかを #44 で決める)                      |
-| Markdown・YAML・その他  | 25   | #44(md 15・yml 2・Makefile・Dockerfile・.gitignore・.dockerignore・LICENSE・CMakeLists.txt・run.csv)          |
+| CSS・HTML               | 2    | #44 → #59(web/style.css・web/index.html)                                                                      |
+| JSON                    | 14   | #44 → #59(ルートの 3 本)・#60(docs の 8 本)                                                                   |
+| Markdown・YAML・その他  | 25   | #44 → #61・#62(md 16・yml 2)・#63(Makefile・Dockerfile・CMakeLists.txt)。残りは対象外(上の補助形式の表)        |
 | 画像・音声              | 64   | 対象外(svg 34 は `make plots`・`make theory-figs` の生成物、jpg・png・gif・ogg はバイナリ)                    |
 
 ## 初期の指摘(2026-12-06、origin/main `37f99b8`。生ログは git 管理外の `test-results/style-initial/`)
@@ -59,6 +59,23 @@ C の #39〜#43 の件数は各 Issue で数える(#43 の theory_figs.c は cla
 clang-format 477 か所、clang-tidy 68 件(readability-braces-around-statements 29・bugprone-float-loop-counter 19・
 clang-analyzer FloatLoopCounter 12・cert-err33-c 7・bugprone-easily-swappable-parameters 1)、cc 0。
 変更が 300 行を超えるので、機械的な整形と波括弧を #56、残る 39 件(浮動小数の for 15 関数・戻り値 4 関数・periapsis の引数)を #57 に分けた。
+
+## 補助形式の実測(#44、2026-12-06、main `d6bd8b9`。生ログは git 管理外の `test-results/style-c44/`)
+
+C・Python・JavaScript の子(#32〜#43・#56・#57)が済んだ後に、ソース以外の追跡形式を実物の道具で測った。直しは表の子で行う。
+
+| 形式 | 対象 | 道具(測った版) | 件数 | 子 |
+| --- | --- | --- | --- | --- |
+| HTML・CSS | web/index.html・web/style.css | Biome 2.6.10(`npm run lint`) | 31(index.html a11y 19・style.css 12)と整形 1 | #59 |
+| JSON(ルート) | test-inventory.json・test-plan.json・test-trace.json | Biome 2.6.10 | 整形 3 | #59 |
+| JSON(docs) | docs の 8 本(Biome の includes の外) | Biome 2.6.10(対象を全 JSON にした一時設定) | 整形 7(validation.json は 0)。生成物 6・手書き 2 | #60 |
+| YAML | .github の 2 本 | yamllint 1.38.0 | 3(document-start 2・truthy 1) | #61 |
+| Markdown(生成) | docs/theory/figures/values.md・docs/bgm/gate.md | markdownlint-cli2 0.24.2・Prettier 3.10.2 | 330 と整形 2 本 | #61 |
+| Markdown(手書き) | 14 本(AGENTS.md は CLAUDE.md の symlink) | markdownlint-cli2 0.24.2・Prettier 3.10.2 | 547(MD013 と MD060 が大半)と整形 9 本 | #62 |
+| Dockerfile | Dockerfile | hadolint 2.15.1 | 1(DL3008) | #63 |
+| Makefile | Makefile | checkmake 0.3.2 | 4(maxbodylength) | #63 |
+| CMake | tests/ctest/CMakeLists.txt | gersemi(Python 3.13 で実行。3.14 では依存の組み立てに Rust が要る) | 整形の違いあり | #63 |
+| その他 | LICENSE・.gitignore・.dockerignore・.python-version・.clang-format・.clang-tidy・docs/run.csv | — | 検査の道具の対象外(文章・設定・`make plots` の生成物) | — |
 
 ## 振る舞いの一致の確かめ方
 
