@@ -37,8 +37,14 @@ double ab_cone_fraction(double beta, double cos_edge);
 double ab_half_cone(double beta); /* acos(beta): half of all stars are seen inside this angle */
 /* B_nu up to a constant: nu^3 / (exp(C2 nu / T) - 1), nu = 1 / lambda [1/nm] */
 double ab_planck(double nu, double T);
-double ab_band(double T, double lambda0,
-               double lambda1); /* integral of B_nu over the band [lambda0, lambda1] nm (Simpson) */
+/* A wavelength band [from_nm, to_nm]. */
+typedef struct {
+    double from_nm, to_nm;
+} AbBand;
+/* The visible band used for the brightness on screen. */
+#define AB_VISIBLE ((AbBand){AB_BAND_LO, AB_BAND_HI})
+/* integral of B_nu over the band (Simpson) */
+double ab_band(double T, AbBand band);
 /* Flux of a black-body star in the visible band seen with Doppler factor D, over the same at rest:
  * D^-2 band(D T) / band(T). Over all frequencies it tends to D^2. */
 double ab_band_ratio(double D, double T);
