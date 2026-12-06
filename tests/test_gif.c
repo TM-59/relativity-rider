@@ -18,9 +18,14 @@ static int failures;
 
 static unsigned char palette[GIF_COLOURS][3];
 
-/* Independent LZW decoder for the first frame of a file written by gif.c. Returns pixels decoded.
- */
-static int decode_first(const char *path, int *w, int *h, unsigned char *out, int cap)
+/* Width and height of the logical screen. */
+typedef struct {
+    int w, h;
+} GifDims;
+
+/* Independent LZW decoder for the first frame of a file written by gif.c.
+ * Returns pixels decoded. */
+static int decode_first(const char *path, GifDims *dims, unsigned char *out, int cap)
 {
     FILE *f = fopen(path, "rb");
     if (!f) {
@@ -32,8 +37,8 @@ static int decode_first(const char *path, int *w, int *h, unsigned char *out, in
     if (len < 13 || memcmp(file, "GIF89a", 6) != 0) {
         return -1;
     }
-    *w = file[6] | file[7] << 8;
-    *h = file[8] | file[9] << 8;
+    dims->w = file[6] | file[7] << 8;
+    dims->h = file[8] | file[9] << 8;
     size_t p = 13 + 48;
     while (p < len && file[p] != 0x2C) {
         if (file[p] != 0x21) {
@@ -147,9 +152,10 @@ static void test_round_trip_of_noise_and_flat_images(void)
                                                     : (i / 7 + (i % 5 == 0)) & 15);
             }
             write_one("/tmp/gif_test.gif", w, h, px);
-            int rw = 0, rh = 0,
-                n = decode_first("/tmp/gif_test.gif", &rw, &rh, back, (int)sizeof back);
-            CHECK(rw == w && rh == h, "size %dx%d read back as %dx%d", w, h, rw, rh);
+            GifDims read = {0, 0};
+            int n = decode_first("/tmp/gif_test.gif", &read, back, (int)sizeof back);
+            CHECK(read.w == w && read.h == h, "size %dx%d read back as %dx%d", w, h, read.w,
+                  read.h);
             CHECK(n == w * h, "%dx%d mode %d decoded %d pixels", w, h, mode, n);
             CHECK(n == w * h && memcmp(px, back, (size_t)n) == 0, "%dx%d mode %d pixels differ", w,
                   h, mode);
