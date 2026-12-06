@@ -340,7 +340,10 @@ export function startOrbits(engine, textPx) {
       ctx.setLineDash(dash);
       ctx.lineWidth = width;
       ctx.beginPath();
-      points.forEach(([x, y], i) => (i ? ctx.lineTo(X(x), Y(y)) : ctx.moveTo(X(x), Y(y))));
+      points.forEach(([x, y], i) => {
+        if (i) ctx.lineTo(X(x), Y(y));
+        else ctx.moveTo(X(x), Y(y));
+      });
       ctx.stroke();
       ctx.setLineDash([]);
     };
@@ -567,7 +570,8 @@ export function startOrbits(engine, textPx) {
       ctx.beginPath();
       values.forEach((v, i) => {
         const x = X(r0c + ((r1c - r0c) * i) / (values.length - 1));
-        return i ? ctx.lineTo(x, Y(v)) : ctx.moveTo(x, Y(v));
+        if (i) ctx.lineTo(x, Y(v));
+        else ctx.moveTo(x, Y(v));
       });
       ctx.stroke();
       ctx.setLineDash([]);
@@ -655,7 +659,7 @@ export function startOrbits(engine, textPx) {
     if (preset) $('bh-note').textContent = PRESETS[preset].note;
     else
       $('bh-note').textContent = particle
-        ? `Released at rest radially at r₀ with angular momentum L. Circular orbits need L ≥ √12 M ≈ 3.46 M; the one for L = ${fmt(L)} M is at ${s.circStable ? fmt(s.circStable) + ' M' : 'none'}.`
+        ? `Released at rest radially at r₀ with angular momentum L. Circular orbits need L ≥ √12 M ≈ 3.46 M; the one for L = ${fmt(L)} M is at ${s.circStable ? `${fmt(s.circStable)} M` : 'none'}.`
         : 'Light from 30 M with impact parameter b. Below 3√3 M ≈ 5.196 M it is captured.';
     drawOrbit();
     drawPotential();
