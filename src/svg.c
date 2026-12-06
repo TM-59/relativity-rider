@@ -22,9 +22,10 @@ static void range(const float *a, int n, float *lo, float *hi)
     }
 }
 
-int svg_plot(const char *path, const char *title, const char *xlabel, const char *ylabel,
-             const float *x, int count, const Series *series, int nseries)
+int svg_plot(const char *path, PlotLabels labels, const float *x, int count, const Series *series,
+             int nseries)
 {
+    const char *title = labels.title, *xlabel = labels.xlabel, *ylabel = labels.ylabel;
     if (count < 2 || nseries < 1) {
         return -1;
     }
@@ -108,9 +109,11 @@ int svg_plot(const char *path, const char *title, const char *xlabel, const char
     return fclose(fp) == 0 ? 0 : -1;
 }
 
-int svg_xy(const char *path, const char *title, const char *unit, double extent,
-           const XYSeries *series, int nseries, const Ring *rings, int nrings)
+int svg_xy(const char *path, XYFrame frame, const XYSeries *series, int nseries, const Ring *rings,
+           int nrings)
 {
+    const char *title = frame.title, *unit = frame.unit;
+    double extent = frame.extent;
     const int ml = 60, mt = 44, plot = 440, w = ml + plot + 200, h = mt + plot + 50;
     if (!(extent > 0.0) || nseries < 0 || nrings < 0) {
         return -1;
