@@ -1,3 +1,4 @@
+---
 name: ci
 # PR 上の軽量ゲートのみ(push では回さない)。Dependabot の更新もこの 1 本で検証する。
 on:
