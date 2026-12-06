@@ -50,7 +50,8 @@ static void fig_boost(void)
 {
     int n = 0;
     double worst = 0.0, s0 = interval2(3.0, 1.5);
-    for (double phi = -1.5; phi <= 1.5001; phi += 0.02, n++) {
+    double phi = -1.5;
+    while (phi <= 1.5001) {
         double t2, x2;
         boost(phi, (Event){3.0, 1.5}, &t2, &x2);
         xs[n] = (float)phi;
@@ -58,6 +59,8 @@ static void fig_boost(void)
         yb[n] = (float)x2;
         yc[n] = (float)interval2(t2, x2);
         worst = fmax(worst, fabs(interval2(t2, x2) - s0));
+        phi += 0.02;
+        n++;
     }
     double t2, x2, t3, x3;
     boost(0.7, (Event){3.0, 1.5}, &t2, &x2);
@@ -100,12 +103,15 @@ static void fig_boost(void)
 static void fig_rapidity(void)
 {
     int n = 0;
-    for (double phi = 0.0; phi <= 3.0001; phi += 0.02, n++) {
+    double phi = 0.0;
+    while (phi <= 3.0001) {
         Rocket r = {0, 0, 0, phi};
         xs[n] = (float)phi;
         ya[n] = (float)velocity(&r);
         yb[n] = (float)fmin(phi, 1.2);
         yc[n] = (float)(lorentz_gamma(&r) / 10.0);
+        phi += 0.02;
+        n++;
     }
     Rocket r = {0, 0, 0, 1.0};
     value("velocity-phi1", "velocity at rapidity 1 (theory tanh 1)", velocity(&r), tanh(1.0));
@@ -118,11 +124,14 @@ static void fig_rapidity(void)
          "v / c, gamma / 10", n, s, 3);
 
     n = 0;
-    for (double u = 0.0; u <= 1.0001; u += 0.01, n++) {
+    double u = 0.0;
+    while (u <= 1.0001) {
         xs[n] = (float)u;
         ya[n] = (float)add_velocity(u, u);
         yb[n] = (float)fmin(2.0 * u, 1.2);
         yc[n] = 1.0f;
+        u += 0.01;
+        n++;
     }
     value("add-0.9-0.9", "0.9 c combined with 0.9 c (theory 1.8 / 1.81)", add_velocity(0.9, 0.9),
           1.8 / 1.81);
@@ -176,7 +185,8 @@ static void fig_dilation(void)
      * same rocket time. */
     n = 0;
     double worst = 0.0;
-    for (double v = 0.0; v <= 0.9901; v += 0.01, n++) {
+    double v = 0.0;
+    while (v <= 0.9901) {
         double phi = atanh(v), t1, x1, t2, x2;
         /* Earth's worldline x = 0 and the star's x = 4.2; pick the star event simultaneous in the
          * rocket frame with Earth's (0, 0): t = v x. */
@@ -186,6 +196,8 @@ static void fig_dilation(void)
         ya[n] = (float)(x2 - x1);
         yb[n] = (float)(DEST * sqrt(1.0 - v * v));
         worst = fmax(worst, fabs(t2 - t1));
+        v += 0.01;
+        n++;
     }
     double t1, x1, t2, x2;
     boost(atanh(0.8), (Event){0.0, 0.0}, &t1, &x1);
@@ -385,7 +397,8 @@ static void fig_trip(void)
 {
     double a = ONE_G;
     int n = 0;
-    for (double d = 0.1; d <= 20.0001; d += 0.1, n++) {
+    double d = 0.1;
+    while (d <= 20.0001) {
         double half = acosh(1.0 + a * d / 2.0) / a;
         Rocket r = {0, 0, 0, 0};
         rocket_step(&r, a, half);
@@ -394,6 +407,8 @@ static void fig_trip(void)
         ya[n] = (float)r.t;
         yb[n] = (float)r.tau;
         yc[n] = (float)d; /* light */
+        d += 0.1;
+        n++;
     }
     double half = acosh(1.0 + a * DEST / 2.0) / a;
     Rocket r = {0, 0, 0, 0};
@@ -575,21 +590,26 @@ static void fig_geo_conserved(void)
 static void fig_geo_potential(void)
 {
     int n = 0;
-    for (double r = 3.0; r <= 40.0001 && n < MAXN; r += 0.05, n++) {
+    double r = 3.0;
+    while (r <= 40.0001 && n < MAXN) {
         xs[n] = (float)r;
         ya[n] = (float)(2.0 * geo_potential((GeoField){GEO_MASSIVE, 1.0, 3.0}, r));
         yb[n] = (float)(2.0 * geo_potential((GeoField){GEO_MASSIVE, 1.0, sqrt(12.0)}, r));
         yc[n] = (float)(2.0 * geo_potential((GeoField){GEO_MASSIVE, 1.0, 4.2}, r));
         yd[n] = (float)fmin(1.1, 1.0 + 2.0 * geo_potential((GeoField){GEO_NEWTON, 1.0, 4.2}, r));
+        r += 0.05;
+        n++;
     }
     double worst = 0.0;
     for (int kind = 0; kind < 3; kind++) {
-        for (double r = 2.5; r < 60.0; r += 0.37) {
+        double r = 2.5;
+        while (r < 60.0) {
             double e = 1e-5 * r, num = -(geo_potential((GeoField){kind, 1.0, 4.0}, r + e) -
                                          geo_potential((GeoField){kind, 1.0, 4.0}, r - e)) /
                                        (2.0 * e);
             worst = fmax(worst, fabs(num - geo_force((GeoField){kind, 1.0, 4.0}, r)) /
                                     fmax(1e-3, fabs(geo_force((GeoField){kind, 1.0, 4.0}, r))));
+            r += 0.37;
         }
     }
     value("potential-force",
@@ -617,11 +637,16 @@ static void fig_geo_potential(void)
 static void fig_geo_circular(void)
 {
     int n = 0;
-    for (double L = sqrt(12.0); L <= 6.0001 && n < MAXN; L += 0.01, n++) {
-        xs[n] = (float)L;
-        ya[n] = (float)geo_circular_radius(1.0, L);
-        yb[n] = (float)geo_unstable_radius(1.0, L);
-        yc[n] = 6.0f;
+    {
+        double L = sqrt(12.0);
+        while (L <= 6.0001 && n < MAXN) {
+            xs[n] = (float)L;
+            ya[n] = (float)geo_circular_radius(1.0, L);
+            yb[n] = (float)geo_unstable_radius(1.0, L);
+            yc[n] = 6.0f;
+            L += 0.01;
+            n++;
+        }
     }
     double r = 10.0, L = geo_circular_L(1.0, r),
            h = 2.0 * 3.14159265358979323846 * pow(r, 1.5) / 800.0, dev = 0.0;
@@ -654,10 +679,12 @@ static void fig_geo_circular(void)
 static void fig_geo_isco(void)
 {
     double rmin = 50.0;
-    for (double x = 3.01; x < 50.0; x += 0.0001) {
+    double x = 3.01;
+    while (x < 50.0) {
         if (geo_circular_L(1.0, x) < geo_circular_L(1.0, rmin)) {
             rmin = x;
         }
+        x += 0.0001;
     }
     value("isco-scan",
           "radius of the least angular momentum among circular orbits, scanned in steps of 1e-4 M "
@@ -737,12 +764,14 @@ static void fig_geo_light(void)
         exit(1);
     }
     double best = 0.0, at = 0.0;
-    for (double r = 2.1; r < 10.0; r += 1e-5) {
+    double r = 2.1;
+    while (r < 10.0) {
         double v = geo_potential((GeoField){GEO_LIGHT, 1.0, 1.0}, r);
         if (v > best) {
             best = v;
             at = r;
         }
+        r += 1e-5;
     }
     value("photon-peak",
           "radius where the light potential peaks, scanned in steps of 1e-5 M (theory 3M)", at,
@@ -769,7 +798,8 @@ static void fig_geo_deflection(void)
 {
     int n = 0;
     double worst = 0.0;
-    for (double b = 8.0; b <= 400.0 && n < MAXN; b *= 1.15, n++) {
+    double b = 8.0;
+    while (b <= 400.0 && n < MAXN) {
         Orbit o = light_from(b, 30.0 * b);
         double total = geo_swept_angle(&o, INFINITY) - 3.14159265358979323846,
                exact = geo_swept_angle(&o, 30.0 * b);
@@ -788,6 +818,8 @@ static void fig_geo_deflection(void)
         ya[n] = (float)(total / (4.0 / b));
         yb[n] = (float)(1.0 + 15.0 * 3.14159265358979323846 / 16.0 / b);
         yc[n] = 1.0f;
+        b *= 1.15;
+        n++;
     }
     Orbit o = light_from(1000.0, 1e6);
     double total = geo_swept_angle(&o, INFINITY) - 3.14159265358979323846;
@@ -819,20 +851,25 @@ static void fig_geo_precession(void)
 {
     int n = 0;
     double worst = 0.0;
-    for (double rp = 8.0; rp <= 4000.0 && n < MAXN; rp *= 1.3, n++) {
-        double ra = 2.0 * rp, a = 1.5 * rp, e = 1.0 / 3.0, p = a * (1.0 - e * e),
-               weak = geo_precession_weak(1.0, a, e);
-        Orbit o;
-        geo_from_apsides(&o, GEO_MASSIVE, 1.0, rp, ra);
-        double exact = geo_precession_exact(1.0, (GeoApsides){rp, ra}),
-               measured =
-                   periapsis(&o, 2.0 * 3.14159265358979323846 * pow(rp, 1.5) / 2000.0, 1000000) -
-                   2.0 * 3.14159265358979323846;
-        worst = fmax(worst, fabs(measured - exact));
-        xs[n] = (float)(1.0 / p);
-        ya[n] = (float)(exact / weak);
-        yb[n] = (float)(measured / weak);
-        yc[n] = (float)(1.0 + (18.0 + e * e) / 4.0 / p);
+    {
+        double rp = 8.0;
+        while (rp <= 4000.0 && n < MAXN) {
+            double ra = 2.0 * rp, a = 1.5 * rp, e = 1.0 / 3.0, p = a * (1.0 - e * e),
+                   weak = geo_precession_weak(1.0, a, e);
+            Orbit o;
+            geo_from_apsides(&o, GEO_MASSIVE, 1.0, rp, ra);
+            double exact = geo_precession_exact(1.0, (GeoApsides){rp, ra}),
+                   measured = periapsis(&o, 2.0 * 3.14159265358979323846 * pow(rp, 1.5) / 2000.0,
+                                        1000000) -
+                              2.0 * 3.14159265358979323846;
+            worst = fmax(worst, fabs(measured - exact));
+            xs[n] = (float)(1.0 / p);
+            ya[n] = (float)(exact / weak);
+            yb[n] = (float)(measured / weak);
+            yc[n] = (float)(1.0 + (18.0 + e * e) / 4.0 / p);
+            rp *= 1.3;
+            n++;
+        }
     }
     Series s[] = {{"elliptic", ya, "#e69f00"},
                   {"integrated", yb, "#d62728"},
@@ -895,7 +932,8 @@ static void fig_geo_clocks(void)
 {
     int n = 0;
     double worst = 0.0;
-    for (double r = 3.2; r <= 40.0001 && n < MAXN; r += 0.4, n++) {
+    double r = 3.2;
+    while (r <= 40.0001 && n < MAXN) {
         Orbit o;
         geo_init(&o, GEO_MASSIVE, 1.0, geo_circular_L(1.0, r), r, 0.0);
         double h = 2.0 * 3.14159265358979323846 * pow(r, 1.5) / 400.0;
@@ -910,6 +948,8 @@ static void fig_geo_clocks(void)
         yb[n] = (float)geo_circular_rate(1.0, r);
         yc[n] = (float)(o.s / o.t);
         yd[n] = (float)v;
+        r += 0.4;
+        n++;
     }
     value("clock-split",
           "largest gap between the integrated rate dtau/dt on circular orbits (one lap, r = "
@@ -1025,7 +1065,8 @@ static void fig_geo_newton(void)
 {
     int n = 0;
     double last = 0.0;
-    for (double rp = 20.0; rp <= 50000.0 && n < MAXN; rp *= 2.0, n++) {
+    double rp = 20.0;
+    while (rp <= 50000.0 && n < MAXN) {
         Orbit g, w;
         geo_from_apsides(&g, GEO_MASSIVE, 1.0, rp, 3.0 * rp);
         geo_from_apsides(&w, GEO_NEWTON, 1.0, rp, 3.0 * rp);
@@ -1044,6 +1085,8 @@ static void fig_geo_newton(void)
             value("newton-period", "its period between periapses (theory 2 pi a^1.5 with a = 40)",
                   w.t, 2.0 * 3.14159265358979323846 * pow(40.0, 1.5));
         }
+        rp *= 2.0;
+        n++;
     }
     value("newton-limit",
           "far-away period of the relativistic orbit over Kepler's, periapsis 40960 M (theory 1 + "
@@ -1105,8 +1148,10 @@ static void fig_aberration(void)
     double worst = 0.0, worst0 = 0.0;
     for (int i = 0; i <= 2000; i++) {
         double c = -1.0 + i / 1000.0;
-        for (double b = 0.1; b < 0.9951; b += 0.1) {
+        double b = 0.1;
+        while (b < 0.9951) {
             worst = fmax(worst, fabs(ab_cos_rest(b, ab_cos_ship(b, c)) - c));
+            b += 0.1;
         }
         worst0 = fmax(worst0, fabs(ab_cos_ship(1e-12, c) - c));
     }
@@ -1145,14 +1190,18 @@ static void fig_aberration_rapidity(void)
     double th = PI6 / 3.0,
            shift = log(tan(0.5 * acos(ab_cos_ship(0.9, cos(th))))) - log(tan(0.5 * th)),
            worst = 0.0;
-    for (double b1 = -0.9; b1 <= 0.91; b1 += 0.3) {
-        for (double b2 = -0.6; b2 <= 0.91; b2 += 0.5) {
+    double b1 = -0.9;
+    while (b1 <= 0.91) {
+        double b2 = -0.6;
+        while (b2 <= 0.91) {
             for (int i = 0; i <= 100; i++) {
                 double c = -1.0 + i / 50.0;
                 worst = fmax(worst, fabs(ab_cos_ship(b2, ab_cos_ship(b1, c)) -
                                          ab_cos_ship(add_velocity(b1, b2), c)));
             }
+            b2 += 0.5;
         }
+        b1 += 0.3;
     }
     value("ab-shift",
           "ln tan(theta'/2) - ln tan(theta/2) at theta = 60 deg, beta 0.9 (theory -atanh 0.9)",
@@ -1327,15 +1376,19 @@ static void fig_brightness(void)
 static void fig_colour(void)
 {
     int n = 0;
-    for (double lg = -0.7; lg <= 2.0001 && n < MAXN; lg += 0.02, n++) {
+    double lg = -0.7;
+    while (lg <= 2.0001 && n < MAXN) {
         double D = pow(10.0, lg);
         xs[n] = (float)lg;
         ya[n] = (float)log10(ab_band_ratio(D, SV_SUN));
         yb[n] = (float)(2.0 * lg);
         yc[n] = (float)log10(D * SV_SUN / 1e4);
+        lg += 0.02;
+        n++;
     }
     double best = 0.0, bd = 1.0, back = 0.0;
-    for (double D = 1.0; D < 200.0; D *= 1.0005) {
+    double D = 1.0;
+    while (D < 200.0) {
         double r = ab_band_ratio(D, SV_SUN);
         if (r > best) {
             best = r;
@@ -1344,6 +1397,7 @@ static void fig_colour(void)
         if (D > bd && r < 1.0 && back == 0.0) {
             back = D;
         }
+        D *= 1.0005;
     }
     double a = 50.0, b = 3000.0, g = 0.5 * (sqrt(5.0) - 1.0), T = 5800.0;
     for (int i = 0; i < 200; i++) {
