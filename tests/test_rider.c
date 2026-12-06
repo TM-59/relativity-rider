@@ -23,12 +23,15 @@ static int failures, checks;
 /* The scripted manual run used by the trace and the WASM comparison. */
 static int manual_thrust(int step)
 {
-    if (step < 500)
+    if (step < 500) {
         return 1;
-    if (step < 700)
+    }
+    if (step < 700) {
         return 0;
-    if (step < 1200)
+    }
+    if (step < 1200) {
         return -1;
+    }
     return 1;
 }
 
@@ -42,8 +45,9 @@ static void test_demo_matches_closed_form(void)
     CHECK(fabs(rr_value(RR_T) - sinh(a * h) / a) < 1e-9, "t at flip %.9f", rr_value(RR_T));
     CHECK(fabs(rr_value(RR_X) - 2.1) < 1e-9, "flip at half way: x %.9f", rr_value(RR_X));
     CHECK(fabs(rr_value(RR_V) - tanh(a * h)) < 1e-12, "v at flip");
-    for (int i = 0; i < 10; i++)
+    for (int i = 0; i < 10; i++) {
         rr_step(RR_DEMO_HALF / 10);
+    }
     CHECK(rr_value(RR_DONE) == 1 && rr_value(RR_ARRIVED) == 1, "demo arrives");
     CHECK(fabs(rr_value(RR_X) - 4.2) < 1e-9, "arrives on the star: x %.12f", rr_value(RR_X));
     CHECK(fabs(rr_value(RR_V)) < 1e-9, "arrives at rest: v %.2e", rr_value(RR_V));
@@ -128,8 +132,9 @@ static void test_manual_controls(void)
     rr_thrust(1);
     rr_step(-3);
     CHECK(rr_value(RR_STEPS) == 0, "negative step count ignored");
-    for (int i = 0; i < 30; i++)
+    for (int i = 0; i < 30; i++) {
         rr_step(400);
+    }
     CHECK(rr_value(RR_STEPS) == RR_MAX_STEPS && rr_value(RR_DONE) == 1,
           "manual run stops at the step cap");
     CHECK(rr_value(RR_TRAIL) <= RR_TRAIL_MAX, "trail bounded");
@@ -138,8 +143,9 @@ static void test_manual_controls(void)
 static void trace(void)
 {
     printf("mode,step");
-    for (int f = 0; f < RR_FIELDS; f++)
+    for (int f = 0; f < RR_FIELDS; f++) {
         printf(",f%d", f);
+    }
     printf(",trail_t,trail_x\n");
     for (int m = 0; m < 2; m++) {
         rr_reset(m);
@@ -147,12 +153,14 @@ static void trace(void)
             if (step % 100 == 0) {
                 int n = (int)rr_value(RR_TRAIL);
                 printf("%d,%d", m, step);
-                for (int f = 0; f < RR_FIELDS; f++)
+                for (int f = 0; f < RR_FIELDS; f++) {
                     printf(",%.17g", rr_value(f));
+                }
                 printf(",%.17g,%.17g\n", rr_trail_t(n - 1), rr_trail_x(n - 1));
             }
-            if (m == 0)
+            if (m == 0) {
                 rr_thrust(manual_thrust(step));
+            }
             rr_step(1);
         }
     }

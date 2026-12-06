@@ -68,8 +68,9 @@ static double sign_p(int k, int n)
     double tail = 0.0;
     for (int x = k; x <= n; x++) {
         double comb = 1.0;
-        for (int y = 0; y < x; y++)
+        for (int y = 0; y < x; y++) {
             comb = comb * (n - y) / (y + 1);
+        }
         tail += comb;
     }
     return fmin(1.0, 2.0 * tail / pow(2.0, n));
@@ -120,13 +121,15 @@ static void check_choice(const char *text, const char *head)
     }
     int wins[2] = {0, 0};
     char won[2][64] = {"", ""};
-    for (int m = 0; m < METRICS; m++)
-        for (int path = 0; path < 2; path++)
+    for (int m = 0; m < METRICS; m++) {
+        for (int path = 0; path < 2; path++) {
             if (better(v[path], v[1 - path], m)) {
                 wins[path]++;
                 strcat(won[path], " ");
                 strcat(won[path], METRIC[m]);
             }
+        }
+    }
     assert(wins[0] >= 1 && wins[1] >= 1 && abs(wins[0] - wins[1]) <= 1);
     printf("[choice] %s path 0 wins%s; path 1 wins%s\n", head, won[0], won[1]);
 }
@@ -147,12 +150,13 @@ static void check_beat(const char *text, const char *beat, int need, int reward)
     }
     int hits = 0;
     char list[64] = "";
-    for (int m = 0; m < METRICS; m++)
+    for (int m = 0; m < METRICS; m++) {
         if (reward ? better(v[0], v[1], m) : better(v[1], v[0], m)) {
             hits++;
             strcat(list, " ");
             strcat(list, METRIC[m]);
         }
+    }
     printf("[beat] %s: removing its numbers makes%s %s\n", beat, list, reward ? "worse" : "better");
     assert(hits >= need);
 }
@@ -169,8 +173,9 @@ int main(void)
         assert(courier_answer(&c, 0) == 0 && c.target_x > 0.0);
         Rocket r = {0.0, 0.0, 0.0, 0.0};
         courier_tick(&c, (CourierInput){30, CC_BURN});
-        for (int k = 0; k < 300; k++)
+        for (int k = 0; k < 300; k++) {
             rocket_step(&r, ONE_G, 0.001);
+        }
         assert(c.rocket.x == r.x && c.rocket.t == r.t && c.rocket.tau == r.tau &&
                c.rocket.phi == r.phi);
         assert(fabs(r.x - (cosh(ONE_G * r.tau) - 1.0) / ONE_G) < 1e-9 &&
@@ -198,26 +203,30 @@ int main(void)
         }
         strcat(want, "], \"won\": true");
         int seeds = 0, orders = 0;
-        for (const char *c = text; (c = strstr(c, "\"seed\": ")); c++)
+        for (const char *c = text; (c = strstr(c, "\"seed\": ")); c++) {
             seeds++;
-        for (const char *c = text; (c = strstr(c, want)); c++)
+        }
+        for (const char *c = text; (c = strstr(c, want)); c++) {
             orders++;
+        }
         assert(seeds >= 8 && orders == seeds);
         static const char all[] = "\"quiet\": [\"dust\", \"star\", \"silence\"]";
         assert(strstr(text,
                       "\"ending\": \"end-waited\", \"quiet\": [\"dust\", \"star\", \"silence\"]"));
         assert(strstr(text,
                       "\"ending\": \"end-turned\", \"quiet\": [\"dust\", \"star\", \"silence\"]"));
-        for (const char *c = text; (c = strstr(c, "\"quiet\": [")); c++)
+        for (const char *c = text; (c = strstr(c, "\"quiet\": [")); c++) {
             assert(strncmp(c, all, sizeof all - 1) == 0);
+        }
         printf("[order] %d seeds: pad .. home in the designed order; both endings reached\n",
                seeds);
         RunResult r;
         run_trip((TripJob){play_key(3), CE_ALL, 1, 0}, &r);
         assert(r.completed && r.order_len == CS_COUNT && r.ending == 0 && r.quiet[CS_DUST] &&
                r.quiet[CS_STAR] && r.quiet[CS_SILENCE]);
-        for (int k = 0; k < CS_COUNT; k++)
+        for (int k = 0; k < CS_COUNT; k++) {
             assert(r.order[k] == DESIGN[k]);
+        }
     }
 
     /* [mech] pad: Oren tops up the tank (3.6 -> 4.4); his echo steadies the readout (x0.10) and
@@ -268,8 +277,9 @@ int main(void)
         assert(close_to(courier_calibration_hold(), 2.0 * 0.8));
         assert(close_to(a.target_x, 0.8) && close_to(b.target_x, 2.0) && close_to(c.target_x, 2.0));
         double t0 = a.rocket.t, tau0 = a.rocket.tau;
-        while (a.target_x < 1.0)
+        while (a.target_x < 1.0) {
             courier_tick(&a, (CourierInput){1, pilot_command(&p, &a)});
+        }
         assert(a.rocket.tau - tau0 >= 1.6 - 1e-9 && a.rocket.t - t0 >= 1.6 - 1e-9 && a.held < 0.0);
         drive(&a, &p, CS_DUST, 0, 1);
         drive(&b, &q, CS_DUST, 1, 1);
@@ -362,8 +372,9 @@ int main(void)
             double tau = h.rocket.tau;
             courier_tick(&h, (CourierInput){1, CC_COAST});
             assert(h.held > 0.0 && close_to(h.fuel - f, 1.8) && h.failures == a.failures);
-            while (h.target_x > 3.0)
+            while (h.target_x > 3.0) {
                 courier_tick(&h, (CourierInput){1, CC_BURN});
+            }
             assert(h.rocket.tau - tau >= 2.5 - 1e-9 && h.rocket.x == 4.2);
             puts("[quiet] star: shown with no 'marker reached' banner");
         }
@@ -394,12 +405,14 @@ int main(void)
         courier_tick(&b, (CourierInput){1, CC_BURN});
         assert(a.fail_leg[4] == 1 && a.refuel == 2 && fabs(a.drift - 1.0) < 0.011);
         assert(b.fail_leg[4] == 1 && b.refuel == 1 && fabs(b.drift - 0.35) < 0.011);
-        while (b.drift > 0.0)
+        while (b.drift > 0.0) {
             courier_tick(&b, (CourierInput){1, CC_BURN});
+        }
         assert(b.fuel > 1.5 && b.fuel <= 1.6);
         double v = velocity(&a.rocket);
-        while (a.drift > 0.0)
+        while (a.drift > 0.0) {
             courier_tick(&a, (CourierInput){1, CC_COAST});
+        }
         assert(v != 0.0 && a.rocket.phi == 0.0 && a.fuel > 0.0 && a.fail_leg[4] == 1);
         puts(
             "[mech] silence: a dry tank now drifts a year before Kestrel's tug catches the rocket");
