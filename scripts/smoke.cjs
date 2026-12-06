@@ -6,7 +6,10 @@ const http = require('node:http');
 const path = require('node:path');
 const { pathToFileURL } = require('node:url');
 const { execFileSync } = require('node:child_process');
+/** @typedef {import('playwright').Page} Page */
+/** @typedef {import('playwright').Locator} Locator */
 const root = path.resolve('dist');
+/** @type {Record<string, string>} */
 const mime = {
   '.html': 'text/html',
   '.mjs': 'text/javascript',
@@ -18,7 +21,7 @@ const mime = {
 const server = http.createServer((req, res) => {
   const file = path.resolve(
     root,
-    '.' + decodeURIComponent(new URL(req.url, 'http://localhost').pathname),
+    `.${decodeURIComponent(new URL(req.url ?? '/', 'http://localhost').pathname)}`,
   );
   const target = file === root ? path.join(root, 'index.html') : file;
   if (!target.startsWith(root + path.sep)) {
@@ -33,15 +36,38 @@ const server = http.createServer((req, res) => {
     }
   });
 });
-let browser,
-  checks = 0;
+/** @type {import('playwright').Browser | undefined} */
+let browser;
+let checks = 0;
+/**
+ * @param {unknown} value
+ * @param {string} message
+ */
 const check = (value, message) => {
   assert.ok(value, message);
   checks++;
 };
+/** @param {Page} page */
 const snapshot = (page) => page.evaluate(() => window.rrView.snapshot);
+/**
+ * @param {Page} page
+ * @param {string} name
+ */
 const capture = (page, name) =>
   page.screenshot({ path: `docs/images/${name}.jpg`, type: 'jpeg', quality: 86, fullPage: true });
+/**
+ * The laid-out box of an element; the checks below need one.
+ * @param {Locator} locator
+ */
+async function boxOf(locator) {
+  const box = await locator.boundingBox();
+  assert.ok(box, 'the element is laid out');
+  return box;
+}
+/**
+ * @param {Page} page
+ * @param {string} url
+ */
 async function ready(page, url) {
   await page.goto(url);
   await page.waitForFunction(() => window.rrView?.snapshot?.artReady);
@@ -51,6 +77,7 @@ async function ready(page, url) {
 const DEMO_MS = 7200;
 
 // Same scripted manual thrust as tests/test_rider.c --trace.
+/** @param {number} step */
 const manualThrust = (step) => (step < 500 ? 1 : step < 700 ? 0 : step < 1200 ? -1 : 1);
 async function compareWasm() {
   const createRider = (await import(pathToFileURL(path.resolve('dist/physics.mjs')).href)).default;
@@ -175,10 +202,15 @@ async function compareSky() {
   return { rows: lines.length - 1, columns: head.length - 1, maxError, tolerance: 1e-9 };
 }
 
+/** @param {Page} page */
 async function skyWindow(page) {
   const sv = () => page.evaluate(() => window.skyView.snapshot);
+  /**
+   * @param {string} id
+   * @param {number} value
+   */
   const setRange = (id, value) =>
-    page.locator(id).evaluate((el, v) => {
+    page.locator(id).evaluate((/** @type {HTMLInputElement} */ el, v) => {
       el.value = String(v);
       el.dispatchEvent(new Event('input', { bubbles: true }));
     }, value);
@@ -249,10 +281,15 @@ async function skyWindow(page) {
   };
 }
 
+/** @param {Page} page */
 async function blackHole(page) {
   const bh = () => page.evaluate(() => window.bhView.snapshot);
+  /**
+   * @param {string} id
+   * @param {number} value
+   */
   const setRange = (id, value) =>
-    page.locator(id).evaluate((el, v) => {
+    page.locator(id).evaluate((/** @type {HTMLInputElement} */ el, v) => {
       el.value = String(v);
       el.dispatchEvent(new Event('input', { bubbles: true }));
     }, value);
@@ -375,14 +412,32 @@ async function blackHole(page) {
 
 /* A pilot at the keyboard: hold W toward the marker until Oren calls "turn now" (or, without his call, until the brake
  * distance readout reaches the distance left), then hold S until the rocket stops; repeat from there. On a hold it waits. */
+/**
+ * @param {RiderSnapshot} s
+ * @returns {asserts s is StorySnapshot}
+ */
+function assertStory(s) {
+  assert.ok(s.story && s.leg !== undefined, 'the story is running');
+}
+
+/**
+ * @param {Page} page
+ * @param {{gate: number, star: number}} choices
+ * @param {boolean} shoot
+ */
 async function flyStory(page, choices, shoot) {
   await page.locator('#story').click();
-  let key = null,
-    phase = 'burn',
-    s,
-    guard = 0;
-  const seen = [],
-    heavy = {};
+  /** @type {string | null} */
+  let key = null;
+  let phase = 'burn';
+  /** @type {StorySnapshot | undefined} */
+  let s;
+  let guard = 0;
+  /** @type {string[]} */
+  const seen = [];
+  /** @type {Record<string, boolean>} */
+  const heavy = {};
+  /** @param {string | null} next */
   const hold = async (next) => {
     if (key === next) return;
     if (key) await page.keyboard.up(key);
@@ -390,7 +445,9 @@ async function flyStory(page, choices, shoot) {
     if (key) await page.keyboard.down(key);
   };
   while (guard++ < 20000) {
-    s = await snapshot(page);
+    const now = await snapshot(page);
+    assertStory(now);
+    s = now;
     if (s.sceneId) {
       await hold(null);
       if (!seen.includes(s.sceneId)) {
@@ -438,6 +495,7 @@ async function flyStory(page, choices, shoot) {
     await page.clock.runFor(step);
   }
   await hold(null);
+  assert.ok(s, 'the story ran');
   check(s.sceneId === 'home' && s.done, `story reaches home (${seen.join(' > ')})`);
   check(seen.join(',') === 'pad,gate,depot,dust,star,silence,home', 'scenes in the designed order');
   check(heavy.dust && heavy.star && heavy.silence, 'heavy scenes: dark panel, no banner');
@@ -447,7 +505,7 @@ async function flyStory(page, choices, shoot) {
   );
   const ended = await page.locator('#story-text').textContent();
   check(
-    ended.includes(choices.star === 0 ? 'The window lamp is not.' : 'You come in on fumes'),
+    ended?.includes(choices.star === 0 ? 'The window lamp is not.' : 'You come in on fumes'),
     'the ending of the chosen path',
   );
   check(s.t > s.tau && Math.abs(s.gap - (s.t - s.tau)) < 1e-9, 'Oren has aged more than Vela');
@@ -470,19 +528,24 @@ async function run() {
   fs.mkdirSync('docs/images', { recursive: true });
   await new Promise((resolve, reject) => {
     server.once('error', reject);
-    server.listen(0, '127.0.0.1', resolve);
+    server.listen(0, '127.0.0.1', () => resolve(undefined));
   });
-  const origin = `http://127.0.0.1:${server.address().port}`;
+  const address = server.address();
+  assert.ok(address && typeof address === 'object', 'the server listens on a port');
+  const origin = `http://127.0.0.1:${address.port}`;
   browser = await chromium.launch({
     headless: true,
     args: ['--no-sandbox', '--enable-unsafe-swiftshader'],
   });
-  const errors = [],
-    external = [];
+  /** @type {string[]} */
+  const errors = [];
+  /** @type {string[]} */
+  const external = [];
   const context = await browser.newContext({
     viewport: { width: 1440, height: 1050 },
     deviceScaleFactor: 1,
   });
+  /** @param {Page} page */
   const track = (page) => {
     page.on('pageerror', (error) => errors.push(error.message));
     page.on('console', (msg) => {
@@ -612,6 +675,7 @@ async function run() {
   track(hand);
   await ready(hand, origin + '/');
   // Pilot with the real mouse buttons: burn to the half-way point, flip and burn back, then trim at low speed.
+  /** @param {string} id */
   const hold = async (id) => {
     await hand.locator(id).hover();
     await hand.mouse.down();
@@ -656,11 +720,14 @@ async function run() {
   await hand.close();
 
   // The Long Echo: fly the whole story twice with the real keys (W burn, S brake), once down each path of the choices.
+  /** @type {Record<string, Awaited<ReturnType<typeof flyStory>>>} */
   const story = {};
-  for (const [name, choices] of [
+  /** @type {[string, {gate: number, star: number}][]} */
+  const paths = [
     ['waited', { gate: 0, star: 0 }],
     ['turned', { gate: 1, star: 1 }],
-  ]) {
+  ];
+  for (const [name, choices] of paths) {
     const pg = await context.newPage();
     track(pg);
     await ready(pg, origin + '/');
@@ -681,7 +748,7 @@ async function run() {
     await pg.locator('#lang').click();
     s = await snapshot(pg);
     check(
-      s.lang === 'ja' && s.sceneId === 'pad' && s.sceneText.includes('母さんの時計'),
+      s.lang === 'ja' && s.sceneId === 'pad' && s.sceneText?.includes('母さんの時計'),
       'the pad scene in Japanese',
     );
     check(
@@ -702,8 +769,12 @@ async function run() {
   track(mobile);
   await ready(mobile, origin + '/');
   await mobile.locator('#accel').scrollIntoViewIfNeeded();
-  const box = await mobile.locator('#accel').boundingBox();
+  const box = await boxOf(mobile.locator('#accel'));
   const cdp = await mobileContext.newCDPSession(mobile);
+  /**
+   * @param {'touchStart' | 'touchEnd'} type
+   * @param {{x: number, y: number}[]} points
+   */
   const touch = (type, points) =>
     cdp.send('Input.dispatchTouchEvent', { type, touchPoints: points });
   await touch('touchStart', [{ x: box.x + box.width / 2, y: box.y + box.height / 2 }]);
@@ -719,7 +790,7 @@ async function run() {
     '390px has no overflow',
   );
   for (const el of await mobile.locator('button').all()) {
-    const rect = await el.boundingBox();
+    const rect = await boxOf(el);
     check(rect.width >= 44 && rect.height >= 44, 'buttons have 44px touch target');
   }
   for (const sel of ['a.brand', 'a.about-link']) {
@@ -734,9 +805,9 @@ async function run() {
     const out = { dom: 99, where: '', canvas: 99, gate: Boolean(window.__tmGate) };
     const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
     for (let node; (node = walker.nextNode()); ) {
-      if (!node.textContent.trim()) continue;
-      const el = node.parentElement,
-        style = getComputedStyle(el),
+      const el = node.parentElement;
+      if (!node.textContent?.trim() || !el) continue;
+      const style = getComputedStyle(el),
         box = el.getBoundingClientRect();
       if (
         style.display === 'none' ||
@@ -766,10 +837,10 @@ async function run() {
   check(size.dom >= 14, `390x844: smallest DOM text ${size.dom}px (${size.where})`);
   check(size.canvas >= 14, `390x844: smallest canvas text ${size.canvas}px`);
   check(await mobile.evaluate(() => window.__tmGate.goal()), 'the hook reports the first burn');
-  const thrustBox = await mobile.locator('#accel').boundingBox(),
-    sceneBox = await mobile.locator('#scene').boundingBox();
-  await mobile.evaluate(() => document.getElementById('scene').scrollIntoView({ block: 'start' }));
-  const pinned = await mobile.locator('#accel').boundingBox();
+  const thrustBox = await boxOf(mobile.locator('#accel')),
+    sceneBox = await boxOf(mobile.locator('#scene'));
+  await mobile.evaluate(() => document.getElementById('scene')?.scrollIntoView({ block: 'start' }));
+  const pinned = await boxOf(mobile.locator('#accel'));
   check(
     pinned.y + pinned.height <= 844 && thrustBox.width >= 150 && sceneBox.width > 300,
     'engine buttons stay on screen beside the diagram',
@@ -785,7 +856,7 @@ async function run() {
     'black hole runs from a tap',
   );
   for (const id of ['#bh-r0', '#bh-l', '#bh-launch', '#bh-particle', '#bh-light']) {
-    const rect = await mobile.locator(id).boundingBox();
+    const rect = await boxOf(mobile.locator(id));
     check(
       rect.height >= 44 && rect.width >= 44,
       `390x844 ${id} is at least 44 px (${rect.width}x${rect.height})`,
@@ -794,7 +865,7 @@ async function run() {
   await mobile.locator('#black-hole').evaluate((el) => el.scrollIntoView({ block: 'start' }));
   await mobile.screenshot({ path: 'docs/images/black-hole-mobile.jpg', type: 'jpeg', quality: 86 });
   check(
-    (await mobile.evaluate(() => window.bhView.snapshot.labelInfo.hits)) === 0,
+    (await mobile.evaluate(() => window.bhView.snapshot.labelInfo?.hits)) === 0,
     '390x844 ring labels clear of the ticks',
   );
   // The sky panel on the phone: controls 44 px, both discs drawn, a screenshot.
@@ -805,7 +876,7 @@ async function run() {
     'sky preset from a tap',
   );
   for (const id of ['#sky-beta', '#sky-05', '#sky-09', '#sky-099', '#sky-sweep']) {
-    const rect = await mobile.locator(id).boundingBox();
+    const rect = await boxOf(mobile.locator(id));
     check(
       rect.height >= 44 && rect.width >= 44,
       `390x844 ${id} is at least 44 px (${rect.width}x${rect.height})`,
@@ -822,7 +893,7 @@ async function run() {
     `844x390: smallest text DOM ${size.dom}px (${size.where}), canvas ${size.canvas}px`,
   );
   for (const id of ['#bh-r0', '#bh-l', '#sky-beta']) {
-    const rect = await mobile.locator(id).boundingBox();
+    const rect = await boxOf(mobile.locator(id));
     check(rect.height >= 44, `844x390 ${id} is at least 44 px high`);
   }
   check(
@@ -830,7 +901,7 @@ async function run() {
     '844x390 has no overflow',
   );
   for (const el of await mobile.locator('button').all()) {
-    const rect = await el.boundingBox();
+    const rect = await boxOf(el);
     check(
       rect.width >= 44 && rect.height >= 44,
       `landscape buttons have 44px touch target (${await el.getAttribute('id')} ${rect.width}x${rect.height})`,
@@ -861,7 +932,7 @@ async function run() {
       `${w}x${h} story: smallest text DOM ${size.dom}px (${size.where}), canvas ${size.canvas}px`,
     );
     for (const el of await mobile.locator('#story-options button, #accel, #decel, #lang').all()) {
-      const rect = await el.boundingBox();
+      const rect = await boxOf(el);
       check(rect.width >= 44 && rect.height >= 44, `${w}x${h} story controls have 44px targets`);
     }
     check(

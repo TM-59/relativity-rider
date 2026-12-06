@@ -81,6 +81,9 @@ type RiderSnapshot = Record<RiderField, number> &
     artReady: boolean;
   };
 
+/** window.rrView.snapshot while The Long Echo runs: the courier fields are all present. */
+type StorySnapshot = RiderSnapshot & Record<CourierField, number>;
+
 /** The fields of enum OrbitValue (src/orbit.h). */
 type OrbitField =
   | 'kind'
