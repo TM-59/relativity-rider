@@ -31,14 +31,14 @@ static int decode_first(const char *path, GifDims *dims, unsigned char *out, int
     if (!f) {
         return -1;
     }
-    static unsigned char file[1 << 22];
+    static unsigned char file[1U << 22U];
     size_t len = fread(file, 1, sizeof file, f);
     fclose(f);
     if (len < 13 || memcmp(file, "GIF89a", 6) != 0) {
         return -1;
     }
-    dims->w = file[6] | file[7] << 8;
-    dims->h = file[8] | file[9] << 8;
+    dims->w = (int)((unsigned)file[6] | (unsigned)file[7] << 8U);
+    dims->h = (int)((unsigned)file[8] | (unsigned)file[9] << 8U);
     size_t p = 13 + 48;
     while (p < len && file[p] != 0x2C) {
         if (file[p] != 0x21) {
@@ -52,7 +52,7 @@ static int decode_first(const char *path, GifDims *dims, unsigned char *out, int
     }
     p += 10;
     int mcs = file[p++];
-    static unsigned char data[1 << 22];
+    static unsigned char data[1U << 22U];
     size_t dl = 0;
     while (file[p]) {
         memcpy(data + dl, file + p + 1, file[p]);
@@ -60,7 +60,8 @@ static int decode_first(const char *path, GifDims *dims, unsigned char *out, int
         p += file[p] + 1;
     }
 
-    int clear = 1 << mcs, eoi = clear + 1, size = mcs + 1, next = eoi + 1, prev = -1, n = 0;
+    int clear = (int)(1U << (unsigned)mcs), eoi = clear + 1, size = mcs + 1, next = eoi + 1,
+        prev = -1, n = 0;
     static int prefix[4096];
     static unsigned char suffix[4096], stack[4096];
     unsigned long acc = 0;
@@ -68,14 +69,14 @@ static int decode_first(const char *path, GifDims *dims, unsigned char *out, int
     size_t pos = 0;
     for (;;) {
         while (nbits < size && pos < dl) {
-            acc |= (unsigned long)data[pos++] << nbits;
+            acc |= (unsigned long)data[pos++] << (unsigned)nbits;
             nbits += 8;
         }
         if (nbits < size) {
             return -2;
         }
-        int code = (int)(acc & ((1u << size) - 1));
-        acc >>= size;
+        int code = (int)(acc & ((1U << (unsigned)size) - 1U));
+        acc >>= (unsigned)size;
         nbits -= size;
         if (code == clear) {
             size = mcs + 1;
@@ -119,7 +120,7 @@ static int decode_first(const char *path, GifDims *dims, unsigned char *out, int
             suffix[next] = first;
             next++;
         }
-        if (next == (1 << size) && size < 12) {
+        if (next == (int)(1U << (unsigned)size) && size < 12) {
             size++;
         }
         prev = code;
@@ -149,7 +150,7 @@ static void test_round_trip_of_noise_and_flat_images(void)
             for (int i = 0; i < w * h; i++) {
                 px[i] = (unsigned char)(mode == 0   ? rand() & 15
                                         : mode == 1 ? 3
-                                                    : (i / 7 + (i % 5 == 0)) & 15);
+                                                    : (unsigned)(i / 7 + (i % 5 == 0)) & 15U);
             }
             write_one("/tmp/gif_test.gif", w, h, px);
             GifDims read = {0, 0};
@@ -189,7 +190,7 @@ static void test_animation_structure(void)
     }
     CHECK(gif_close(g) == 0, "close failed");
     FILE *f = fopen("/tmp/gif_anim.gif", "rb");
-    static unsigned char file[1 << 16];
+    static unsigned char file[1U << 16U];
     size_t len = fread(file, 1, sizeof file, f);
     fclose(f);
     CHECK(memcmp(file, "GIF89a", 6) == 0, "missing header");
