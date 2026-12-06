@@ -55,8 +55,9 @@ static double angle_back_at(Orbit *o, double h, double r_mark, int max)
                 Orbit c = before;
                 geo_step(&c, x);
                 double fx = c.r - r_mark;
-                if (fabs(fx) < 1e-14)
+                if (fabs(fx) < 1e-14) {
                     break;
+                }
                 if (fx < 0.0) {
                     a = x;
                     fa = fx;
@@ -76,7 +77,7 @@ static double angle_back_at(Orbit *o, double h, double r_mark, int max)
 static void test_potential_and_force(void)
 {
     double worst = 0.0;
-    for (int kind = 0; kind < 3; kind++)
+    for (int kind = 0; kind < 3; kind++) {
         for (double r = 2.5; r < 60.0; r += 0.37) {
             double e = 1e-5 * r, num = -(geo_potential((GeoField){kind, 1.0, 4.0}, r + e) -
                                          geo_potential((GeoField){kind, 1.0, 4.0}, r - e)) /
@@ -84,6 +85,7 @@ static void test_potential_and_force(void)
             worst = fmax(worst, fabs(num - geo_force((GeoField){kind, 1.0, 4.0}, r)) /
                                     fmax(1e-3, fabs(geo_force((GeoField){kind, 1.0, 4.0}, r))));
         }
+    }
     CHECK(worst < 1e-7, "force is -dV/dr (worst relative %.2e)", worst);
     /* The relativistic potential is Newton's plus -M L^2 / r^3 (written as 1 + 2V). */
     double r = 9.0, L = 4.0;
@@ -162,9 +164,11 @@ static void test_isco(void)
                 (2.0 * e);
     CHECK(fabs(v1) < 1e-15 && fabs(v2) < 1e-8, "V' = V'' = 0 at 6M (%.2e, %.2e)", v1, v2);
     double rmin = 50.0;
-    for (double x = 3.01; x < 50.0; x += 0.001)
-        if (geo_circular_L(1.0, x) < geo_circular_L(1.0, rmin))
+    for (double x = 3.01; x < 50.0; x += 0.001) {
+        if (geo_circular_L(1.0, x) < geo_circular_L(1.0, rmin)) {
             rmin = x;
+        }
+    }
     CHECK(fabs(rmin - 6.0) < 2e-3, "L of circular orbits is least at 6M (scan %.4f)", rmin);
     /* Nudge circular orbits outward by 1%: outside 6M they wobble, inside they leave. */
     Orbit o;
@@ -179,8 +183,9 @@ static void test_isco(void)
     CHECK(o.state == GEO_MOVING && lo > 6.6 && hi < 7.4, "stable at 7M: r in [%.3f, %.3f]", lo, hi);
     geo_init(&o, GEO_MASSIVE, 1.0, geo_circular_L(1.0, 5.0), 5.0, 0.0);
     o.pr = -0.001;
-    for (int k = 0; k < 200000 && o.state == GEO_MOVING; k++)
+    for (int k = 0; k < 200000 && o.state == GEO_MOVING; k++) {
         geo_step(&o, 0.05);
+    }
     CHECK(o.state == GEO_CAPTURED, "unstable at 5M: a small inward nudge falls in");
 }
 
@@ -204,13 +209,15 @@ static void test_light(void)
         geo_init(&o, GEO_LIGHT, 1.0, b, 40.0, 0.0);
         o.E = 1.0;
         o.pr = -sqrt(1.0 - 2.0 * geo_potential((GeoField){GEO_LIGHT, 1.0, b}, 40.0));
-        for (int k = 0; k < 200000 && o.state == GEO_MOVING && !(o.pr > 0.0 && o.r > 40.0); k++)
+        for (int k = 0; k < 200000 && o.state == GEO_MOVING && !(o.pr > 0.0 && o.r > 40.0); k++) {
             geo_step(&o, 0.01);
+        }
         CHECK(side < 0 ? o.state == GEO_CAPTURED : o.state == GEO_MOVING, "b = b_c (1 %+g): %s",
               side * 1e-3, side < 0 ? "falls in" : "escapes");
-        if (side > 0)
+        if (side > 0) {
             CHECK(o.phi > 2.0 * PI, "just above b_c the light winds round the hole (%.2f rad)",
                   o.phi);
+        }
     }
     /* Deflection: the integrated ray against the quadrature with the same limits, and the far-field
      * formula. */
@@ -225,11 +232,12 @@ static void test_light(void)
         CHECK(fabs(swept - exact) < 1e-8, "b = %g: integrated sweep %.12f, quadrature %.12f", b,
               swept, exact);
         double two = 4.0 / b + 15.0 * PI / (4.0 * b * b);
-        if (b > 10.0)
+        if (b > 10.0) {
             CHECK(fabs(total / geo_deflection_weak(1.0, b) - 1.0) < 1.5 * 15.0 * PI / 16.0 / b &&
                       fabs(total / two - 1.0) < 30.0 / (b * b),
                   "b = %g: deflection %.10f, 4M/b %.10f, with the (M/b)^2 term %.10f", b, total,
                   4.0 / b, two);
+        }
     }
 }
 
@@ -317,8 +325,9 @@ static void test_fall(void)
     for (int k = 0; k < 1000000 && o.state == GEO_MOVING; k++) {
         Orbit before = o;
         geo_step(&o, h);
-        if (before.r > rmark && o.r <= rmark)
+        if (before.r > rmark && o.r <= rmark) {
             tau = before.s + h * (before.r - rmark) / (before.r - o.r);
+        }
     }
     CHECK(fabs(tau - geo_fall_time(1.0, 10.0, 3.0)) < 1e-6,
           "radial fall 10M -> 3M takes %.9f (closed form %.9f)", tau,
@@ -336,8 +345,9 @@ static void test_adapter(void)
     so_reset(0, 20.0, 4.2);
     CHECK(so_value(SO_BOUND) == GEO_BOUND && fabs(so_value(SO_RA) - 20.0) < 1e-9,
           "r0 = 20 is the apoapsis of a bound orbit");
-    for (int i = 0; i < 100; i++)
+    for (int i = 0; i < 100; i++) {
         so_step(2000);
+    }
     CHECK(so_value(SO_STEPS) == 200000 && so_value(SO_APSES) > 100, "200000 steps, %g periapses",
           so_value(SO_APSES));
     CHECK(fabs(so_value(SO_PREC) - so_value(SO_PREC_EXACT)) < 1e-6,
@@ -355,22 +365,25 @@ static void test_adapter(void)
     CHECK(so_value(SO_STATE) == SO_LIMIT || so_value(SO_STEPS) <= SO_MAX_STEPS, "step limit");
 
     so_reset(0, 40.0, 3.2);
-    for (int i = 0; i < 100 && so_value(SO_STATE) == SO_MOVING; i++)
+    for (int i = 0; i < 100 && so_value(SO_STATE) == SO_MOVING; i++) {
         so_step(2000);
+    }
     CHECK(so_value(SO_BOUND) == GEO_PLUNGES && so_value(SO_STATE) == SO_CAPTURED,
           "L = 3.2 from 40M plunges");
     CHECK(so_value(SO_NSTATE) == SO_MOVING, "Newton's orbit with the same L does not");
 
     so_reset(1, 0.0, 6.0);
-    for (int i = 0; i < 10 && so_value(SO_STATE) == SO_MOVING; i++)
+    for (int i = 0; i < 10 && so_value(SO_STATE) == SO_MOVING; i++) {
         so_step(2000);
+    }
     CHECK(so_value(SO_STATE) == SO_ESCAPED &&
               fabs(so_value(SO_DEFLECT) - so_value(SO_DEFLECT_INNER)) < 1e-3,
           "light b = 6 escapes, deflection %.6f vs %.6f", so_value(SO_DEFLECT),
           so_value(SO_DEFLECT_INNER));
     so_reset(1, 0.0, 5.0);
-    for (int i = 0; i < 10 && so_value(SO_STATE) == SO_MOVING; i++)
+    for (int i = 0; i < 10 && so_value(SO_STATE) == SO_MOVING; i++) {
         so_step(2000);
+    }
     CHECK(so_value(SO_STATE) == SO_CAPTURED && so_value(SO_NSTATE) == SO_ESCAPED,
           "light b = 5 < 3 sqrt 3 is captured; the straight line passes");
     CHECK(so_value(SO_CURVE_N) == SO_CURVE_POINTS && so_curve(-1) == 0.0 &&
@@ -386,16 +399,18 @@ enum { TRACE_FIELDS = SO_FIELDS };
 static void trace(void)
 {
     printf("run,step");
-    for (int f = 0; f < TRACE_FIELDS; f++)
+    for (int f = 0; f < TRACE_FIELDS; f++) {
         printf(",f%d", f);
+    }
     printf(",trail_x,trail_y,ntrail_x,ntrail_y,curve,ncurve,apsis\n");
     for (int run = 0; run < 5; run++) {
         so_reset((int)RUNS[run][0], RUNS[run][1], RUNS[run][2]);
         for (int step = 0; step <= 3000; step += 300) {
             int n = (int)so_value(SO_TRAIL), a = (int)so_value(SO_APSES);
             printf("%d,%d", run, step);
-            for (int f = 0; f < TRACE_FIELDS; f++)
+            for (int f = 0; f < TRACE_FIELDS; f++) {
                 printf(",%.17g", so_value(f));
+            }
             printf(",%.17g,%.17g,%.17g,%.17g,%.17g,%.17g,%.17g\n", so_trail_x(n - 1),
                    so_trail_y(n - 1), so_ntrail_x(n - 1), so_ntrail_y(n - 1),
                    so_curve(step % SO_CURVE_POINTS), so_ncurve(step % SO_CURVE_POINTS),
