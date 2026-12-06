@@ -8,7 +8,8 @@
 
 double geo_potential(int kind, double M, double L, double r)
 {
-    if (kind == GEO_NEWTON) return -M / r + L * L / (2.0 * r * r);
+    if (kind == GEO_NEWTON)
+        return -M / r + L * L / (2.0 * r * r);
     double f = 1.0 - 2.0 * M / r;
     return 0.5 * f * ((kind == GEO_LIGHT ? 0.0 : 1.0) + L * L / (r * r));
 }
@@ -16,8 +17,10 @@ double geo_potential(int kind, double M, double L, double r)
 double geo_force(int kind, double M, double L, double r)
 {
     double r2 = r * r, r3 = r2 * r, L2 = L * L;
-    if (kind == GEO_NEWTON) return -M / r2 + L2 / r3;
-    if (kind == GEO_LIGHT) return L2 / r3 - 3.0 * M * L2 / (r3 * r);
+    if (kind == GEO_NEWTON)
+        return -M / r2 + L2 / r3;
+    if (kind == GEO_LIGHT)
+        return L2 / r3 - 3.0 * M * L2 / (r3 * r);
     return -M / r2 + L2 / r3 - 3.0 * M * L2 / (r3 * r);
 }
 
@@ -41,13 +44,15 @@ void geo_init(Orbit *o, int kind, double M, double L, double r, double pr)
 
 int geo_from_apsides(Orbit *o, int kind, double M, double rp, double ra)
 {
-    if (!(rp > 0.0) || ra < rp) return -1;
+    if (!(rp > 0.0) || ra < rp)
+        return -1;
     double L2;
     if (kind == GEO_NEWTON) {
         L2 = 2.0 * M * rp * ra / (rp + ra);
     } else if (kind == GEO_MASSIVE) {
         double u1 = 1.0 / ra, u2 = 1.0 / rp, u3 = 0.5 / M - u1 - u2;
-        if (u3 <= u2) return -1; /* the periapsis would be inside the unstable circular orbit */
+        if (u3 <= u2)
+            return -1; /* the periapsis would be inside the unstable circular orbit */
         L2 = 1.0 / (u1 * u2 + u1 * u3 + u2 * u3);
     } else {
         return -1;
@@ -78,29 +83,36 @@ static int drift(Orbit *o, double dt)
 {
     o->r += dt * o->pr;
     o->s += dt;
-    if (!(o->r > inside(o))) { o->state = GEO_CAPTURED; return 1; }
+    if (!(o->r > inside(o))) {
+        o->state = GEO_CAPTURED;
+        return 1;
+    }
     return 0;
 }
 
 static int kdk(Orbit *o, double h)
 {
     kick(o, 0.5 * h);
-    if (drift(o, h)) return 1;
+    if (drift(o, h))
+        return 1;
     kick(o, 0.5 * h);
     return 0;
 }
 
 void geo_leapfrog(Orbit *o, double h)
 {
-    if (o->state == GEO_MOVING) kdk(o, h);
+    if (o->state == GEO_MOVING)
+        kdk(o, h);
 }
 
 void geo_step(Orbit *o, double h)
 {
     static const double c = 1.25992104989487316477; /* 2^(1/3) */
     const double w1 = 1.0 / (2.0 - c), w0 = -c / (2.0 - c);
-    if (o->state != GEO_MOVING) return;
-    if (kdk(o, w1 * h) || kdk(o, w0 * h)) return;
+    if (o->state != GEO_MOVING)
+        return;
+    if (kdk(o, w1 * h) || kdk(o, w0 * h))
+        return;
     kdk(o, w1 * h);
 }
 
@@ -110,19 +122,25 @@ double geo_apsis_step(const Orbit *before, double h)
     Orbit o = *before;
     geo_step(&o, h);
     fb = o.pr;
-    if (fa >= 0.0) return 0.0;
-    if (fb < 0.0) return h;
+    if (fa >= 0.0)
+        return 0.0;
+    if (fb < 0.0)
+        return h;
     for (int k = 0, side = 0; k < 60 && b - a > 1e-15 * h; k++) {
         double x = (a * fb - b * fa) / (fb - fa);
         o = *before;
         geo_step(&o, x);
         if (o.pr < 0.0) {
-            a = x; fa = o.pr;
-            if (side == -1) fb *= 0.5; /* Illinois: keep the bracket shrinking from both sides */
+            a = x;
+            fa = o.pr;
+            if (side == -1)
+                fb *= 0.5; /* Illinois: keep the bracket shrinking from both sides */
             side = -1;
         } else {
-            b = x; fb = o.pr;
-            if (side == 1) fa *= 0.5;
+            b = x;
+            fb = o.pr;
+            if (side == 1)
+                fa *= 0.5;
             side = 1;
         }
     }
@@ -141,7 +159,8 @@ static double polish(double M, double a1, double a0, double u)
 {
     for (int k = 0; k < 3; k++) {
         double g = ((2.0 * M * u - 1.0) * u + a1) * u + a0, dg = (6.0 * M * u - 2.0) * u + a1;
-        if (dg != 0.0) u -= g / dg;
+        if (dg != 0.0)
+            u -= g / dg;
     }
     return u;
 }
@@ -151,9 +170,11 @@ static Roots roots(const Orbit *o)
     Roots R = {0, 0, o->M, {0, 0, 0}};
     double L2 = o->L * o->L, kap = o->kind == GEO_LIGHT ? 0.0 : 1.0;
     if (o->kind == GEO_NEWTON || o->M == 0.0) {
-        double a1 = 2.0 * o->M / L2, a0 = o->kind == GEO_NEWTON ? 2.0 * o->E / L2 : (o->E * o->E - kap) / L2;
+        double a1 = 2.0 * o->M / L2,
+               a0 = o->kind == GEO_NEWTON ? 2.0 * o->E / L2 : (o->E * o->E - kap) / L2;
         double disc = 0.25 * a1 * a1 + a0;
-        if (disc < 0.0) return R;
+        if (disc < 0.0)
+            return R;
         R.n = 2;
         R.u[0] = 0.5 * a1 - sqrt(disc);
         R.u[1] = 0.5 * a1 + sqrt(disc);
@@ -166,17 +187,26 @@ static Roots roots(const Orbit *o)
     double disc = 0.25 * q * q + p * p * p / 27.0;
     if (disc < 0.0) {
         double m = 2.0 * sqrt(-p / 3.0), th = acos(fmax(-1.0, fmin(1.0, 3.0 * q / (p * m)))) / 3.0;
-        for (int k = 0; k < 3; k++) R.u[k] = polish(o->M, a1, a0, m * cos(th - 2.0 * PI * k / 3.0) - b / 3.0);
+        for (int k = 0; k < 3; k++)
+            R.u[k] = polish(o->M, a1, a0, m * cos(th - 2.0 * PI * k / 3.0) - b / 3.0);
         for (int i = 0; i < 3; i++)
             for (int j = i + 1; j < 3; j++)
-                if (R.u[j] < R.u[i]) { double t = R.u[i]; R.u[i] = R.u[j]; R.u[j] = t; }
+                if (R.u[j] < R.u[i]) {
+                    double t = R.u[i];
+                    R.u[i] = R.u[j];
+                    R.u[j] = t;
+                }
         R.n = 3;
     } else if (disc <= 1e-10 * (0.25 * q * q - p * p * p / 27.0)) {
         /* a double root (a circular orbit): the trigonometric form loses it to rounding */
         double y = cbrt(-0.5 * q);
         R.u[0] = 2.0 * y - b / 3.0;
         R.u[1] = R.u[2] = -y - b / 3.0;
-        if (R.u[0] > R.u[1]) { double t = R.u[0]; R.u[0] = R.u[2] = R.u[1]; R.u[2] = t; }
+        if (R.u[0] > R.u[1]) {
+            double t = R.u[0];
+            R.u[0] = R.u[2] = R.u[1];
+            R.u[2] = t;
+        }
         R.n = 3;
     } else {
         double s = sqrt(disc);
@@ -189,37 +219,54 @@ static Roots roots(const Orbit *o)
 /* g as a product of its factors: accurate near the turning points. */
 static double g_of(const Roots *R, double u)
 {
-    if (!R->cubic) return -(u - R->u[0]) * (u - R->u[1]);
+    if (!R->cubic)
+        return -(u - R->u[0]) * (u - R->u[1]);
     return 2.0 * R->M * (u - R->u[0]) * (u - R->u[1]) * (u - R->u[2]);
 }
 
 int geo_apsides(const Orbit *o, double *rp, double *ra)
 {
     *rp = *ra = -1.0;
-    if (o->L == 0.0) return GEO_PLUNGES;
+    if (o->L == 0.0)
+        return GEO_PLUNGES;
     Roots R = roots(o);
-    double u = 1.0 / o->r, tol = 1e-6 * u; /* near a double root (a circular orbit) the roots are good to about sqrt(eps) */
-    if (R.n < 2 || u < R.u[0] - tol || u > R.u[1] + tol) return GEO_PLUNGES;
+    double u = 1.0 / o->r,
+           tol =
+               1e-6 *
+               u; /* near a double root (a circular orbit) the roots are good to about sqrt(eps) */
+    if (R.n < 2 || u < R.u[0] - tol || u > R.u[1] + tol)
+        return GEO_PLUNGES;
     *rp = 1.0 / R.u[1];
-    if (R.u[0] <= 0.0) return GEO_UNBOUND;
+    if (R.u[0] <= 0.0)
+        return GEO_UNBOUND;
     *ra = 1.0 / R.u[0];
     return GEO_BOUND;
 }
 
-/* 2 * integral of du / sqrt(g) from ua to ub; g vanishes at ub (and at ua when both_ends). Gauss-Legendre, 5 points
- * on 2000 panels, after a sine substitution that removes the inverse square roots at the turning points. */
+/* 2 * integral of du / sqrt(g) from ua to ub; g vanishes at ub (and at ua when both_ends).
+ * Gauss-Legendre, 5 points on 2000 panels, after a sine substitution that removes the inverse
+ * square roots at the turning points. */
 static double sweep(const Roots *R, double ua, double ub, int both_ends)
 {
-    static const double x[5] = {0.0, 0.53846931010568309104, -0.53846931010568309104, 0.90617984593866399280, -0.90617984593866399280};
-    static const double w[5] = {0.56888888888888888889, 0.47862867049936646804, 0.47862867049936646804, 0.23692688505618908751, 0.23692688505618908751};
+    static const double x[5] = {0.0, 0.53846931010568309104, -0.53846931010568309104,
+                                0.90617984593866399280, -0.90617984593866399280};
+    static const double w[5] = {0.56888888888888888889, 0.47862867049936646804,
+                                0.47862867049936646804, 0.23692688505618908751,
+                                0.23692688505618908751};
     enum { PANELS = 2000 };
-    double th0 = both_ends ? -0.5 * PI : 0.0, th1 = 0.5 * PI, span = (th1 - th0) / PANELS, sum = 0.0;
+    double th0 = both_ends ? -0.5 * PI : 0.0, th1 = 0.5 * PI, span = (th1 - th0) / PANELS,
+           sum = 0.0;
     for (int k = 0; k < PANELS; k++) {
         double mid = th0 + (k + 0.5) * span;
         for (int j = 0; j < 5; j++) {
             double th = mid + 0.5 * span * x[j], u, du;
-            if (both_ends) { u = 0.5 * (ua + ub) + 0.5 * (ub - ua) * sin(th); du = 0.5 * (ub - ua) * cos(th); }
-            else { u = ub - (ub - ua) * (1.0 - sin(th)); du = (ub - ua) * cos(th); }
+            if (both_ends) {
+                u = 0.5 * (ua + ub) + 0.5 * (ub - ua) * sin(th);
+                du = 0.5 * (ub - ua) * cos(th);
+            } else {
+                u = ub - (ub - ua) * (1.0 - sin(th));
+                du = (ub - ua) * cos(th);
+            }
             sum += w[j] * 0.5 * span * du / sqrt(g_of(R, u));
         }
     }
@@ -230,9 +277,11 @@ double geo_swept_angle(const Orbit *o, double r_from)
 {
     double rp, ra;
     int kind = geo_apsides(o, &rp, &ra);
-    if (kind == GEO_PLUNGES) return -1.0;
+    if (kind == GEO_PLUNGES)
+        return -1.0;
     Roots R = roots(o);
-    if (kind == GEO_BOUND) return sweep(&R, 1.0 / ra, 1.0 / rp, 1);
+    if (kind == GEO_BOUND)
+        return sweep(&R, 1.0 / ra, 1.0 / rp, 1);
     return sweep(&R, 1.0 / r_from, 1.0 / rp, 0);
 }
 
@@ -244,7 +293,8 @@ double geo_circular_L(double M, double r)
 static double circular(double M, double L, double sign)
 {
     double L2 = L * L;
-    if (L2 < 12.0 * M * M * (1.0 - 1e-12)) return 0.0;
+    if (L2 < 12.0 * M * M * (1.0 - 1e-12))
+        return 0.0;
     return L2 / (2.0 * M) * (1.0 + sign * sqrt(fmax(0.0, 1.0 - 12.0 * M * M / L2)));
 }
 
@@ -269,11 +319,15 @@ static double ellip_k(double k2)
 double geo_precession_exact(double M, double rp, double ra)
 {
     double u1 = 1.0 / ra, u2 = 1.0 / rp, u3 = 0.5 / M - u1 - u2;
-    if (u3 <= u2) return -1.0;
+    if (u3 <= u2)
+        return -1.0;
     return 4.0 * ellip_k((u2 - u1) / (u3 - u1)) / sqrt(2.0 * M * (u3 - u1)) - 2.0 * PI;
 }
 
-double geo_precession_weak(double M, double a, double e) { return 6.0 * PI * M / (a * (1.0 - e * e)); }
+double geo_precession_weak(double M, double a, double e)
+{
+    return 6.0 * PI * M / (a * (1.0 - e * e));
+}
 double geo_deflection_weak(double M, double b) { return 4.0 * M / b; }
 double geo_static_rate(double M, double r) { return sqrt(1.0 - 2.0 * M / r); }
 double geo_circular_rate(double M, double r) { return sqrt(1.0 - 3.0 * M / r); }
