@@ -300,7 +300,7 @@ static void test_order(void)
 {
     double err4[3], err2[3], exact = geo_precession_exact(1.0, (GeoApsides){10.0, 30.0}) + 2.0 * PI;
     for (int i = 0; i < 3; i++) {
-        double h = 0.8 / (1 << i);
+        double h = 0.8 / (double)(1U << (unsigned)i);
         Orbit o;
         geo_from_apsides(&o, GEO_MASSIVE, 1.0, 10.0, 30.0);
         err4[i] = fabs(next_periapsis(&o, (Stepping){h, 1000000}) - exact);
