@@ -85,7 +85,7 @@ static int snapshot(void)
         }
     }
     static char buf[RENDER_COLS * RENDER_ROWS * 4];
-    if (!render_frame(&r, trail, n, DEST, buf, sizeof buf)) {
+    if (!render_frame(&r, (RenderTrail){trail, n}, DEST, buf, sizeof buf)) {
         return 1;
     }
     (void)fputs(buf, stdout);
@@ -130,7 +130,7 @@ static int gif_demo(const char *path)
         if (tlen < TRAIL) {
             trail[tlen++] = r;
         }
-        render_frame(&r, trail, tlen, DEST, buf, sizeof buf);
+        render_frame(&r, (RenderTrail){trail, tlen}, DEST, buf, sizeof buf);
         gif_draw_text(px, cw, ch, buf, scale, gif_colour);
         if (gif_frame(g, px, k == FRAMES ? 250 : 0)) {
             return 1;
@@ -321,7 +321,7 @@ static int play(void)
                 }
             }
         }
-        render_frame(&r, trail, tlen, DEST, buf, sizeof buf);
+        render_frame(&r, (RenderTrail){trail, tlen}, DEST, buf, sizeof buf);
         printf("\033[H%s", buf);
         printf("x %.2f ly  v %.4f c  gamma %.2f  on board %.2f yr  Earth %.2f yr   \n", r.x,
                velocity(&r), lorentz_gamma(&r), r.tau, r.t);
