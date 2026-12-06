@@ -16,13 +16,20 @@ double ab_cos_rest(double beta, double cos_ship) { return ab_cos_ship(-beta, cos
 
 double ab_theta_ship(double beta, double theta_rest)
 {
-    /* tan(theta' / 2) = sqrt((1 - beta) / (1 + beta)) tan(theta / 2) = exp(-rapidity) tan(theta / 2). */
+    /* tan(theta' / 2) = sqrt((1 - beta) / (1 + beta)) tan(theta / 2) = exp(-rapidity) tan(theta /
+     * 2). */
     return 2.0 * atan(exp(-ab_rapidity(beta)) * tan(0.5 * theta_rest));
 }
 
-double ab_doppler_rest(double beta, double cos_rest) { return ab_gamma(beta) * (1.0 + beta * cos_rest); }
+double ab_doppler_rest(double beta, double cos_rest)
+{
+    return ab_gamma(beta) * (1.0 + beta * cos_rest);
+}
 
-double ab_doppler_ship(double beta, double cos_ship) { return 1.0 / (ab_gamma(beta) * (1.0 - beta * cos_ship)); }
+double ab_doppler_ship(double beta, double cos_ship)
+{
+    return 1.0 / (ab_gamma(beta) * (1.0 - beta * cos_ship));
+}
 
 double ab_solid_angle(double beta, double cos_rest)
 {
@@ -30,7 +37,10 @@ double ab_solid_angle(double beta, double cos_rest)
     return 1.0 / (D * D);
 }
 
-double ab_cone_fraction(double beta, double cos_edge) { return 0.5 * (1.0 - ab_cos_rest(beta, cos_edge)); }
+double ab_cone_fraction(double beta, double cos_edge)
+{
+    return 0.5 * (1.0 - ab_cos_rest(beta, cos_edge));
+}
 
 double ab_half_cone(double beta) { return acos(beta); }
 
@@ -43,8 +53,10 @@ double ab_planck(double nu, double T)
 double ab_band(double T, double lambda0, double lambda1)
 {
     enum { N = 400 }; /* even */
-    double a = 1.0 / lambda1, b = 1.0 / lambda0, h = (b - a) / N, sum = ab_planck(a, T) + ab_planck(b, T);
-    for (int i = 1; i < N; i++) sum += (i % 2 ? 4.0 : 2.0) * ab_planck(a + i * h, T);
+    double a = 1.0 / lambda1, b = 1.0 / lambda0, h = (b - a) / N,
+           sum = ab_planck(a, T) + ab_planck(b, T);
+    for (int i = 1; i < N; i++)
+        sum += (i % 2 ? 4.0 : 2.0) * ab_planck(a + i * h, T);
     return sum * h / 3.0;
 }
 
@@ -69,7 +81,9 @@ void ab_colour(double T, double rgb[3])
     double top = 0.0;
     for (int k = 0; k < 3; k++) {
         rgb[k] = planck_lambda(band[k], T) / planck_lambda(band[k], 6500.0);
-        if (rgb[k] > top) top = rgb[k];
+        if (rgb[k] > top)
+            top = rgb[k];
     }
-    for (int k = 0; k < 3; k++) rgb[k] = top > 0.0 ? rgb[k] / top : 0.0;
+    for (int k = 0; k < 3; k++)
+        rgb[k] = top > 0.0 ? rgb[k] / top : 0.0;
 }
