@@ -59,4 +59,12 @@ C の #39〜#43 の件数は各 Issue で数える(#43 の theory_figs.c は cla
 
 - C: `make test`(CI と同じ)と、直す前後で端末版・試験・bench の全出力(`--headless`・`--gif`・`--orbit`・`--sky`・`--trace` 3 本・`theory_figs`・`story_bench` の JSON、各試験の stdout)を `cmp` で比べる。
 - JavaScript: `make smoke`(WASM と native の trace の一致、390×844 と 844×390 の実測、画面の撮影)と `node scripts/bgm-smoke.cjs`。
-- Python: `make theory-check` と `python3 scripts/check-size.py` の出力・終了値、各道具の `--help` を直す前と `cmp` で比べる。
+- Python: `make theory-check` と `python3 scripts/check_size.py`(#36 で改名、旧 check-size.py)の出力・終了値を直す前と `cmp` で比べ、`make test-unit` を通す。
+
+## 直した結果
+
+| 子  | ファイル                                       | 直す前               | 直した後 | 振る舞いの一致                                                                                                                                                             |
+| --- | ---------------------------------------------- | -------------------- | -------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| #32 | scripts/smoke.cjs・scripts/bgm-smoke.cjs        | Biome 17 / tsc 112   | 0 / 0    | `make smoke` 160 checks・exit 0 で前後同じ(WASM と native の一致・ブラックホール・窓・実演・撮影の一覧が validation.json で同じ。手と鍵盤で飛ぶ旅の数値は直す前どうしでも毎回違う)。bgm-smoke も exit 0 |
+| #35 | scripts/bgm_bake.py                            | Ruff 1 / mypy 0      | 0 / 0    | scripts/__init__.py を置いただけ                                                                                                                                           |
+| #36 | bgm_gen.py・check_size.py・local_test.py・theory_check.py(改名) | Ruff 61 / mypy 23 | 0 / 0 | theory-check と check_size の出力・終了値が cmp で同じ。`make test-unit` 8 件 pass。local_test の使い方の文言は改名に合わせてファイル名だけ変わる |
