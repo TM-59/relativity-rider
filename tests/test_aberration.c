@@ -83,8 +83,10 @@ static void test_composition(void)
 {
     /* Two boosts along the same line compose like velocities: the aberrations compose likewise. */
     double worst = 0.0, worstD = 0.0;
-    for (double b1 = -0.9; b1 <= 0.91; b1 += 0.3) {
-        for (double b2 = -0.6; b2 <= 0.91; b2 += 0.5) {
+    double b1 = -0.9;
+    while (b1 <= 0.91) {
+        double b2 = -0.6;
+        while (b2 <= 0.91) {
             for (int i = 0; i <= 100; i++) {
                 double c = -1.0 + i / 50.0, b = add_velocity(b1, b2);
                 worst = fmax(worst, fabs(ab_cos_ship(b2, ab_cos_ship(b1, c)) - ab_cos_ship(b, c)));
@@ -93,7 +95,9 @@ static void test_composition(void)
                                      ab_doppler_rest(b, c) -
                                  1.0));
             }
+            b2 += 0.5;
         }
+        b1 += 0.3;
     }
     CHECK(worst < 1e-14 && worstD < 1e-14,
           "aberration and D compose like velocity addition: %.3g %.3g", worst, worstD);
@@ -206,7 +210,8 @@ static void test_intensity_powers(void)
      * to D^2 only when the band covers the whole spectrum (the D^4 integral above, over the D^-2 of
      * the solid angle). */
     CHECK(fabs(ab_band_ratio(1.0, 5800.0) - 1.0) < 1e-15, "no shift, no change");
-    for (double T = 3000.0; T < 70001.0; T *= 2.0) {
+    double T = 3000.0;
+    while (T < 70001.0) {
         enum { N = 40000 };
         double a = 1.0 / AB_BAND_HI, b = 1.0 / AB_BAND_LO, h = (b - a) / N,
                sum = ab_planck(a, T) + ab_planck(b, T);
@@ -215,6 +220,7 @@ static void test_intensity_powers(void)
         }
         CHECK(fabs(ab_band(T, AB_VISIBLE) / (sum * h / 3.0) - 1.0) < 1e-10,
               "visible band with 400 Simpson intervals at %g K", T);
+        T *= 2.0;
     }
     CHECK(ab_band_ratio(1.5, 5800.0) > 1.0 && ab_band_ratio(1.0 / 1.5, 5800.0) < 1.0,
           "brighter ahead, fainter behind");
@@ -229,7 +235,8 @@ static double planck_lambda(double lambda, double T)
 
 static void test_wien_and_colour(void)
 {
-    for (double T = 3000.0; T <= 30001.0; T *= 1.7) {
+    double T = 3000.0;
+    while (T <= 30001.0) {
         double a = 50.0, b = 3000.0, g = 0.5 * (sqrt(5.0) - 1.0);
         for (int i = 0; i < 200; i++) {
             double x1 = b - g * (b - a), x2 = a + g * (b - a);
@@ -241,6 +248,7 @@ static void test_wien_and_colour(void)
         }
         CHECK(fabs(0.5 * (a + b) / ab_peak_nm(T) - 1.0) < 1e-7,
               "peak of B_lambda at %g K: %.6f nm vs %.6f", T, 0.5 * (a + b), ab_peak_nm(T));
+        T *= 1.7;
     }
     double cool[3], white[3], hot[3];
     ab_colour(3000.0, cool);
