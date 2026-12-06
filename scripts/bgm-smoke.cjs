@@ -16,6 +16,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const http = require('node:http');
 const path = require('node:path');
+const { execFileSync } = require('node:child_process');
 
 const root = path.resolve('dist');
 const port = Number(process.env.BGM_PORT || 22092);
@@ -218,6 +219,12 @@ main()
   .finally(() => {
     out.seconds = +((Date.now() - t0) / 1000).toFixed(1);
     out.when = new Date().toISOString();
-    fs.writeFileSync('docs/bgm/smoke.json', `${JSON.stringify(out, null, 1)}\n`);
+    fs.writeFileSync('docs/bgm/smoke.json', `${JSON.stringify(out, null, 2)}\n`);
+    // Stored as `make fmt` keeps it: the repository's pinned Biome formats the file.
+    execFileSync(path.resolve('node_modules/.bin/biome'), [
+      'format',
+      '--write',
+      'docs/bgm/smoke.json',
+    ]);
     server.close();
   });
