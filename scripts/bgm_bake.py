@@ -617,12 +617,21 @@ def write_table(report: dict[str, object], soft_gate: dict[str, object]) -> None
             "",
             f"Picked: {sc['picked'] or 'none (no take passed)'}",
             "",
-            HEADER,
-            "|---|---|---|---|---|---|---|---|---|---|---|---|---|---|",
         ]
-        out += [take_line(r) for r in sc["takes"]]
+        out += aligned([HEADER, *(take_line(r) for r in sc["takes"])])
         out.append("")
-    (ROOT / "docs/bgm/gate.md").write_text("\n".join(out) + "\n")
+    (ROOT / "docs/bgm/gate.md").write_text("\n".join(out).rstrip("\n") + "\n")
+
+
+def aligned(lines: list[str]) -> list[str]:
+    """Pad a Markdown table (the header, then the rows) to its widest cells, as Prettier does."""
+    rows = [line.removeprefix("| ").removesuffix(" |").split(" | ") for line in lines]
+    width = [max(3, *(len(r[c]) for r in rows)) for c in range(len(rows[0]))]
+
+    def joined(cells: list[str]) -> str:
+        return "| " + " | ".join(c.ljust(w) for c, w in zip(cells, width, strict=True)) + " |"
+
+    return [joined(rows[0]), joined(["-" * w for w in width]), *(joined(r) for r in rows[1:])]
 
 
 def bake_scene(baker: Baker, sc: Scene, takes: Path, work: Path, gen: dict[str, Row]) -> list[Row]:

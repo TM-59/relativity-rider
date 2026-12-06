@@ -13,8 +13,8 @@ Ride a relativistic rocket in a terminal and watch your clock fall behind Earth'
 
 The same C model, compiled to WebAssembly, drives a browser spacetime diagram in the Earth frame: hold **Accelerate** / **Decelerate** (or `W` / `S`, or touch) for a constant proper acceleration of about 1 g, and try to stop on the star. The rocket's computed worldline is orange, the light cone of the departure is the dashed blue line (nothing crosses it), the star is the yellow line at 4.2 ly and the dashed purple line is the rocket's "now" (events with the same ship time). Two clock cards follow Vela, who rides the rocket (ship time τ), and Oren, the twin who stays on Earth (Earth time t). A locked experiment flies the exact 1 g flip-and-burn trip: 3.53 yr on board, 5.82 yr on Earth.
 
-| Terminal (before) | Browser observatory (after) |
-|---|---|
+| Terminal (before)                            | Browser observatory (after)                 |
+| -------------------------------------------- | ------------------------------------------- |
 | ![terminal](docs/images/before-terminal.jpg) | ![observatory](docs/images/observatory.jpg) |
 
 ![burning](docs/images/burning.jpg)
@@ -26,8 +26,8 @@ The same C model, compiled to WebAssembly, drives a browser spacetime diagram in
 
 **Fly The Long Echo** sends Vela out with seed stock for Kestrel Post at the star and home again in five legs: Earth, the Gate (0.8 ly), the Depot (2.0 ly), Kestrel Post (4.2 ly), the Midway buoy (2.0 ly) and Earth. Hold **Burn** toward the marker, and when Oren calls "turn now" (or the brake distance on the panel reaches the distance left) hold **Brake** to stop on it. Seven scenes, in English or Japanese (top bar), open at fixed progress points; two of them are choices that cost years on both clocks or fuel, and the second picks one of two endings. The story never moves the rocket by itself: every step is the same exact `rocket_step`, and the scenes change only the tank, a hold on a marker, how much the readout wobbles, a leak in the dust and what a rescue costs ([theory, page 4](docs/theory/04-story.md)).
 
-| The pad | The echo at Kestrel | Home |
-|---|---|---|
+| The pad                           | The echo at Kestrel                 | Home                                |
+| --------------------------------- | ----------------------------------- | ----------------------------------- |
 | ![pad](docs/images/story-pad.jpg) | ![star](docs/images/story-star.jpg) | ![home](docs/images/story-home.jpg) |
 
 ![story on a phone](docs/images/story-mobile.jpg)
@@ -40,8 +40,8 @@ Below the rocket, a second panel releases a particle around a black hole of mass
 
 ![black hole](docs/images/black-hole.jpg)
 
-| Light grazing the photon sphere | On a phone |
-|---|---|
+| Light grazing the photon sphere            | On a phone                                                  |
+| ------------------------------------------ | ----------------------------------------------------------- |
 | ![light](docs/images/black-hole-light.jpg) | ![black hole on a phone](docs/images/black-hole-mobile.jpg) |
 
 `./relativity-rider --orbit docs` writes the same orbit as a chart (also part of `make plots`):
@@ -92,7 +92,7 @@ Keys: `w` accelerate, `s` decelerate (about 1 g), `p` pause, `q` quit. Stop at t
 
 Units with `c = 1` (years, light-years). With rapidity `φ` (`v = tanh φ`, `γ = cosh φ`) and proper acceleration `a`:
 
-```
+```text
 t(τ) = sinh(aτ)/a        x(τ) = (cosh(aτ) − 1)/a        (from rest)
 ```
 
@@ -100,7 +100,7 @@ Each step uses the exact closed form, so there is no integration error.
 
 Around a black hole (geometric units G = c = M = 1) a free body has the conserved energy E and angular momentum L, and its radius obeys
 
-```
+```text
 (dr/dτ)²/2 + V(r) = E²/2,   V(r) = (1 − 2M/r)(1 + L²/r²)/2,   dφ/dτ = L/r²,   dt/dτ = E/(1 − 2M/r)
 ```
 

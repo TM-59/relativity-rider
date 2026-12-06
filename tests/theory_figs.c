@@ -13,12 +13,19 @@
 #include <math.h>
 #include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
 
 #define MAXN 4096
 #define DEST 4.2
 
 static char dir[512];
 static FILE *values;
+
+/* The measured-values table is kept until the end and written with its columns padded to the
+ * widest cell, the form Prettier gives a Markdown table. */
+enum { MAX_ROWS = 256, COLS = 5, CELL = 256 };
+static char cells[MAX_ROWS][COLS][CELL];
+static int rows;
 static float xs[MAXN], ya[MAXN], yb[MAXN], yc[MAXN];
 
 static const char *path(const char *name)
@@ -42,7 +49,59 @@ static void plot(const char *name, const char *title, const char *xl, const char
 static void value(const char *id, const char *what, double measured, double theory)
 {
     double err = theory != 0.0 ? fabs(measured / theory - 1.0) : fabs(measured - theory);
-    (void)fprintf(values, "| `%s` | %s | %.9g | %.9g | %.2e |\n", id, what, measured, theory, err);
+    if (rows == MAX_ROWS) {
+        (void)fprintf(stderr, "more than %d rows of measured values\n", MAX_ROWS);
+        exit(1);
+    }
+    /* The row as one line first (id and what in one call), then cut into its cells at " | ". */
+    char line[COLS * CELL];
+    (void)snprintf(line, sizeof line, "`%s` | %s | %.9g | %.9g | %.2e", id, what, measured, theory,
+                   err);
+    char (*row)[CELL] = cells[rows++];
+    const char *at = line;
+    for (int c = 0; c < COLS; c++) {
+        const char *end = c + 1 < COLS ? strstr(at, " | ") : NULL;
+        size_t n = end ? (size_t)(end - at) : strlen(at);
+        if (n >= CELL) {
+            (void)fprintf(stderr, "a cell of %s is too long\n", id);
+            exit(1);
+        }
+        memcpy(row[c], at, n);
+        row[c][n] = '\0';
+        at = end ? end + 3 : at + n;
+    }
+}
+
+/* One line of the table: every cell padded with spaces (or dashes for the rule) to its column. */
+static void table_line(char (*row)[CELL], const size_t *width, char fill)
+{
+    for (int c = 0; c < COLS; c++) {
+        size_t n = row ? strlen(row[c]) : 0;
+        (void)fprintf(values, "| %s", row ? row[c] : "");
+        for (size_t k = n; k < width[c]; k++) {
+            (void)fputc(fill, values);
+        }
+        (void)fputc(' ', values);
+    }
+    (void)fputs("|\n", values);
+}
+
+static void write_table(void)
+{
+    static char head[COLS][CELL] = {"id", "what is measured", "measured", "theory", "error"};
+    size_t width[COLS];
+    for (int c = 0; c < COLS; c++) {
+        width[c] = strlen(head[c]) > 3 ? strlen(head[c]) : 3;
+        for (int r = 0; r < rows; r++) {
+            size_t n = strlen(cells[r][c]);
+            width[c] = n > width[c] ? n : width[c];
+        }
+    }
+    table_line(head, width, ' ');
+    table_line(NULL, width, '-');
+    for (int r = 0; r < rows; r++) {
+        table_line(cells[r], width, ' ');
+    }
 }
 
 /* S01, S02: one event seen from frames of every rapidity. */
@@ -1479,8 +1538,7 @@ int main(int argc, char **argv)
         "Units: c = 1, times in years, lengths in light-years; on page 5 G = c = M = 1, "
         "lengths and times in M; on page 6 angles in degrees, temperatures in K and brightness "
         "as a ratio to the star at rest. The last column is the relative error; where the "
-        "theory column is 0 it is the absolute value.\n\n"
-        "| id | what is measured | measured | theory | error |\n|---|---|---|---|---|\n");
+        "theory column is 0 it is the absolute value.\n\n");
     fig_boost();
     fig_rapidity();
     fig_dilation();
@@ -1508,6 +1566,7 @@ int main(int argc, char **argv)
     fig_brightness();
     fig_colour();
     val_sky_adapter();
+    write_table();
     int bad = ferror(values) != 0;
     if (fclose(values) != 0 || bad) {
         (void)fprintf(stderr, "cannot write %s/values.md\n", dir);
