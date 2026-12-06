@@ -190,7 +190,7 @@ static void test_precession(void)
         double ra = 2.0 * rp, a = 1.5 * rp, e = 1.0 / 3.0;
         Orbit o;
         geo_from_apsides(&o, GEO_MASSIVE, 1.0, rp, ra);
-        double exact = geo_precession_exact(1.0, rp, ra), quad = geo_swept_angle(&o, 0.0) - 2.0 * PI;
+        double exact = geo_precession_exact(1.0, (GeoApsides){rp, ra}), quad = geo_swept_angle(&o, 0.0) - 2.0 * PI;
         double h = 2.0 * PI * pow(rp, 1.5) / 2000.0, measured = next_periapsis(&o, h, 100000) - 2.0 * PI;
         CHECK(fabs(quad - exact) < 1e-9 * fmax(1.0, exact) && fabs(measured - exact) < 1e-9, "rp = %g: quadrature %.3e, integrated %.3e off the elliptic integral",
               rp, quad - exact, measured - exact);
@@ -212,7 +212,7 @@ static void test_precession(void)
 
 static void test_order(void)
 {
-    double err4[3], err2[3], exact = geo_precession_exact(1.0, 10.0, 30.0) + 2.0 * PI;
+    double err4[3], err2[3], exact = geo_precession_exact(1.0, (GeoApsides){10.0, 30.0}) + 2.0 * PI;
     for (int i = 0; i < 3; i++) {
         double h = 0.8 / (1 << i);
         Orbit o;

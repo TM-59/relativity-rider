@@ -259,7 +259,8 @@ double so_value(int field)
     case SO_PREC:
         return isnan(prec) ? -99.0 : prec;
     case SO_PREC_EXACT:
-        return kind == 0 && bound == GEO_BOUND ? geo_precession_exact(M_HOLE, rp, ra) : -99.0;
+        return kind == 0 && bound == GEO_BOUND ? geo_precession_exact(M_HOLE, (GeoApsides){rp, ra})
+                                               : -99.0;
     case SO_PREC_WEAK:
         return kind == 0 && bound == GEO_BOUND
                    ? geo_precession_weak(M_HOLE, 0.5 * (rp + ra), (ra - rp) / (ra + rp))

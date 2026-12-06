@@ -558,7 +558,7 @@ static void fig_geo_precession(void)
         double ra = 2.0 * rp, a = 1.5 * rp, e = 1.0 / 3.0, p = a * (1.0 - e * e), weak = geo_precession_weak(1.0, a, e);
         Orbit o;
         geo_from_apsides(&o, GEO_MASSIVE, 1.0, rp, ra);
-        double exact = geo_precession_exact(1.0, rp, ra), measured = periapsis(&o, 2.0 * 3.14159265358979323846 * pow(rp, 1.5) / 2000.0, 1000000) - 2.0 * 3.14159265358979323846;
+        double exact = geo_precession_exact(1.0, (GeoApsides){rp, ra}), measured = periapsis(&o, 2.0 * 3.14159265358979323846 * pow(rp, 1.5) / 2000.0, 1000000) - 2.0 * 3.14159265358979323846;
         worst = fmax(worst, fabs(measured - exact));
         xs[n] = (float)(1.0 / p);
         ya[n] = (float)(exact / weak);
@@ -570,9 +570,9 @@ static void fig_geo_precession(void)
     value("precession-integrated", "largest gap between the integrated turn and the elliptic integral, periapsis 8..4000 M [rad] (theory 0)", worst, 0.0);
     Orbit o;
     geo_from_apsides(&o, GEO_MASSIVE, 1.0, 10.0, 30.0);
-    value("precession-10-30", "turn per orbit between 10 M and 30 M, quadrature [rad] (theory the elliptic integral)", geo_swept_angle(&o, 0.0) - 2.0 * 3.14159265358979323846, geo_precession_exact(1.0, 10.0, 30.0));
-    value("precession-weak-10-30", "the weak-field formula for that orbit [rad] (a = 20, e = 0.5): strong field, 32% short", geo_precession_weak(1.0, 20.0, 0.5), geo_precession_exact(1.0, 10.0, 30.0));
-    double rp = 1e5, exact = geo_precession_exact(1.0, rp, 2.0 * rp), weak = geo_precession_weak(1.0, 1.5 * rp, 1.0 / 3.0);
+    value("precession-10-30", "turn per orbit between 10 M and 30 M, quadrature [rad] (theory the elliptic integral)", geo_swept_angle(&o, 0.0) - 2.0 * 3.14159265358979323846, geo_precession_exact(1.0, (GeoApsides){10.0, 30.0}));
+    value("precession-weak-10-30", "the weak-field formula for that orbit [rad] (a = 20, e = 0.5): strong field, 32% short", geo_precession_weak(1.0, 20.0, 0.5), geo_precession_exact(1.0, (GeoApsides){10.0, 30.0}));
+    double rp = 1e5, exact = geo_precession_exact(1.0, (GeoApsides){rp, 2.0 * rp}), weak = geo_precession_weak(1.0, 1.5 * rp, 1.0 / 3.0);
     value("precession-first-order", "(turn / weak - 1) p at p = 1.33e5 M (theory (18 + e^2)/4 = 4.528)", (exact / weak - 1.0) * (1.5 * rp * 8.0 / 9.0), (18.0 + 1.0 / 9.0) / 4.0);
     double M = 1476.625, a = 5.7909e10, e = 0.205630, laps = 36525.0 / 87.9691;
     value("precession-mercury", "Mercury: weak-field turn per century [arcsec] (M_sun = 1476.6 m, a = 5.79e10 m, e = 0.2056; theory 42.98)",
@@ -645,7 +645,7 @@ static void fig_geo_fall(void)
 /* S28: the integrator: order and energy. */
 static void fig_geo_order(void)
 {
-    double exact = geo_precession_exact(1.0, 10.0, 30.0) + 2.0 * 3.14159265358979323846;
+    double exact = geo_precession_exact(1.0, (GeoApsides){10.0, 30.0}) + 2.0 * 3.14159265358979323846;
     int n = 0;
     double e4[8], e2[8];
     for (int i = 0; i < 8; i++, n++) {

@@ -347,9 +347,9 @@ static double ellip_k(double k2)
     return PI / (a + b);
 }
 
-double geo_precession_exact(double M, double rp, double ra)
+double geo_precession_exact(double M, GeoApsides a)
 {
-    double u1 = 1.0 / ra, u2 = 1.0 / rp, u3 = 0.5 / M - u1 - u2;
+    double u1 = 1.0 / a.ra, u2 = 1.0 / a.rp, u3 = 0.5 / M - u1 - u2;
     if (u3 <= u2) {
         return -1.0;
     }
