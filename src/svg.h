@@ -15,8 +15,8 @@ int svg_plot(const char *path, const char *title, const char *xlabel, const char
 typedef struct {
     const char *name;
     const float *x, *y;
-    int count;
     const char *color;
+    int count;
     int dashed;
 } XYSeries;
 

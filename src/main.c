@@ -164,8 +164,8 @@ static int orbit_svg(const char *dir)
         nx[i] = (float)so_ntrail_x(i);
         ny[i] = (float)so_ntrail_y(i);
     }
-    XYSeries s[] = {{"general relativity", gx, gy, n, "#e69f00", 0},
-                    {"Newton, same start", nx, ny, n, "#0072b2", 1}};
+    XYSeries s[] = {{"general relativity", gx, gy, "#e69f00", n, 0},
+                    {"Newton, same start", nx, ny, "#0072b2", n, 1}};
     Ring rings[] = {{"horizon 2M", 2.0, "#111111", 1},
                     {"photon sphere 3M", 3.0, "#cc79a7", 0},
                     {"innermost stable 6M", 6.0, "#009e73", 0}};
