@@ -71,8 +71,8 @@ static void test_adapter_is_identical_to_rocket_api(void)
         rr_thrust(manual_thrust(k));
         rr_step(1);
         rocket_step(&r, manual_thrust(k) * ONE_G, dtau);
-        same &= rr_value(RR_T) == r.t && rr_value(RR_X) == r.x && rr_value(RR_TAU) == r.tau &&
-                rr_value(RR_PHI) == r.phi;
+        same = same && rr_value(RR_T) == r.t && rr_value(RR_X) == r.x &&
+               rr_value(RR_TAU) == r.tau && rr_value(RR_PHI) == r.phi;
     }
     CHECK(same, "adapter state bit-identical to rocket_step over 1,800 steps");
 }
@@ -87,8 +87,8 @@ static void test_interval_and_trail(void)
     int timelike = 1, ordered = 1;
     for (int i = 1; i < n; i++) {
         double dt = rr_trail_t(i) - rr_trail_t(i - 1), dx = rr_trail_x(i) - rr_trail_x(i - 1);
-        timelike &= interval2(dt, dx) > 0.0;
-        ordered &= dt > 0.0;
+        timelike = timelike && interval2(dt, dx) > 0.0;
+        ordered = ordered && dt > 0.0;
     }
     CHECK(timelike, "every worldline segment is timelike (inside the light cone)");
     CHECK(ordered, "trail moves forward in coordinate time");
