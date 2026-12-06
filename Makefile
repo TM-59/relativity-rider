@@ -163,7 +163,7 @@ RUN        = uv run --locked
 STYLE_C    = $(shell git ls-files '*.c' '*.h')
 STYLE_TU   = $(shell git ls-files '*.c')
 STYLE_MD   = $(shell git ls-files -s '*.md' | awk '$$1 != "120000" {print $$4}')
-STYLE_YAML = $(shell git ls-files '*.yml' '*.yaml')
+STYLE_YAML = $(shell git ls-files '*.yml' '*.yaml' .clang-format .clang-tidy)
 STYLE_CMAKE = $(shell git ls-files '*CMakeLists.txt' '*.cmake')
 TIDY_EXTRA ?=
 # Dockerfile and Makefile: hadolint and checkmake, official release binaries (docs/style.md has the
