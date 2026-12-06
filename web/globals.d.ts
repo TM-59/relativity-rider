@@ -208,7 +208,7 @@ interface MusicView {
 }
 
 /** A label drawn on a canvas and its size in CSS px. */
-interface CanvasText {
+interface DrawnText {
   text: string;
   px: number;
 }
@@ -227,7 +227,7 @@ interface TmGate {
   scene(): string;
   goal(): boolean;
   objective(): string | null;
-  texts(): CanvasText[];
+  texts(): DrawnText[];
   targets(): GatePoint[];
   player(): GatePoint | null;
   hint(): GatePoint | null;

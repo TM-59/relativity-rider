@@ -5,6 +5,9 @@ import { startSky } from './sky.mjs';
 import { BgmPlayer, cue } from './bgm.mjs';
 
 /** @typedef {import('./physics.mjs').RiderModule} RiderModule */
+/** @typedef {import('./story.mjs').Words} Words */
+/** @typedef {import('./story.mjs').Line} Line */
+/** @typedef {import('./story.mjs').Scene} Scene */
 /**
  * An element of the page; every id used here is in web/index.html.
  * @param {string} id
@@ -28,15 +31,30 @@ const element = (id, kind) => {
   return el;
 };
 /** @param {string} id */
-const button = (id) => element(id, HTMLButtonElement);
+const buttonById = (id) => element(id, HTMLButtonElement);
 /**
- * The first child element of a container (a label's text node is its first child node).
+ * The first child node of an element (a button's label text).
  * @param {HTMLElement} el
  */
 const firstNode = (el) => {
   const node = el.firstChild;
   if (!node) throw new Error(`#${el.id} is empty`);
   return node;
+};
+/**
+ * The first child element of a container (the first answer of a scene).
+ * @param {HTMLElement} el
+ */
+const firstElement = (el) => {
+  const child = el.firstElementChild;
+  if (!(child instanceof HTMLElement)) throw new Error(`#${el.id} has no element`);
+  return child;
+};
+/** The label over the spacetime diagram. */
+const sceneLabel = () => {
+  const el = document.querySelector('.scene-label');
+  if (!(el instanceof HTMLElement)) throw new Error('.scene-label is missing from the page');
+  return el;
 };
 /**
  * The named numbers of a C reader, in the order of its enum.
@@ -140,6 +158,7 @@ const storyNames = [
   'drift',
   'gap',
 ];
+/** @type {[number, Words][]} */
 const MARKERS = [
   [0.8, { en: 'Gate', ja: 'ゲート' }],
   [2.0, { en: 'Depot · Midway', ja: '補給所 · 中間ブイ' }],
@@ -225,6 +244,7 @@ function reset(mode = 0, run = false) {
   showScene();
   render();
 }
+/** @param {number} sign */
 function setThrust(sign) {
   if (!engine || (state.mode !== 0 && !story) || (story && cs.scene >= 0)) return;
   held = sign;
@@ -255,10 +275,12 @@ $('lang').onclick = () => {
     render();
   } else applyLang();
 };
-for (const [id, sign] of [
+/** @type {[string, number][]} */
+const thrustButtons = [
   ['accel', 1],
   ['decel', -1],
-]) {
+];
+for (const [id, sign] of thrustButtons) {
   const button = $(id);
   button.addEventListener('pointerdown', (event) => {
     event.preventDefault();
@@ -277,7 +299,7 @@ document.addEventListener('keydown', (event) => {
     event.ctrlKey ||
     event.metaKey ||
     event.altKey ||
-    event.target.matches('input,textarea,select')
+    (event.target instanceof Element && event.target.matches('input,textarea,select'))
   )
     return;
   const key = event.key.toLowerCase();
@@ -305,8 +327,11 @@ window.addEventListener('blur', stop);
 
 // On a phone (narrow, short or touch-first screen) every canvas label is at least 14 CSS px.
 const phone = matchMedia('(max-width:720px),(max-height:500px),(pointer:coarse)');
+/** @param {number} desktop */
 const textPx = (desktop) => (phone.matches ? Math.max(14, desktop) : desktop);
+/** @type {DrawnText[]} */
 let canvasTexts = [];
+/** @param {HTMLCanvasElement} canvas */
 function canvasSize(canvas) {
   const bounds = canvas.getBoundingClientRect(),
     dpr = Math.min(devicePixelRatio || 1, 2);
@@ -318,9 +343,16 @@ function canvasSize(canvas) {
     canvas.height = h;
   }
   const ctx = canvas.getContext('2d');
+  if (!ctx) throw new Error(`#${canvas.id} has no 2D context`);
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   return { ctx, w: bounds.width, h: bounds.height };
 }
+/**
+ * @param {CanvasRenderingContext2D} ctx
+ * @param {HTMLImageElement} img
+ * @param {number} w
+ * @param {number} h
+ */
 function cover(ctx, img, w, h) {
   const scale = Math.max(w / img.naturalWidth, h / img.naturalHeight);
   ctx.drawImage(
@@ -331,6 +363,14 @@ function cover(ctx, img, w, h) {
     img.naturalHeight * scale,
   );
 }
+/**
+ * @param {CanvasRenderingContext2D} ctx
+ * @param {HTMLImageElement} img
+ * @param {number} x
+ * @param {number} y
+ * @param {number} r
+ * @param {string} ring
+ */
 function portrait(ctx, img, x, y, r, ring) {
   ctx.save();
   ctx.beginPath();
@@ -349,6 +389,13 @@ function portrait(ctx, img, x, y, r, ring) {
   ctx.arc(x, y, r, 0, 2 * Math.PI);
   ctx.stroke();
 }
+/**
+ * @param {CanvasRenderingContext2D} ctx
+ * @param {number} x0
+ * @param {number} y0
+ * @param {number} x1
+ * @param {number} y1
+ */
 function line(ctx, x0, y0, x1, y1) {
   ctx.beginPath();
   ctx.moveTo(x0, y0);
@@ -365,21 +412,26 @@ function applyLang() {
   $('story-label').textContent = t$('storyButton');
   $('story-eyebrow').textContent = t$('storyEyebrow');
   $('story-note').textContent = t$('storyNote');
-  for (const [id, key] of [
+  /** @type {[string, 'tank' | 'red' | 'failures' | 'marker' | 'brakeRead' | 'echo'][]} */
+  const labels = [
     ['l-tank', 'tank'],
     ['l-red', 'red'],
     ['l-failures', 'failures'],
     ['l-marker', 'marker'],
     ['l-brake', 'brakeRead'],
     ['l-echo', 'echo'],
-  ])
-    $(id).textContent = t$(key);
+  ];
+  for (const [id, key] of labels) $(id).textContent = t$(key);
   $('u-red').textContent = t$('yr');
   $('u-range').textContent = $('u-brake').textContent = t$('ly');
 }
+/**
+ * @param {Scene} s
+ * @returns {Line[]}
+ */
 function storyLines(s) {
   if (s.endings) return s.endings[cs.ending === 0 ? 0 : 1].map((line) => ['', line]);
-  return s.lines.filter(
+  return (s.lines ?? []).filter(
     ([, , when]) => !when || (when === 'calibrated') === Boolean(cs.calibrated),
   );
 }
@@ -442,8 +494,9 @@ function showScene() {
   }
   $('banner').hidden = true;
   box.scrollTop = 0;
-  options.firstChild.focus({ preventScroll: true });
+  firstElement(options).focus({ preventScroll: true });
 }
+/** @param {number} option */
 function answer(option) {
   if (!story || cs.scene < 0) return;
   if (SCENES[cs.scene].endings) {
@@ -489,7 +542,7 @@ function renderStory() {
   banner.dataset.kind = cs.banner >= 2 ? 'fail' : 'ok';
   // A scene on screen always hides the banner; the C trip also clears it when a heavy scene opens.
   banner.hidden = !cs.banner || cs.scene >= 0;
-  document.querySelector('.scene-label').hidden = cs.scene >= 0;
+  sceneLabel().hidden = cs.scene >= 0;
 }
 
 /* Spacetime diagram in the Earth frame: x in light-years across, Earth time t in years upwards. */
@@ -518,7 +571,9 @@ function drawScene() {
   const xMin = Math.min(-0.6, state.x - 0.6),
     xMax = Math.max(5.2, state.x + 0.6),
     tMax = Math.max(7, Math.ceil(state.t + 0.8));
+  /** @param {number} x */
   const X = (x) => left + ((x - xMin) / (xMax - xMin)) * (w - left - right);
+  /** @param {number} t */
   const Y = (t) => base - (t / tMax) * (base - top);
   // Grid, axes and units.
   ctx.font = `${axis}px system-ui`;
@@ -581,6 +636,7 @@ function drawScene() {
     ctx.stroke();
   }
   // The rocket's "now": events with the same ship time, t' = const, i.e. t − t0 = v (x − x0).
+  /** @param {number} x */
   const nowAt = (x) => state.t + state.v * (x - state.x);
   ctx.strokeStyle = C.now;
   ctx.setLineDash([4, 4]);
@@ -635,8 +691,10 @@ function drawPlot() {
   const last = samples[samples.length - 1] || { tau: 0, t: 0 };
   const tauMax = Math.max(4, Math.ceil(last.tau + 0.2)),
     yMax = Math.max(7, Math.ceil(last.t + 0.5));
-  const X = (tau) => left + (tau / tauMax) * (w - left - right),
-    Y = (y) => top + (1 - y / yMax) * (h - top - bottom);
+  /** @param {number} tau */
+  const X = (tau) => left + (tau / tauMax) * (w - left - right);
+  /** @param {number} y */
+  const Y = (y) => top + (1 - y / yMax) * (h - top - bottom);
   ctx.clearRect(0, 0, w, h);
   ctx.font = `${small}px system-ui`;
   ctx.lineWidth = 1;
@@ -655,10 +713,12 @@ function drawPlot() {
   ctx.fillText('years', 4, top - 7);
   ctx.textAlign = 'right';
   ctx.fillText('ship time τ [yr]', w - right, h - 2);
-  for (const [key, colour] of [
+  /** @type {['t' | 'tau', string][]} */
+  const clocks = [
     ['t', C.earth],
     ['tau', C.world],
-  ]) {
+  ];
+  for (const [key, colour] of clocks) {
     ctx.strokeStyle = colour;
     ctx.lineWidth = 2;
     ctx.beginPath();
@@ -674,7 +734,7 @@ function render() {
   if (story) renderStory();
   else {
     $('banner').hidden = true;
-    document.querySelector('.scene-label').hidden = false;
+    sceneLabel().hidden = false;
   }
   $('mode-name').textContent = story ? t$('mode') : modeNames[state.mode];
   $('clock').textContent = `τ = ${state.tau.toFixed(2)} yr`;
@@ -721,15 +781,15 @@ function render() {
   $('accel').classList.toggle('held', state.thrust > 0 && !state.done);
   $('decel').classList.toggle('held', state.thrust < 0 && !state.done);
   const locked = (state.mode !== 0 && !story) || state.done || (story && cs.scene >= 0);
-  $('accel').disabled = $('decel').disabled = locked;
-  $('accel').firstChild.textContent = story ? `${t$('burnKey')} ` : 'Accelerate ';
-  $('decel').firstChild.textContent = story ? `${t$('brakeKey')} ` : 'Decelerate ';
+  buttonById('accel').disabled = buttonById('decel').disabled = Boolean(locked);
+  firstNode($('accel')).textContent = story ? `${t$('burnKey')} ` : 'Accelerate ';
+  firstNode($('decel')).textContent = story ? `${t$('brakeKey')} ` : 'Decelerate ';
   $('accel').setAttribute('aria-label', story ? t$('burn') : 'Accelerate toward the star');
   $('decel').setAttribute('aria-label', story ? t$('brake') : 'Decelerate');
   if (story) $('control-goal').textContent = t$('goal');
   else if ($('control-goal').innerHTML !== goalHTML) $('control-goal').innerHTML = goalHTML;
   $('pause').textContent = paused ? 'Resume' : 'Pause';
-  $('pause').disabled = !engine || state.done || (!state.steps && paused);
+  buttonById('pause').disabled = Boolean(!engine || state.done || (!state.steps && paused));
   $('experiment-note').textContent = notes[Math.min(state.mode, 1)];
   applyLang();
   drawScene();
@@ -751,6 +811,7 @@ function render() {
     engine,
   };
 }
+/** @param {number} timestamp */
 function frame(timestamp) {
   if (!last) last = timestamp;
   const dt = Math.min((timestamp - last) / 1000, 0.25);
@@ -802,6 +863,7 @@ function frame(timestamp) {
 const music = new BgmPlayer(),
   muteButton = $('mute');
 let muted = false;
+/** @param {boolean} value */
 function setMuted(value) {
   muted = value;
   muteButton.setAttribute('aria-pressed', String(muted));
@@ -842,9 +904,12 @@ function musicFrame() {
 }
 Object.defineProperty(window, 'musicView', { get: () => ({ cue: musicCue(), ...music.state() }) });
 // Read-only hook for the phone playability check: sizes in CSS px of the scene canvas, the first goal, the next tap.
-let burned = false,
-  orbits = null,
-  skyPanel = null;
+let burned = false;
+/** @type {ReturnType<typeof startOrbits> | null} */
+let orbits = null;
+/** @type {ReturnType<typeof startSky> | null} */
+let skyPanel = null;
+/** @param {Element} el */
 const fromScene = (el) => {
   const c = scene.getBoundingClientRect(),
     r = el.getBoundingClientRect();
@@ -878,7 +943,7 @@ window.__tmGate = {
     if (!engine || state.done) return null;
     if (story)
       return cs.scene >= 0
-        ? fromScene($('story-options').firstChild)
+        ? fromScene(firstElement($('story-options')))
         : fromScene($(cs.cue || cs.range * cs.v < 0 ? 'decel' : 'accel'));
     return state.mode !== 0 ? null : fromScene($(state.x < state.dest / 2 ? 'accel' : 'decel'));
   },
@@ -898,14 +963,14 @@ new ResizeObserver(() => {
 try {
   engine = await createRider();
   if (engine._rr_reset(0)) throw new Error('reset');
-  for (const id of ['accel', 'decel', 'reset', 'demo', 'story']) $(id).disabled = false;
+  for (const id of ['accel', 'decel', 'reset', 'demo', 'story']) buttonById(id).disabled = false;
   reset();
   requestAnimationFrame(frame);
   orbits = startOrbits(engine, textPx);
   skyPanel = startSky(engine, textPx);
 } catch {
   $('status').textContent = 'Rocket model unavailable — reload to retry';
-  $('story').disabled = true;
+  buttonById('story').disabled = true;
   $('experiment-note').textContent =
     'The model could not load. Serve the built files over HTTP with WebAssembly enabled.';
 }
