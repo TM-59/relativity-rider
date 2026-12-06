@@ -496,7 +496,7 @@ static void fig_geo_light(void)
             geo_step(&o, 0.01);
             if (k % 20 == 0 && n < MAXN) { lx[i][n] = (float)(o.r * cos(o.phi)); ly[i][n] = (float)(o.r * sin(o.phi)); n++; }
         }
-        s[i] = (XYSeries){names[i], lx[i], ly[i], n, colours[i], 0};
+        s[i] = (XYSeries){names[i], lx[i], ly[i], colours[i], n, 0};
     }
     Ring rings[] = {{"horizon 2M", 2.0, "#111111", 1}, {"photon sphere 3M", 3.0, "#cc79a7", 0}};
     if (svg_xy(path("light.svg"), "Light passing a black hole (b_c = 5.196 M)", "M", 16.0, s, 6, rings, 2)) exit(1);
@@ -589,7 +589,7 @@ static void fig_geo_precession(void)
         laps += before.pr < 0.0 && g.pr >= 0.0;
         if (k % 2 == 0) { gx[m] = (float)(g.r * cos(g.phi)); gy[m] = (float)(g.r * sin(g.phi)); nx[m] = (float)(w.r * cos(w.phi)); ny[m] = (float)(w.r * sin(w.phi)); m++; }
     }
-    XYSeries xy[] = {{"general relativity", gx, gy, m, "#e69f00", 0}, {"Newton, same apsides", nx, ny, m, "#0072b2", 1}};
+    XYSeries xy[] = {{"general relativity", gx, gy, "#e69f00", m, 0}, {"Newton, same apsides", nx, ny, "#0072b2", m, 1}};
     Ring rings[] = {{"horizon 2M", 2.0, "#111111", 1}, {"innermost stable 6M", 6.0, "#009e73", 0}};
     if (svg_xy(path("rosette.svg"), "Periapsis 10 M, apoapsis 30 M: three orbits", "M", 32.0, xy, 2, rings, 2)) exit(1);
 }
