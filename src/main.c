@@ -25,44 +25,47 @@ static int headless(const char *dir)
     static float tau[2 * N + 1], v[2 * N + 1], gam[2 * N + 1], t[2 * N + 1], x[2 * N + 1];
     Rocket r = {0, 0, 0, 0};
     char path[512];
-    snprintf(path, sizeof path, "%s/run.csv", dir);
+    (void)snprintf(path, sizeof path, "%s/run.csv", dir);
     FILE *csv = fopen(path, "w");
     if (!csv) {
         return 1;
     }
-    fprintf(csv, "tau,t,x,v,gamma\n");
+    (void)fprintf(csv, "tau,t,x,v,gamma\n");
     for (int k = 0; k <= 2 * N; k++) {
         tau[k] = (float)r.tau;
         t[k] = (float)r.t;
         x[k] = (float)r.x;
         v[k] = (float)velocity(&r);
         gam[k] = (float)lorentz_gamma(&r);
-        fprintf(csv, "%.4f,%.4f,%.4f,%.5f,%.4f\n", r.tau, r.t, r.x, v[k], gam[k]);
+        (void)fprintf(csv, "%.4f,%.4f,%.4f,%.5f,%.4f\n", r.tau, r.t, r.x, v[k], gam[k]);
         if (k < 2 * N) {
             rocket_step(&r, k < N ? a : -a, half_tau / N);
         }
     }
-    fclose(csv);
+    int bad = ferror(csv) != 0;
+    if (fclose(csv) || bad) {
+        return 1;
+    }
     int n = 2 * N + 1;
-    snprintf(path, sizeof path, "%s/velocity.svg", dir);
+    (void)snprintf(path, sizeof path, "%s/velocity.svg", dir);
     Series sv[] = {{"v / c", v, "#1f77b4"}};
     if (svg_plot(path, "Velocity during a 1 g flip-and-burn trip to 4.2 ly", "proper time [yr]",
                  "v / c", tau, n, sv, 1)) {
         return 1;
     }
-    snprintf(path, sizeof path, "%s/gamma.svg", dir);
+    (void)snprintf(path, sizeof path, "%s/gamma.svg", dir);
     Series sg[] = {{"gamma", gam, "#d62728"}};
     if (svg_plot(path, "Lorentz factor", "proper time [yr]", "gamma", tau, n, sg, 1)) {
         return 1;
     }
-    snprintf(path, sizeof path, "%s/clocks.svg", dir);
+    (void)snprintf(path, sizeof path, "%s/clocks.svg", dir);
     Series sc[] = {{"coordinate time t [yr]", t, "#2ca02c"},
                    {"proper time tau [yr]", tau, "#9467bd"}};
     if (svg_plot(path, "Two clocks: Earth frame vs traveller", "proper time [yr]", "years", tau, n,
                  sc, 2)) {
         return 1;
     }
-    snprintf(path, sizeof path, "%s/worldline.svg", dir);
+    (void)snprintf(path, sizeof path, "%s/worldline.svg", dir);
     Series sw[] = {{"t [yr]", t, "#ff7f0e"}};
     if (svg_plot(path, "Worldline (t vs x)", "x [ly]", "t [yr]", x, n, sw, 1)) {
         return 1;
@@ -86,7 +89,7 @@ static int snapshot(void)
     if (!render_frame(&r, trail, n, DEST, buf, sizeof buf)) {
         return 1;
     }
-    fputs(buf, stdout);
+    (void)fputs(buf, stdout);
     return 0;
 }
 
@@ -168,7 +171,7 @@ static int orbit_svg(const char *dir)
                     {"photon sphere 3M", 3.0, "#cc79a7", 0},
                     {"innermost stable 6M", 6.0, "#009e73", 0}};
     char path[512];
-    snprintf(path, sizeof path, "%s/orbit.svg", dir);
+    (void)snprintf(path, sizeof path, "%s/orbit.svg", dir);
     if (svg_xy(path, "Orbit around a black hole: r0 = 20 M, L = 4.2 M (5 turns)", "M", 22.0, s, 2,
                rings, 3)) {
         return 1;
@@ -188,62 +191,69 @@ static int sky_svg(const char *dir)
     const double betas[2] = {0.0, 0.9};
     const int R = 200, top = 70, gap = 70, w = 2 * (2 * R) + 3 * gap, h = top + 2 * R + 110;
     char path[512];
-    snprintf(path, sizeof path, "%s/sky.svg", dir);
+    (void)snprintf(path, sizeof path, "%s/sky.svg", dir);
     FILE *fp = fopen(path, "w");
     if (!fp) {
         return 1;
     }
-    fprintf(fp,
-            "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 %d %d\" width=\"%d\" "
-            "height=\"%d\" font-family=\"sans-serif\" font-size=\"13\">\n",
-            w, h, w, h);
-    fprintf(fp, "<rect width=\"%d\" height=\"%d\" fill=\"#ffffff\"/>\n", w, h);
-    fprintf(fp,
-            "<text x=\"%d\" y=\"28\" font-size=\"17\" font-weight=\"bold\" fill=\"#222\">The whole "
-            "sky seen from the ship: at rest and at 0.9 c (600 catalogue stars)</text>\n",
-            gap);
+    (void)fprintf(fp,
+                  "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 %d %d\" width=\"%d\" "
+                  "height=\"%d\" font-family=\"sans-serif\" font-size=\"13\">\n",
+                  w, h, w, h);
+    (void)fprintf(fp, "<rect width=\"%d\" height=\"%d\" fill=\"#ffffff\"/>\n", w, h);
+    (void)fprintf(
+        fp,
+        "<text x=\"%d\" y=\"28\" font-size=\"17\" font-weight=\"bold\" fill=\"#222\">The whole "
+        "sky seen from the ship: at rest and at 0.9 c (600 catalogue stars)</text>\n",
+        gap);
     for (int p = 0; p < 2; p++) {
         sv_reset(betas[p]);
         double cx = gap + R + p * (2 * R + gap), cy = top + R;
-        fprintf(fp, "<circle cx=\"%.1f\" cy=\"%.1f\" r=\"%d\" fill=\"#0b0e20\"/>\n", cx, cy, R);
+        (void)fprintf(fp, "<circle cx=\"%.1f\" cy=\"%.1f\" r=\"%d\" fill=\"#0b0e20\"/>\n", cx, cy,
+                      R);
         for (int deg = 30; deg < 180; deg += 30) {
-            fprintf(
+            (void)fprintf(
                 fp,
                 "<circle cx=\"%.1f\" cy=\"%.1f\" r=\"%.1f\" fill=\"none\" stroke=\"#ffffff30\"/>\n",
                 cx, cy, R * deg / 180.0);
         }
         for (int i = 0; i < SV_STARS_MAX; i++) {
             double f = sv_star(i, SV_STAR_FLUX_SHIP), size = 0.8 + 1.1 * fmax(0.0, log10(f) + 2.5);
-            fprintf(fp, "<circle cx=\"%.2f\" cy=\"%.2f\" r=\"%.2f\" fill=\"rgb(%d,%d,%d)\"/>\n",
-                    cx + R * sv_star(i, SV_X), cy - R * sv_star(i, SV_Y), fmin(size, 7.0),
-                    (int)(255 * sv_star(i, SV_R)), (int)(255 * sv_star(i, SV_G)),
-                    (int)(255 * sv_star(i, SV_B)));
+            (void)fprintf(fp,
+                          "<circle cx=\"%.2f\" cy=\"%.2f\" r=\"%.2f\" fill=\"rgb(%d,%d,%d)\"/>\n",
+                          cx + R * sv_star(i, SV_X), cy - R * sv_star(i, SV_Y), fmin(size, 7.0),
+                          (int)(255 * sv_star(i, SV_R)), (int)(255 * sv_star(i, SV_G)),
+                          (int)(255 * sv_star(i, SV_B)));
         }
         if (p) {
-            fprintf(fp,
-                    "<circle cx=\"%.1f\" cy=\"%.1f\" r=\"%.1f\" fill=\"none\" stroke=\"#f0e442\" "
-                    "stroke-width=\"2\" stroke-dasharray=\"6 4\"/>\n",
-                    cx, cy, R * sv_value(SV_HALF_CONE) / 3.14159265358979323846);
+            (void)fprintf(
+                fp,
+                "<circle cx=\"%.1f\" cy=\"%.1f\" r=\"%.1f\" fill=\"none\" stroke=\"#f0e442\" "
+                "stroke-width=\"2\" stroke-dasharray=\"6 4\"/>\n",
+                cx, cy, R * sv_value(SV_HALF_CONE) / 3.14159265358979323846);
         }
-        fprintf(fp,
-                "<text x=\"%.1f\" y=\"%d\" text-anchor=\"middle\" font-weight=\"bold\" "
-                "fill=\"#222\">%s</text>\n",
-                cx, top + 2 * R + 26,
-                p ? "beta = 0.9: stars crowd ahead, bluer; behind, sparse and red"
-                  : "beta = 0: the sky at rest");
-        fprintf(fp,
-                "<text x=\"%.1f\" y=\"%d\" text-anchor=\"middle\" fill=\"#444\">ahead %d of 600 "
-                "stars (expected %.0f)%s</text>\n",
-                cx, top + 2 * R + 48, (int)sv_value(SV_FORWARD), sv_value(SV_FORWARD_EXPECTED),
-                p ? "; dashed ring: half of all stars" : "");
+        (void)fprintf(fp,
+                      "<text x=\"%.1f\" y=\"%d\" text-anchor=\"middle\" font-weight=\"bold\" "
+                      "fill=\"#222\">%s</text>\n",
+                      cx, top + 2 * R + 26,
+                      p ? "beta = 0.9: stars crowd ahead, bluer; behind, sparse and red"
+                        : "beta = 0: the sky at rest");
+        (void)fprintf(
+            fp,
+            "<text x=\"%.1f\" y=\"%d\" text-anchor=\"middle\" fill=\"#444\">ahead %d of 600 "
+            "stars (expected %.0f)%s</text>\n",
+            cx, top + 2 * R + 48, (int)sv_value(SV_FORWARD), sv_value(SV_FORWARD_EXPECTED),
+            p ? "; dashed ring: half of all stars" : "");
     }
-    fprintf(fp,
-            "<text x=\"%d\" y=\"%d\" fill=\"#444\">Centre: the direction of motion; rim: straight "
-            "behind; rings every 30 deg. Dot size: visible-band flux; colour: the black body at D "
-            "T.</text>\n",
-            gap, h - 18);
-    fprintf(fp, "</svg>\n");
-    if (fclose(fp)) {
+    (void)fprintf(
+        fp,
+        "<text x=\"%d\" y=\"%d\" fill=\"#444\">Centre: the direction of motion; rim: straight "
+        "behind; rings every 30 deg. Dot size: visible-band flux; colour: the black body at D "
+        "T.</text>\n",
+        gap, h - 18);
+    (void)fprintf(fp, "</svg>\n");
+    int bad = ferror(fp) != 0;
+    if (fclose(fp) || bad) {
         return 1;
     }
     sv_reset(0.9);
@@ -259,13 +269,13 @@ static struct termios saved;
 static void restore(void)
 {
     tcsetattr(STDIN_FILENO, TCSANOW, &saved);
-    fputs("\033[?25h", stdout);
+    (void)fputs("\033[?25h", stdout);
 }
 
 static int play(void)
 {
     if (!isatty(STDIN_FILENO)) {
-        fputs("interactive mode needs a terminal; try --snapshot\n", stderr);
+        (void)fputs("interactive mode needs a terminal; try --snapshot\n", stderr);
         return 1;
     }
     tcgetattr(STDIN_FILENO, &saved);
@@ -274,8 +284,11 @@ static int play(void)
     raw.c_cc[VMIN] = 0;
     raw.c_cc[VTIME] = 0;
     tcsetattr(STDIN_FILENO, TCSANOW, &raw);
-    atexit(restore);
-    fputs("\033[2J\033[?25l", stdout);
+    if (atexit(restore)) {
+        restore();
+        return 1;
+    }
+    (void)fputs("\033[2J\033[?25l", stdout);
 
     Rocket r = {0, 0, 0, 0};
     static Rocket trail[TRAIL];
@@ -314,7 +327,7 @@ static int play(void)
         printf("x %.2f ly  v %.4f c  gamma %.2f  on board %.2f yr  Earth %.2f yr   \n", r.x,
                velocity(&r), lorentz_gamma(&r), r.tau, r.t);
         puts("w accelerate  s decelerate (1 g)  p pause  q quit    stop at the # star (4.2 ly)");
-        fflush(stdout);
+        (void)fflush(stdout);
         if (fabs(r.x - DEST) < 0.05 && fabs(velocity(&r)) < 0.05) {
             printf("\nArrived! %.2f yr on board, %.2f yr passed on Earth.\n", r.tau, r.t);
             return 0;
