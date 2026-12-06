@@ -139,16 +139,24 @@ static void write_one(const char *path, int w, int h, const unsigned char *px)
     CHECK(gif_close(g) == 0, "close failed");
 }
 
+/* Pixel noise from a fixed linear congruential stream: the same values on every C library. */
+static unsigned noise_state;
+static unsigned noise(void)
+{
+    noise_state = noise_state * 1103515245U + 12345U;
+    return noise_state >> 16U;
+}
+
 static void test_round_trip_of_noise_and_flat_images(void)
 {
     static unsigned char px[300 * 200], back[300 * 200];
-    srand(7);
+    noise_state = 7U;
     int sizes[][2] = {{1, 1}, {2, 3}, {17, 5}, {64, 64}, {100, 57}, {300, 200}};
     for (size_t s = 0; s < sizeof sizes / sizeof *sizes; s++) {
         int w = sizes[s][0], h = sizes[s][1];
         for (int mode = 0; mode < 3; mode++) {
             for (int i = 0; i < w * h; i++) {
-                px[i] = (unsigned char)(mode == 0   ? rand() & 15
+                px[i] = (unsigned char)(mode == 0   ? noise() & 15U
                                         : mode == 1 ? 3
                                                     : (unsigned)(i / 7 + (i % 5 == 0)) & 15U);
             }
