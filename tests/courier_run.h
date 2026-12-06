@@ -19,24 +19,31 @@ typedef struct {
 static const char *const SCENE_ID[CS_COUNT] = {"pad",  "gate",    "depot", "dust",
                                                "star", "silence", "home"};
 
-static inline void run_trip(uint64_t key, unsigned effects, int gate, int turned, RunResult *out)
+/* One trip to fly: the pilot's key, the story numbers that are on (CE_*) and the two choices
+ * (gate: 0 waits at the Gate, 1 goes on; turned: 0 waits for the tanker, 1 turns for home). */
+typedef struct {
+    uint64_t key;
+    unsigned effects;
+    int gate, turned;
+} TripJob;
+
+static inline void run_trip(TripJob job, RunResult *out)
 {
     Courier c;
     Pilot p;
     memset(out, 0, sizeof *out);
     out->ending = -1;
-    courier_init(&c, effects);
-    pilot_init(&p, key);
+    courier_init(&c, job.effects);
+    pilot_init(&p, job.key);
     int frames = 0;
     while (c.leg < C_LEGS && frames < RUN_GUARD_FRAMES) {
         if (c.scene != CS_NONE) {
             int scene = c.scene, loud = c.loud, calm = c.banner == CB_NONE;
-            int option = scene == CS_GATE ? gate : scene == CS_STAR ? turned : 0;
+            int option = scene == CS_GATE ? job.gate : scene == CS_STAR ? job.turned : 0;
             courier_answer(&c, option);
             if (courier_heavy(scene)) {
-                courier_tick(
-                    &c, (CourierInput){
-                            1, pilot_command(&p, &c)}); /* the first frame after the scene closes */
+                /* the first frame after the scene closes */
+                courier_tick(&c, (CourierInput){1, pilot_command(&p, &c)});
                 frames++;
                 out->quiet[scene] = calm && c.loud == loud && c.banner != CB_CLEAR;
             }
@@ -73,15 +80,12 @@ static inline uint64_t tension_key(int i, int run)
 enum { PLAY_SEEDS = 12, ABLATION_SEEDS = 24, TENSION_SEEDS = 16, TENSION_RUNS = 12 };
 /* Default choices for the ablation rows: going on from the Gate, and turning for home at once. */
 enum { DEFAULT_GATE = 1, DEFAULT_TURNED = 1 };
-static inline void play_choices(int i, int *gate, int *turned)
-{
-    *gate = i % 2;
-    *turned = (i / 2) % 2;
-}
-static inline void tension_choices(int run, int *gate, int *turned)
-{
-    *gate = run % 2;
-    *turned = (run / 2) % 2;
-}
+/* The two choices of a run: gate 0 waits at the Gate, 1 goes on; turned 0 waits for the tanker,
+ * 1 turns for home. */
+typedef struct {
+    int gate, turned;
+} Choices;
+static inline Choices play_choices(int i) { return (Choices){i % 2, (i / 2) % 2}; }
+static inline Choices tension_choices(int run) { return (Choices){run % 2, (run / 2) % 2}; }
 
 #endif
