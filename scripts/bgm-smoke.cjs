@@ -172,7 +172,14 @@ async function main() {
     const cues = await page.evaluate(async () => {
       const name = './bgm.mjs';
       const { cue } = await import(name);
-      const leg = { story: true, paused: false, heavy: false, ending: false, scene: null, over: false };
+      const leg = {
+        story: true,
+        paused: false,
+        heavy: false,
+        ending: false,
+        scene: null,
+        over: false,
+      };
       return {
         heavy: ['dust', 'star', 'silence'].map((scene) => cue({ ...leg, scene, heavy: true })),
         home: cue({ ...leg, scene: 'home', ending: true }),
