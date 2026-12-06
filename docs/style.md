@@ -68,3 +68,7 @@ C の #39〜#43 の件数は各 Issue で数える(#43 の theory_figs.c は cla
 | #32 | scripts/smoke.cjs・scripts/bgm-smoke.cjs        | Biome 17 / tsc 112   | 0 / 0    | `make smoke` 160 checks・exit 0 で前後同じ(WASM と native の一致・ブラックホール・窓・実演・撮影の一覧が validation.json で同じ。手と鍵盤で飛ぶ旅の数値は直す前どうしでも毎回違う)。bgm-smoke も exit 0 |
 | #35 | scripts/bgm_bake.py                            | Ruff 1 / mypy 0      | 0 / 0    | scripts/__init__.py を置いただけ                                                                                                                                           |
 | #36 | bgm_gen.py・check_size.py・local_test.py・theory_check.py(改名) | Ruff 61 / mypy 23 | 0 / 0 | theory-check と check_size の出力・終了値が cmp で同じ。`make test-unit` 8 件 pass。local_test の使い方の文言は改名に合わせてファイル名だけ変わる |
+| #33 | web/app.mjs・web/bgm.mjs | Biome 4 / tsc 346 | 0 / 0 | `make smoke` 160 checks・exit 0 で前後同じ(#32 と同じ項目)。bgm-smoke も exit 0。型だけの web/physics.d.mts を足した |
+| #34 | web/orbits.mjs・web/sky.mjs・web/story.mjs | Biome 7 / tsc 256 | 0 / 0 | 同上。これで tsc --checkJs は全体で 0 |
+| #37 | aberration・courier・courier_web・gif(.c/.h) | clang-format 349 / clang-tidy 119 | 0 / 0 | 端末版・試験・bench・theory_figs の全出力 57 ファイル(CSV・SVG・GIF・物語の 3 表・各試験の stdout)が diff -r で同じ。make smoke も同じ。引数の取り違えは CourierInput・AbBand、gif は姉妹の repo の同じ符号化器の直しと同じ差分 |
+| #38 | main・orbit・relativity・render(.c/.h)・rider.c | clang-format 285 / clang-tidy 110 | 0 / 0 | 同上。_POSIX_C_SOURCE は Makefile の POSIX に移した。Event・RenderTrail・OrbitStart(so_reset の外向きの形は WASM のため数のまま) |
