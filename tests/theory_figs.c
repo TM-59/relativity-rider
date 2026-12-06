@@ -514,8 +514,16 @@ static void fig_demo(void)
 
 static float yd[MAXN];
 
-static double periapsis(Orbit *o, double h, int max)
+/* How to integrate: the step h and at most max steps. */
+typedef struct {
+    double h;
+    int max;
+} Stepping;
+
+static double periapsis(Orbit *o, Stepping run)
 {
+    double h = run.h;
+    int max = run.max;
     for (int k = 0; k < max; k++) {
         Orbit before = *o;
         geo_step(o, h);
@@ -859,8 +867,9 @@ static void fig_geo_precession(void)
             Orbit o;
             geo_from_apsides(&o, GEO_MASSIVE, 1.0, rp, ra);
             double exact = geo_precession_exact(1.0, (GeoApsides){rp, ra}),
-                   measured = periapsis(&o, 2.0 * 3.14159265358979323846 * pow(rp, 1.5) / 2000.0,
-                                        1000000) -
+                   measured = periapsis(&o, (Stepping){2.0 * 3.14159265358979323846 * pow(rp, 1.5) /
+                                                           2000.0,
+                                                       1000000}) -
                               2.0 * 3.14159265358979323846;
             worst = fmax(worst, fabs(measured - exact));
             xs[n] = (float)(1.0 / p);
@@ -1021,7 +1030,7 @@ static void fig_geo_order(void)
         double h = 1.6 / pow(2.0, 0.5 * i);
         Orbit o;
         geo_from_apsides(&o, GEO_MASSIVE, 1.0, 10.0, 30.0);
-        e4[i] = fabs(periapsis(&o, h, 10000000) - exact);
+        e4[i] = fabs(periapsis(&o, (Stepping){h, 10000000}) - exact);
         geo_from_apsides(&o, GEO_MASSIVE, 1.0, 10.0, 30.0);
         double phi = 0.0;
         for (int k = 0; k < 10000000; k++) {
@@ -1071,8 +1080,8 @@ static void fig_geo_newton(void)
         geo_from_apsides(&g, GEO_MASSIVE, 1.0, rp, 3.0 * rp);
         geo_from_apsides(&w, GEO_NEWTON, 1.0, rp, 3.0 * rp);
         double h = 2.0 * 3.14159265358979323846 * pow(rp, 1.5) / 4000.0;
-        periapsis(&g, h, 1000000);
-        periapsis(&w, h, 1000000);
+        periapsis(&g, (Stepping){h, 1000000});
+        periapsis(&w, (Stepping){h, 1000000});
         xs[n] = (float)(1.0 / rp);
         ya[n] = (float)(g.t / w.t);
         yb[n] = (float)(g.L / w.L);
