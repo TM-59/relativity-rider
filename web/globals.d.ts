@@ -66,20 +66,28 @@ interface HeavyRow {
   bannerShown: boolean;
 }
 
+/**
+ * web/app.mjs's state: the rider fields of the running mode. In The Long Echo it also carries the
+ * courier fields, and done / arrived are booleans there (the story view derives them from the leg).
+ */
+type RiderState = Omit<Record<RiderField, number>, 'done' | 'arrived'> & {
+  done: number | boolean;
+  arrived: number | boolean;
+} & Partial<Record<CourierField, number>>;
+
 /** window.rrView.snapshot: the C values of the running mode and the page's own flags. */
-type RiderSnapshot = Record<RiderField, number> &
-  Partial<Record<CourierField, number>> & {
-    paused: boolean;
-    overshot: boolean;
-    samples: number;
-    story: boolean;
-    sceneId: string | null;
-    sceneText: string | null;
-    bannerShown: boolean;
-    heavyLog: HeavyRow[];
-    lang: string;
-    artReady: boolean;
-  };
+type RiderSnapshot = RiderState & {
+  paused: boolean;
+  overshot: boolean;
+  samples: number;
+  story: boolean;
+  sceneId: string | null;
+  sceneText: string | null;
+  bannerShown: boolean;
+  heavyLog: HeavyRow[];
+  lang: string;
+  artReady: boolean;
+};
 
 /** window.rrView.snapshot while The Long Echo runs: the courier fields are all present. */
 type StorySnapshot = RiderSnapshot & Record<CourierField, number>;
@@ -150,7 +158,7 @@ type OrbitSnapshot = Record<OrbitField, number> & {
   trailPoints: number;
   apsesDrawn: number;
   labelInfo: LabelInfo | null;
-  preset: string;
+  preset: string | null;
   kindInput: number;
   r0Input: number;
   LInput: number;
@@ -200,7 +208,7 @@ interface MusicView {
 }
 
 /** A label drawn on a canvas and its size in CSS px. */
-interface CanvasText {
+interface DrawnText {
   text: string;
   px: number;
 }
@@ -219,7 +227,7 @@ interface TmGate {
   scene(): string;
   goal(): boolean;
   objective(): string | null;
-  texts(): CanvasText[];
+  texts(): DrawnText[];
   targets(): GatePoint[];
   player(): GatePoint | null;
   hint(): GatePoint | null;
