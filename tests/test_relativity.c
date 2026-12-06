@@ -6,21 +6,22 @@
 
 static int failures;
 
-#define CHECK(cond, ...)                                      \
-    do {                                                      \
-        if (!(cond)) {                                        \
-            failures++;                                       \
-            printf("FAIL %s:%d: ", __FILE__, __LINE__);       \
-            printf(__VA_ARGS__);                              \
-            printf("\n");                                     \
-        }                                                     \
+#define CHECK(cond, ...)                                                                           \
+    do {                                                                                           \
+        if (!(cond)) {                                                                             \
+            failures++;                                                                            \
+            printf("FAIL %s:%d: ", __FILE__, __LINE__);                                            \
+            printf(__VA_ARGS__);                                                                   \
+            printf("\n");                                                                          \
+        }                                                                                          \
     } while (0)
 
 static void test_hyperbolic_motion_matches_closed_form(void)
 {
     Rocket r = {0, 0, 0, 0};
     double a = ONE_G;
-    for (int k = 0; k < 1000; k++) rocket_step(&r, a, 0.005);
+    for (int k = 0; k < 1000; k++)
+        rocket_step(&r, a, 0.005);
     double tau = 5.0;
     CHECK(fabs(r.t - sinh(a * tau) / a) < 1e-9, "t %.9f vs %.9f", r.t, sinh(a * tau) / a);
     CHECK(fabs(r.x - (cosh(a * tau) - 1.0) / a) < 1e-9, "x %.9f", r.x);
@@ -54,7 +55,8 @@ static void test_boost_preserves_the_interval(void)
     CHECK(fabs(interval2(t2, x2) - interval2(3.0, 1.5)) < 1e-12, "interval changed under boost");
     double t3, x3;
     boost(-0.8, (Event){t2, x2}, &t3, &x3);
-    CHECK(fabs(t3 - 3.0) < 1e-12 && fabs(x3 - 1.5) < 1e-12, "inverse boost should restore the event");
+    CHECK(fabs(t3 - 3.0) < 1e-12 && fabs(x3 - 1.5) < 1e-12,
+          "inverse boost should restore the event");
 }
 
 static void test_velocity_addition_never_exceeds_light(void)
@@ -71,8 +73,10 @@ static void test_flip_and_burn_trip(void)
     double half_tau = acosh(1.0 + a * dist / 2.0) / a;
     Rocket r = {0, 0, 0, 0};
     int n = 4000;
-    for (int k = 0; k < n; k++) rocket_step(&r, a, half_tau / n);
-    for (int k = 0; k < n; k++) rocket_step(&r, -a, half_tau / n);
+    for (int k = 0; k < n; k++)
+        rocket_step(&r, a, half_tau / n);
+    for (int k = 0; k < n; k++)
+        rocket_step(&r, -a, half_tau / n);
     CHECK(fabs(r.x - dist) < 1e-6, "arrival at %.6f ly instead of %.1f", r.x, dist);
     CHECK(fabs(velocity(&r)) < 1e-9, "should arrive at rest, v = %.2e", velocity(&r));
     CHECK(r.tau < r.t, "traveller must age less: tau %.3f vs t %.3f", r.tau, r.t);
@@ -85,7 +89,8 @@ static void test_render_fits_the_screen(void)
     static char buf[RENDER_COLS * RENDER_ROWS * 2];
     size_t used = render_frame(&r, (RenderTrail){&r, 1}, 4.2, buf, sizeof buf);
     int lines = 0;
-    for (size_t i = 0; i < used; i++) lines += buf[i] == '\n';
+    for (size_t i = 0; i < used; i++)
+        lines += buf[i] == '\n';
     CHECK(lines == RENDER_ROWS, "expected %d lines, got %d", RENDER_ROWS, lines);
     CHECK(render_frame(&r, (RenderTrail){&r, 1}, 4.2, buf, 8) == 0, "tiny buffer must be refused");
 }
