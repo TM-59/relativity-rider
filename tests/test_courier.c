@@ -62,6 +62,14 @@ static char *slurp(const char *path)
     return buf;
 }
 
+/* Appends text to the string in buf (cap bytes in all); asserts that it fits. */
+static void append(char *buf, size_t cap, const char *text)
+{
+    size_t used = strlen(buf);
+    int wrote = snprintf(buf + used, cap - used, "%s", text);
+    assert(wrote >= 0 && (size_t)wrote < cap - used);
+}
+
 /* Two-sided sign test over the ABLATION_SEEDS seeds: p for the larger of the two one-way counts k.
  */
 static double sign_p(int k)
@@ -127,8 +135,8 @@ static void check_choice(const char *text, const char *head)
         for (int path = 0; path < 2; path++) {
             if (better(v[path], v[1 - path], m)) {
                 wins[path]++;
-                strcat(won[path], " ");
-                strcat(won[path], METRIC[m]);
+                append(won[path], sizeof won[path], " ");
+                append(won[path], sizeof won[path], METRIC[m]);
             }
         }
     }
@@ -163,8 +171,8 @@ static void check_beat(const char *text, BeatRule rule)
     for (int m = 0; m < METRICS; m++) {
         if (reward ? better(v[0], v[1], m) : better(v[1], v[0], m)) {
             hits++;
-            strcat(list, " ");
-            strcat(list, METRIC[m]);
+            append(list, sizeof list, " ");
+            append(list, sizeof list, METRIC[m]);
         }
     }
     printf("[beat] %s: removing its numbers makes%s %s\n", beat, list, reward ? "worse" : "better");
@@ -207,11 +215,11 @@ int main(void)
         const char *text = slurp("docs/narrative/play-order.json");
         char want[256] = "\"order\": [";
         for (int k = 0; k < CS_COUNT; k++) {
-            strcat(want, k ? ", \"" : "\"");
-            strcat(want, SCENE_ID[DESIGN[k]]);
-            strcat(want, "\"");
+            append(want, sizeof want, k ? ", \"" : "\"");
+            append(want, sizeof want, SCENE_ID[DESIGN[k]]);
+            append(want, sizeof want, "\"");
         }
-        strcat(want, "], \"won\": true");
+        append(want, sizeof want, "], \"won\": true");
         int seeds = 0, orders = 0;
         for (const char *c = text; (c = strstr(c, "\"seed\": ")); c++) {
             seeds++;
