@@ -4,10 +4,10 @@
 /* 1+1 dimensional special relativity in units where c = 1 (years and light-years).
  * A proper acceleration of 1.0323 ly/yr^2 is about 1 g. */
 typedef struct {
-    double t;    /* coordinate time in the rest frame [yr] */
-    double x;    /* position [ly] */
-    double tau;  /* proper time on board [yr] */
-    double phi;  /* rapidity, v = tanh(phi) */
+    double t;   /* coordinate time in the rest frame [yr] */
+    double x;   /* position [ly] */
+    double tau; /* proper time on board [yr] */
+    double phi; /* rapidity, v = tanh(phi) */
 } Rocket;
 
 #define ONE_G 1.0323

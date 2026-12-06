@@ -12,6 +12,7 @@
  * (0.5 yr per row), centred on the rocket. '/' and '\' are the light cone of the origin,
  * '#' marks the destination at dest_x, '.' the past worldline, '@' the rocket.
  * Returns bytes written or 0 if cap is too small. */
-size_t render_frame(const Rocket *r, const Rocket *trail, int trail_len, double dest_x, char *buf, size_t cap);
+size_t render_frame(const Rocket *r, const Rocket *trail, int trail_len, double dest_x, char *buf,
+                    size_t cap);
 
 #endif
