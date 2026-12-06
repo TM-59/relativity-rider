@@ -23,8 +23,8 @@ clang-tidy は glibc に無い Annex K の関数(`fprintf_s` など)を求める
 | Python                  | 5    | #35(bgm_bake.py)・#36(残り 4)                                                                                 |
 | JavaScript              | 7    | #32(`scripts/*.cjs`)・#33(app.mjs・bgm.mjs)・#34(orbits・sky・story)                                       |
 | CSS・HTML               | 2    | #44 → #59(web/style.css・web/index.html)                                                                      |
-| JSON                    | 14   | #44(ルートの test-*.json 3 は Biome の対象。docs の JSON は生成物かどうかを #44 で決める)                      |
-| Markdown・YAML・その他  | 25   | #44(md 15・yml 2・Makefile・Dockerfile・.gitignore・.dockerignore・LICENSE・CMakeLists.txt・run.csv)          |
+| JSON                    | 14   | #44 → #59(ルートの 3 本)・#60(docs の 8 本)                                                                   |
+| Markdown・YAML・その他  | 25   | #44 → #61・#62(md 16・yml 2)・#63(Makefile・Dockerfile・CMakeLists.txt)。残りは対象外(上の補助形式の表)        |
 | 画像・音声              | 64   | 対象外(svg 34 は `make plots`・`make theory-figs` の生成物、jpg・png・gif・ogg はバイナリ)                    |
 
 ## 初期の指摘(2026-12-06、origin/main `37f99b8`。生ログは git 管理外の `test-results/style-initial/`)
