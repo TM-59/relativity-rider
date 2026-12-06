@@ -841,6 +841,10 @@ footer {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 8px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
 }
 .bh-kind button[aria-pressed="true"] {
   background: #2a2f5c;
