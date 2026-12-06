@@ -275,8 +275,8 @@ static void fig_hyperbola(void)
         if (k % 3 == 0) {
             xs[n] = (float)r.t;
             ya[n] = (float)r.x;
-            yb[n] = (float)fmax(r.t - 1.0 / a,
-                                0.0); /* the asymptote: light leaving x = -1/a at t = 0 */
+            /* the asymptote: light leaving x = -1/a at t = 0 */
+            yb[n] = (float)fmax(r.t - 1.0 / a, 0.0);
             yc[n] = (float)(0.5 * a * r.t * r.t > 6.0 ? 6.0 : 0.5 * a * r.t * r.t);
             n++;
         }
@@ -488,8 +488,7 @@ static void fig_demo(void)
           rr_value(RR_ARRIVED), 0.0);
 }
 
-/* ---------------------------------------------------------------- page 5: the black hole (G = c =
- * M = 1) */
+/* ------------------------------------------------ page 5: the black hole (G = c = M = 1) */
 
 static float yd[MAXN];
 
@@ -971,8 +970,8 @@ static void fig_geo_order(void)
         double phi = 0.0;
         for (int k = 0; k < 10000000; k++) {
             Orbit before = o;
-            geo_leapfrog(&o,
-                         h / 3.0); /* three leapfrog steps cost what one fourth-order step costs */
+            /* three leapfrog steps cost what one fourth-order step costs */
+            geo_leapfrog(&o, h / 3.0);
             if (before.pr < 0.0 && o.pr >= 0.0) {
                 Orbit at = before; /* refine with the leapfrog itself */
                 double lo = 0.0, hi = h / 3.0;
@@ -1068,8 +1067,7 @@ static void val_geo_adapter(void)
           so_value(SO_STATE) + so_value(SO_NSTATE), 1.0);
 }
 
-/* ---------------------------------------------------------------- page 6: the view from the window
- */
+/* ------------------------------------------------ page 6: the view from the window */
 #define PI6 3.14159265358979323846
 
 /* S31: aberration, theta' against theta. */
