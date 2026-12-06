@@ -20,14 +20,14 @@ static double beta = 0.0, values[SV_FIELDS], stars[SV_STARS_MAX][SV_STAR_FIELDS]
 static unsigned long long splitmix(unsigned long long *s)
 {
     unsigned long long z = (*s += 0x9e3779b97f4a7c15ULL);
-    z = (z ^ (z >> 30)) * 0xbf58476d1ce4e5b9ULL;
-    z = (z ^ (z >> 27)) * 0x94d049bb133111ebULL;
-    return z ^ (z >> 31);
+    z = (z ^ (z >> 30U)) * 0xbf58476d1ce4e5b9ULL;
+    z = (z ^ (z >> 27U)) * 0x94d049bb133111ebULL;
+    return z ^ (z >> 31U);
 }
 
 static double uniform(unsigned long long *s)
 {
-    return (double)(splitmix(s) >> 11) * (1.0 / 9007199254740992.0);
+    return (double)(splitmix(s) >> 11U) * (1.0 / 9007199254740992.0);
 }
 
 static void catalogue(void)
