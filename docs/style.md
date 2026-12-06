@@ -10,7 +10,7 @@ C ライブラリのヘッダーが既定の場所に無い端末では `make li
 | C(`src/` 24・`tests/` 10)            | clang-format 23.1.5    | clang-tidy 23.1.6(`.clang-tidy`、警告は全部エラー)       | コンパイラ `-std=c11 -Wall -Wextra -Wpedantic -Werror`    | `uv.lock`(PyPI の `clang-format`・`clang-tidy`)                |
 | Python(`scripts/*.py` 5)             | Ruff format 0.17.6     | Ruff 0.17.6(`select = ["ALL"]`)                          | mypy 2.4.1 strict                                         | `uv.lock`、Python 3.14(`.python-version`)                      |
 | JavaScript(`web/*.mjs` 5・`scripts/*.cjs` 2) | Biome 2.6.10   | Biome(推奨の全規則、警告も失敗)                          | TypeScript 7.0.2 `tsc --checkJs`(strict)                 | `package-lock.json`(`@types/node` 26.6.11)                     |
-| CSS・HTML・JSON(`web/`・ルートの JSON) | Biome 2.6.10         | Biome                                                    | —                                                         | 同上                                                           |
+| CSS・HTML・JSON(`web/`・全 JSON)        | Biome 2.6.10         | Biome                                                    | —                                                         | 同上                                                           |
 
 外した規則は設定ファイルのコメントに理由つき: Ruff は D203/D213・COM812(道具が両立しないと示す組)と S603(2026-12-05 の決定。S607 は残す)。
 clang-tidy は glibc に無い Annex K の関数(`fprintf_s` など)を求める check 1 つだけを外す。
@@ -100,3 +100,5 @@ C・Python・JavaScript の子(#32〜#43・#56・#57)が済んだ後に、ソー
 | #42 | test_schwarzschild.c | clang-format 103 / clang-tidy 32 | 0 / 0 | 同上。Stepping |
 | #56 | theory_figs.c(整形と波括弧) | clang-format 477 / clang-tidy 29 | 0 / 0 | 28 図と値の表を含む全出力 57 ファイルが diff -r で同じ |
 | #57 | theory_figs.c(残り) | clang-tidy 39 | 0 | 同上。values.md の書き込みの失敗で exit 1。これで clang-tidy は全体で 0 |
+| #59 | web/index.html・web/style.css・ルートの JSON 3 本 | Biome 31 と整形 4 | 0 | 5 つの画面の大きさと 2 つの状態で全要素の計算済みスタイルと箱が前後同じ(style.css の並べ替え)。index.html は名前付きの div を section、ボタンの組を fieldset に。`make smoke` 160 checks で validation.json の決まった値が同じ。bgm-smoke も exit 0 |
+| #60 | docs の JSON 8 本(Biome の対象に追加) | 整形 7 | 0 | 生成器が Biome の形で書く: story_bench の 3 表は元を Biome で整形した物とバイト一致(make story-check)、bgm の 2 本は中身が同じ。docs/narrative だけ幅 320・括弧内の空白なし(1 行 1 行を照らすため) |

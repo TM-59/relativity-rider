@@ -139,6 +139,13 @@ def scene_of(name: str, spec: dict[str, object]) -> Scene:
     )
 
 
+def write_formatted_json(path: Path, data: object) -> None:
+    """Write JSON and format it with the repository's pinned Biome (the form `make fmt` keeps)."""
+    path.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    biome = ROOT / "node_modules/.bin/biome"
+    subprocess.run([str(biome), "format", "--write", str(path)], check=True, cwd=ROOT)
+
+
 def run(args: list[str]) -> subprocess.CompletedProcess[bytes]:
     """Run ffmpeg quietly and fail on error."""
     return subprocess.run([ffmpeg(), "-hide_banner", *args], check=True, capture_output=True)
@@ -678,9 +685,7 @@ def main(argv: list[str] | None = None) -> int:
         }
     picked = sorted(n for n, s in scenes.items() if isinstance(s, dict) and s["picked"])
     (web / "list.json").write_text(json.dumps(picked) + "\n")
-    (ROOT / "docs/bgm/report.json").write_text(
-        json.dumps(report, ensure_ascii=False, indent=1) + "\n"
-    )
+    write_formatted_json(ROOT / "docs/bgm/report.json", report)
     write_table(report, dict(mood.SOFT_GATE))
     sys.stdout.write(f"scenes with a passing take: {len(picked)}/{len(scenes)}\n")
     return 0
