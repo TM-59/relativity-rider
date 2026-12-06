@@ -1,6 +1,6 @@
-# BGM(M63 #25、親 TM-59/project-context#598)
+# BGM(M63 #25)
 
-方針(project-context 20-stacks.md「ゲームの BGM」): 基調はバラード。戦闘の役と物語は別の曲で、場面の切り替えで替える。歌は文字を読まない場面だけ。
+方針(作品群で共通の BGM の方針): 基調はバラード。戦闘の役と物語は別の曲で、場面の切り替えで替える。歌は文字を読まない場面だけ。
 
 ## 鳴らす経路
 
@@ -21,7 +21,7 @@
 
 - 切り替えは 2.5 秒の交差フェード。一時停止は 0.4 倍。
 - **全部器楽**: どの場面も文字か計器を読むので、歌入りは作らない(英日の物語の文も器楽の下で読む)。
-- 消音: 見出しの ♪(44px)と `M`(どちらも新設。M は他の操作に使われていない)。保存はしない(この repo は保存機能を持たない)。消音は出口(master)でも切るので、交差フェードで消えていく前の曲も同時に黙る(TM-59/project-context#668 の穴を最初から作らない)。
+- 消音: 見出しの ♪(44px)と `M`(どちらも新設。M は他の操作に使われていない)。保存はしない(この repo は保存機能を持たない)。消音は出口(master)でも切るので、交差フェードで消えていく前の曲も同時に黙る(消音しても前の曲が鳴り残る穴を最初から作らない)。
 
 ## 曲(採用・門の値)
 
@@ -38,11 +38,11 @@
 
 1. 計画: `docs/bgm/plan.json`(場面 × caption × seed 6、seed 941〜946。pulse の leg だけ caption 3 つで、どれも頭から拍が続く指示。他の作品と同じ caption・seed を使わない)。caption は音の特徴だけで、曲名・作者・作品名を書かない。
 2. 生成: ACE-Step 1.5 turbo(MIT、steps 8)を Colab の L4 で 1 回の確保(54 本、端末からの 1 回 367.3 秒、計算枠 587.33 → 587.33。0.01 未満)。
-   `cd ~/dev/local-llm-ops && .venv/bin/python -m tools.colab bgm --repo <この repo> --out <dir> --backend colab --gpu L4`
-   Colab が使えない時の落ちる先は `scripts/bgm_gen.py`(手元の CPU、local-llm-ops の music venv)。
-3. 門と書き出し: `~/.local/share/local-llm-ops/genvenv/music/bin/python scripts/bgm_bake.py --takes <dir>`(ffmpeg が要る)。
-   門は gravity-well #35・spot-gap #33・td-games #38 と同じ値で緩めていない: soft(バラード・物語・結末)は local-llm-ops `tools/genmodels/mood.py` の soft の門、pulse(戦闘の役)は PULSE_GATE + テンポ ±5%、全部に -16 LUFS ±1.5・山 -1 dBFS・継ぎ目の音色の跳び 2 倍以下・12 dB の落ち込み 2 秒以下、pulse は静かな窓の割合 0.10 以下、soft のループは 16 秒以上。
-   `scripts/bgm_bake.py`・`scripts/bgm_gen.py` は gravity-well #35 の物と同じ(soundfile・matplotlib を使わず ffmpeg で読み書き・作図)。名前は local-llm-ops の `tools.colab bgm` が `scripts/bgm_gen.py` を探すので下線のまま(この repo の他の scripts はハイフン)。
+   手元の生成の道具から、Colab の L4 で `bgm` の計画を実行する(出力先は `<dir>`)。
+   Colab が使えない時の落ちる先は `scripts/bgm_gen.py`(手元の CPU、音楽生成用の Python 環境)。
+3. 門と書き出し: 音楽生成用の Python 環境で `python scripts/bgm_bake.py --takes <dir>`(ffmpeg が要る)。
+   門はほかの作品と同じ値で緩めていない: soft(バラード・物語・結末)は共通の雰囲気の判定の soft の門、pulse(戦闘の役)は PULSE_GATE + テンポ ±5%、全部に -16 LUFS ±1.5・山 -1 dBFS・継ぎ目の音色の跳び 2 倍以下・12 dB の落ち込み 2 秒以下、pulse は静かな窓の割合 0.10 以下、soft のループは 16 秒以上。
+   `scripts/bgm_bake.py`・`scripts/bgm_gen.py` は gravity-well #35 の物と同じ(soundfile・matplotlib を使わず ffmpeg で読み書き・作図)。名前は手元の生成の道具が `scripts/bgm_gen.py` を探すので下線のまま(この repo の他の scripts はハイフン)。
 4. 出所と利用条件: 曲は ACE-Step 1.5(MIT、出力に第三者の権利の主張なし)で手元の計画から生成した独自の音源。第三者の音源・歌詞・旋律は使っていない。外部の生成 AI・API key は使っていない。
 
 ## 波形とスペクトル(自分で見た所見)
