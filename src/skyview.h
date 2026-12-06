@@ -64,9 +64,9 @@ enum {
 #define SV_SEED 0x5eed5ca1ab1eULL
 #define SV_SUN 5800.0
 
-/* Recompute the sky for beta in [0, 0.995]. Returns 0, or -1 (and changes nothing) for other
- * values. */
-int sv_reset(double beta);
+/* Recompute the sky for next_beta in [0, 0.995].
+ * Returns 0, or -1 (and changes nothing) for other values. */
+int sv_reset(double next_beta);
 double sv_value(int field);
 double sv_star(int i, int field);
 double sv_curve(int i, int which);
