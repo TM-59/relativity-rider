@@ -1,2 +1,2 @@
 # Copyright 2026 TM-59
-"""Local scripts: the BGM generator and gate, the size gate, the check runner and the theory check."""
+"""Local scripts: BGM generator and gate, size gate, check runner and theory check."""
