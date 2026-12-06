@@ -4,7 +4,50 @@ import { startOrbits } from './orbits.mjs';
 import { startSky } from './sky.mjs';
 import { BgmPlayer, cue } from './bgm.mjs';
 
-const $ = (id) => document.getElementById(id);
+/** @typedef {import('./physics.mjs').RiderModule} RiderModule */
+/**
+ * An element of the page; every id used here is in web/index.html.
+ * @param {string} id
+ * @returns {HTMLElement}
+ */
+const $ = (id) => {
+  const el = document.getElementById(id);
+  if (!el) throw new Error(`#${id} is missing from the page`);
+  return el;
+};
+/**
+ * An element of the page that must be of the given kind.
+ * @template {HTMLElement} T
+ * @param {string} id
+ * @param {new () => T} kind
+ * @returns {T}
+ */
+const element = (id, kind) => {
+  const el = $(id);
+  if (!(el instanceof kind)) throw new Error(`#${id} is not a ${kind.name}`);
+  return el;
+};
+/** @param {string} id */
+const button = (id) => element(id, HTMLButtonElement);
+/**
+ * The first child element of a container (a label's text node is its first child node).
+ * @param {HTMLElement} el
+ */
+const firstNode = (el) => {
+  const node = el.firstChild;
+  if (!node) throw new Error(`#${el.id} is empty`);
+  return node;
+};
+/**
+ * The named numbers of a C reader, in the order of its enum.
+ * @template {string} K
+ * @param {readonly K[]} keys
+ * @param {(field: number) => number} value
+ * @returns {Record<K, number>}
+ */
+const readFields = (keys, value) =>
+  /** @type {Record<K, number>} */ (Object.fromEntries(keys.map((name, i) => [name, value(i)])));
+/** @type {RiderField[]} */
 const names = [
   'tau',
   't',
@@ -24,8 +67,8 @@ const names = [
   'gap',
   'maxV',
 ];
-const scene = $('scene'),
-  plot = $('plot');
+const scene = element('scene', HTMLCanvasElement),
+  plot = element('plot', HTMLCanvasElement);
 const sky = new Image(),
   rider = new Image(),
   twin = new Image();
@@ -47,15 +90,20 @@ const notes = [
   'Your engine, your trip. Burn toward the star, flip half way and burn back to stop on it.',
   'Full 1 g toward the star for 1.76 yr of ship time, then full 1 g back. The model is not told where to stop; it arrives because the two halves are symmetric. Controls are locked during the experiment.',
 ];
-let engine,
-  state,
-  paused = true,
+/** @type {RiderModule} */
+let engine;
+/** @type {RiderState} */
+let state;
+let paused = true,
   last = 0,
   accumulator = 0,
-  samples = [],
-  trail = [],
   held = 0;
+/** @type {{tau: number, t: number}[]} */
+let samples = [];
+/** @type {number[][]} */
+let trail = [];
 // The story (mode 2): the C trip of src/courier.c. Field names follow enum CourierValue in src/courier.h.
+/** @type {CourierField[]} */
 const storyNames = [
   'x',
   't',
@@ -98,15 +146,25 @@ const MARKERS = [
 ];
 const goalHTML = $('control-goal').innerHTML;
 let story = false,
-  cs = null,
-  shownScene = -2,
-  storyTrail = [],
-  heavyLog = [];
+  shownScene = -2;
+/** The story trip's C values; read by reset(2) before any use (every use is behind `story`). @type {Record<CourierField, number>} */
+let cs;
+/** @type {number[][]} */
+let storyTrail = [];
+/** @type {HeavyRow[]} */
+let heavyLog = [];
+/** @type {'en' | 'ja'} */
 let lang = new URLSearchParams(location.search).get('lang') === 'ja' ? 'ja' : 'en';
+/**
+ * @template {keyof typeof UI.en} K
+ * @param {K} key
+ */
 const t$ = (key) => UI[lang][key];
-const readStory = () =>
-  Object.fromEntries(storyNames.map((name, i) => [name, engine._cw_value(i)]));
-/* The view of the story trip in the observatory's terms: position, both clocks and the engine's direction. */
+const readStory = () => readFields(storyNames, (i) => engine._cw_value(i));
+/**
+ * The view of the story trip in the observatory's terms: position, both clocks and the engine's direction.
+ * @returns {RiderState}
+ */
 function storyView() {
   const dir =
     cs.command === 1
@@ -128,7 +186,7 @@ function storyView() {
     maxV: 0,
   };
 }
-const read = () => Object.fromEntries(names.map((name, i) => [name, engine._rr_value(i)]));
+const read = () => readFields(names, (i) => engine._rr_value(i));
 const overshot = () => state.x > state.dest + 0.05;
 
 function pull() {
