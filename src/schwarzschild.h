@@ -68,8 +68,12 @@ double geo_isco(double M);          /* 6M */
 double geo_photon_sphere(double M); /* 3M */
 /* 3 sqrt(3) M: light with a smaller impact parameter falls in. */
 double geo_critical_b(double M);
+/* Periapsis rp and apoapsis ra of a bound orbit. */
+typedef struct {
+    double rp, ra;
+} GeoApsides;
 /* Per orbit, from the elliptic integral. */
-double geo_precession_exact(double M, double rp, double ra);
+double geo_precession_exact(double M, GeoApsides a);
 double geo_precession_weak(double M, double a, double e); /* 6 pi M / (a (1 - e^2)) */
 /* Angle swept between two turning points (bound) or from radius r_from to the turning point and
  * back (light, unbound), by quadrature of dphi = du / sqrt(2 (H - V(1/u)) / L^2). */
