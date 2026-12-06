@@ -118,9 +118,14 @@ enum CourierValue {
 };
 
 void courier_init(Courier *c, unsigned effects);
+/* One call's input: how many frames, and the command held through them. */
+typedef struct {
+    int frames;  /* frames of ten 0.001 yr steps of ship time */
+    int command; /* CC_* */
+} CourierInput;
 /* frames of ten 0.001 yr steps of ship time under one command (CC_*). Does nothing while a scene is
  * open or after the end. */
-void courier_tick(Courier *c, int frames, int command);
+void courier_tick(Courier *c, CourierInput in);
 /* Close the open scene. Choice scenes take option 0 or 1; others take 0. Returns 0 when accepted.
  */
 int courier_answer(Courier *c, int option);
