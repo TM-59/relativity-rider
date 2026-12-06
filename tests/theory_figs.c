@@ -367,7 +367,7 @@ static Orbit light_from(double b, double r0)
     Orbit o;
     geo_init(&o, GEO_LIGHT, 1.0, b, r0, 0.0);
     o.E = 1.0;
-    o.pr = -sqrt(1.0 - 2.0 * geo_potential(GEO_LIGHT, 1.0, b, r0));
+    o.pr = -sqrt(1.0 - 2.0 * geo_potential((GeoField){GEO_LIGHT, 1.0, b}, r0));
     return o;
 }
 
@@ -405,23 +405,23 @@ static void fig_geo_potential(void)
     int n = 0;
     for (double r = 3.0; r <= 40.0001 && n < MAXN; r += 0.05, n++) {
         xs[n] = (float)r;
-        ya[n] = (float)(2.0 * geo_potential(GEO_MASSIVE, 1.0, 3.0, r));
-        yb[n] = (float)(2.0 * geo_potential(GEO_MASSIVE, 1.0, sqrt(12.0), r));
-        yc[n] = (float)(2.0 * geo_potential(GEO_MASSIVE, 1.0, 4.2, r));
-        yd[n] = (float)fmin(1.1, 1.0 + 2.0 * geo_potential(GEO_NEWTON, 1.0, 4.2, r));
+        ya[n] = (float)(2.0 * geo_potential((GeoField){GEO_MASSIVE, 1.0, 3.0}, r));
+        yb[n] = (float)(2.0 * geo_potential((GeoField){GEO_MASSIVE, 1.0, sqrt(12.0)}, r));
+        yc[n] = (float)(2.0 * geo_potential((GeoField){GEO_MASSIVE, 1.0, 4.2}, r));
+        yd[n] = (float)fmin(1.1, 1.0 + 2.0 * geo_potential((GeoField){GEO_NEWTON, 1.0, 4.2}, r));
     }
     double worst = 0.0;
     for (int kind = 0; kind < 3; kind++)
         for (double r = 2.5; r < 60.0; r += 0.37) {
-            double e = 1e-5 * r, num = -(geo_potential(kind, 1.0, 4.0, r + e) - geo_potential(kind, 1.0, 4.0, r - e)) / (2.0 * e);
-            worst = fmax(worst, fabs(num - geo_force(kind, 1.0, 4.0, r)) / fmax(1e-3, fabs(geo_force(kind, 1.0, 4.0, r))));
+            double e = 1e-5 * r, num = -(geo_potential((GeoField){kind, 1.0, 4.0}, r + e) - geo_potential((GeoField){kind, 1.0, 4.0}, r - e)) / (2.0 * e);
+            worst = fmax(worst, fabs(num - geo_force((GeoField){kind, 1.0, 4.0}, r)) / fmax(1e-3, fabs(geo_force((GeoField){kind, 1.0, 4.0}, r))));
         }
     value("potential-force", "largest relative gap between geo_force and -dV/dr by central differences, 3 kinds, r = 2.5..60 (theory 0, up to the difference error)", worst, 0.0);
     value("potential-extra", "2V_GR - (1 + 2V_Newton) at r = 9, L = 4 (theory -2 M L^2 / r^3)",
-          2.0 * geo_potential(GEO_MASSIVE, 1.0, 4.0, 9.0) - 1.0 - 2.0 * geo_potential(GEO_NEWTON, 1.0, 4.0, 9.0), -32.0 / 729.0);
+          2.0 * geo_potential((GeoField){GEO_MASSIVE, 1.0, 4.0}, 9.0) - 1.0 - 2.0 * geo_potential((GeoField){GEO_NEWTON, 1.0, 4.0}, 9.0), -32.0 / 729.0);
     Orbit o;
     geo_init(&o, GEO_MASSIVE, 1.0, 4.2, 20.0, 0.0);
-    value("potential-level", "E^2 of the browser's default start (r0 = 20, L = 4.2, at rest radially) (theory 2V(20))", o.E * o.E, 2.0 * geo_potential(GEO_MASSIVE, 1.0, 4.2, 20.0));
+    value("potential-level", "E^2 of the browser's default start (r0 = 20, L = 4.2, at rest radially) (theory 2V(20))", o.E * o.E, 2.0 * geo_potential((GeoField){GEO_MASSIVE, 1.0, 4.2}, 20.0));
     Series s[] = {{"L = 3", ya, "#888888"}, {"L = sqrt 12", yb, "#009e73"}, {"L = 4.2", yc, "#e69f00"}, {"Newton 4.2", yd, "#0072b2"}};
     plot("potential.svg", "Effective potential 2V(r) = (1 - 2M/r)(1 + L^2/r^2)", "r [M]", "2V (E^2 for a turning point)", n, s, 4);
 }
@@ -457,7 +457,7 @@ static void fig_geo_isco(void)
         if (geo_circular_L(1.0, x) < geo_circular_L(1.0, rmin)) rmin = x;
     value("isco-scan", "radius of the least angular momentum among circular orbits, scanned in steps of 1e-4 M (theory 6M)", rmin, 6.0);
     value("isco-l", "that least L [M] (theory sqrt 12)", geo_circular_L(1.0, rmin), sqrt(12.0));
-    double e = 1e-3, v2 = -(geo_force(GEO_MASSIVE, 1.0, sqrt(12.0), 6.0 + e) - geo_force(GEO_MASSIVE, 1.0, sqrt(12.0), 6.0 - e)) / (2.0 * e);
+    double e = 1e-3, v2 = -(geo_force((GeoField){GEO_MASSIVE, 1.0, sqrt(12.0)}, 6.0 + e) - geo_force((GeoField){GEO_MASSIVE, 1.0, sqrt(12.0)}, 6.0 - e)) / (2.0 * e);
     value("isco-flat", "V''(6M) at L^2 = 12 by central differences (theory 0: the minimum and the maximum merge)", v2, 0.0);
     Orbit a, b;
     geo_init(&a, GEO_MASSIVE, 1.0, geo_circular_L(1.0, 7.0), 7.0, 0.0);
@@ -473,7 +473,7 @@ static void fig_geo_isco(void)
         hi = fmax(hi, a.r);
         if (k % 12 == 0 && n < MAXN) { xs[n] = (float)a.s; ya[n] = (float)a.r; yb[n] = (float)(b.state == GEO_MOVING ? b.r : 2.0); yc[n] = 6.0f; n++; }
     }
-    double k2 = -(geo_force(GEO_MASSIVE, 1.0, geo_circular_L(1.0, 7.0), 7.0 + e) - geo_force(GEO_MASSIVE, 1.0, geo_circular_L(1.0, 7.0), 7.0 - e)) / (2.0 * e);
+    double k2 = -(geo_force((GeoField){GEO_MASSIVE, 1.0, geo_circular_L(1.0, 7.0)}, 7.0 + e) - geo_force((GeoField){GEO_MASSIVE, 1.0, geo_circular_L(1.0, 7.0)}, 7.0 - e)) / (2.0 * e);
     value("isco-outside", "width max r - min r of the circle at 7M nudged by dr/dtau = 0.01, over 1200 M [M] (theory 2 x 0.01 / sqrt(V''(7)), small oscillation)", hi - lo, 0.02 / sqrt(k2));
     value("isco-inside", "state of the circle at 5M nudged inward by 0.001 after 1200 M (theory 1: fell in)", b.state, 1.0);
     Series s[] = {{"from 7M", ya, "#e69f00"}, {"from 5M", yb, "#cc79a7"}, {"6M", yc, "#009e73"}};
@@ -502,7 +502,7 @@ static void fig_geo_light(void)
     if (svg_xy(path("light.svg"), "Light passing a black hole (b_c = 5.196 M)", "M", 16.0, s, 6, rings, 2)) exit(1);
     double best = 0.0, at = 0.0;
     for (double r = 2.1; r < 10.0; r += 1e-5) {
-        double v = geo_potential(GEO_LIGHT, 1.0, 1.0, r);
+        double v = geo_potential((GeoField){GEO_LIGHT, 1.0, 1.0}, r);
         if (v > best) { best = v; at = r; }
     }
     value("photon-peak", "radius where the light potential peaks, scanned in steps of 1e-5 M (theory 3M)", at, 3.0);

@@ -70,7 +70,7 @@ static int start_run(OrbitStart run)
         }
         h = 2.0 * PI * pow(fmax(rmin, 2.0 * M_HOLE), 1.5) / 600.0;
         view = fmin(VIEW_MAX, 1.15 * (b == GEO_BOUND ? fmax(ra, r0) : r0));
-        if (geo_force(GEO_MASSIVE, M_HOLE, L, r0) > 0.0) {
+        if (geo_force((GeoField){GEO_MASSIVE, M_HOLE, L}, r0) > 0.0) {
             add_apsis(0.0); /* started at the periapsis */
         }
     } else {
@@ -169,7 +169,8 @@ double so_curve(int i)
     if (i < 0 || i >= SO_CURVE_POINTS) {
         return 0.0;
     }
-    return 2.0 * geo_potential(kind == 0 ? GEO_MASSIVE : GEO_LIGHT, M_HOLE, ell, curve_r(i));
+    return 2.0 *
+           geo_potential((GeoField){kind == 0 ? GEO_MASSIVE : GEO_LIGHT, M_HOLE, ell}, curve_r(i));
 }
 
 double so_ncurve(int i)
@@ -178,7 +179,8 @@ double so_ncurve(int i)
         return 0.0;
     }
     double r = curve_r(i);
-    return kind == 0 ? 1.0 + 2.0 * geo_potential(GEO_NEWTON, M_HOLE, ell, r) : ell * ell / (r * r);
+    return kind == 0 ? 1.0 + 2.0 * geo_potential((GeoField){GEO_NEWTON, M_HOLE, ell}, r)
+                     : ell * ell / (r * r);
 }
 
 static double trail_at(const float *a, int i)
