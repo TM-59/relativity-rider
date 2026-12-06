@@ -50,8 +50,9 @@ double ab_planck(double nu, double T)
     return !(nu > 0.0) || x > 700.0 ? 0.0 : nu * nu * nu / expm1(x);
 }
 
-double ab_band(double T, double lambda0, double lambda1)
+double ab_band(double T, AbBand band)
 {
+    double lambda0 = band.from_nm, lambda1 = band.to_nm;
     enum { N = 400 }; /* even */
     double a = 1.0 / lambda1, b = 1.0 / lambda0, h = (b - a) / N,
            sum = ab_planck(a, T) + ab_planck(b, T);
@@ -63,8 +64,8 @@ double ab_band(double T, double lambda0, double lambda1)
 
 double ab_band_ratio(double D, double T)
 {
-    double rest = ab_band(T, AB_BAND_LO, AB_BAND_HI);
-    return rest > 0.0 ? ab_band(D * T, AB_BAND_LO, AB_BAND_HI) / (D * D * rest) : 0.0;
+    double rest = ab_band(T, AB_VISIBLE);
+    return rest > 0.0 ? ab_band(D * T, AB_VISIBLE) / (D * D * rest) : 0.0;
 }
 
 double ab_peak_nm(double T) { return AB_WIEN / T; }

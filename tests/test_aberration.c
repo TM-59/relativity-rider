@@ -169,7 +169,7 @@ static void test_intensity_powers(void)
         enum { N = 40000 };
         double a = 1.0 / AB_BAND_HI, b = 1.0 / AB_BAND_LO, h = (b - a) / N, sum = ab_planck(a, T) + ab_planck(b, T);
         for (int i = 1; i < N; i++) sum += (i % 2 ? 4.0 : 2.0) * ab_planck(a + i * h, T);
-        CHECK(fabs(ab_band(T, AB_BAND_LO, AB_BAND_HI) / (sum * h / 3.0) - 1.0) < 1e-10, "visible band with 400 Simpson intervals at %g K", T);
+        CHECK(fabs(ab_band(T, AB_VISIBLE) / (sum * h / 3.0) - 1.0) < 1e-10, "visible band with 400 Simpson intervals at %g K", T);
     }
     CHECK(ab_band_ratio(1.5, 5800.0) > 1.0 && ab_band_ratio(1.0 / 1.5, 5800.0) < 1.0, "brighter ahead, fainter behind");
     CHECK(ab_band_ratio(sqrt(19.0) * 10.0, 5800.0) < ab_band_ratio(sqrt(19.0), 5800.0), "a very large D pushes the light out of the visible band");
