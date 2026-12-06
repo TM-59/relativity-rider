@@ -16,3 +16,6 @@ test_aberration
 test-results/
 .tm-ctest/
 .tm-home/
+.venv/
+.ruff_cache/
+.mypy_cache/
