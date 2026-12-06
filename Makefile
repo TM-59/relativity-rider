@@ -46,13 +46,9 @@ story_bench: $(COURIER) tests/story_bench.c $(COURIER_H)
 	$(CC) $(CFLAGS) -o $@ $(COURIER) tests/story_bench.c $(LDLIBS)
 
 # The story rows are compared byte for byte; the CI runs them with the Debian 13 toolchain of the Dockerfile.
-test: test_relativity test_gif test_rider test_schwarzschild test_aberration test_courier story_bench
-	./test_relativity
-	./test_gif
-	./test_rider
-	./test_schwarzschild
-	./test_aberration
-	./test_courier
+TEST_BINS := test_relativity test_gif test_rider test_schwarzschild test_aberration test_courier
+test: $(TEST_BINS) story_bench
+	for t in $(TEST_BINS); do ./$$t || exit 1; done
 	./story_bench --check docs/narrative
 
 # Rewrites docs/narrative/{play-order,ablation,tension}.json.
@@ -64,9 +60,7 @@ story: story_bench
 story-check: story_bench
 	rm -rf .story-check && mkdir .story-check
 	./story_bench .story-check
-	cmp .story-check/play-order.json docs/narrative/play-order.json
-	cmp .story-check/ablation.json docs/narrative/ablation.json
-	cmp .story-check/tension.json docs/narrative/tension.json
+	for f in play-order ablation tension; do cmp .story-check/$$f.json docs/narrative/$$f.json || exit 1; done
 	rm -rf .story-check
 
 bench: test_rider test_schwarzschild test_aberration
@@ -79,9 +73,8 @@ bench: test_rider test_schwarzschild test_aberration
 # Browser observatory: the same C model compiled to WebAssembly (local only, needs emsdk).
 web: dist/physics.mjs
 	cp web/index.html web/style.css web/app.mjs web/story.mjs web/orbits.mjs web/sky.mjs web/bgm.mjs dist/
-	mkdir -p dist/bgm
+	mkdir -p dist/bgm dist/art
 	cp web/bgm/* dist/bgm/
-	mkdir -p dist/art
 	cp assets/art/* dist/art/
 	$(PYTHON) scripts/check_size.py
 
@@ -102,8 +95,7 @@ plots: relativity-rider
 	mkdir -p docs
 	./relativity-rider --headless docs
 	./relativity-rider --gif docs/demo.gif
-	./relativity-rider --orbit docs
-	./relativity-rider --sky docs
+	./relativity-rider --orbit docs && ./relativity-rider --sky docs
 	head -c6 docs/demo.gif | grep -q GIF89a
 
 # Regenerates the plotted figures and the measured-values table of docs/theory (one command).
@@ -165,30 +157,50 @@ test-tm-e2e: tm-ctest tm-deps
 # Python (scripts/*.py): Ruff format, Ruff with every rule, mypy strict. These are pinned by uv.lock.
 # JavaScript, CSS, HTML, JSON: Biome (recommended rules, warnings fail) and tsc --checkJs strict,
 # pinned by package-lock.json. Markdown and YAML: Prettier, markdownlint-cli2 (package-lock.json) and
-# yamllint (uv.lock); a symlink (AGENTS.md -> CLAUDE.md) is checked through its target.
+# yamllint (uv.lock); a symlink (AGENTS.md -> CLAUDE.md) is checked through its target. CMake: gersemi (uv.lock).
 # TIDY_EXTRA passes -isystem paths when the C library headers are elsewhere.
 RUN        = uv run --locked
 STYLE_C    = $(shell git ls-files '*.c' '*.h')
 STYLE_TU   = $(shell git ls-files '*.c')
 STYLE_MD   = $(shell git ls-files -s '*.md' | awk '$$1 != "120000" {print $$4}')
 STYLE_YAML = $(shell git ls-files '*.yml' '*.yaml')
+STYLE_CMAKE = $(shell git ls-files '*CMakeLists.txt' '*.cmake')
 TIDY_EXTRA ?=
-.PHONY: fmt lint typecheck check-style
-fmt:
+# Dockerfile and Makefile: hadolint and checkmake, official release binaries (docs/style.md has the
+# download and the sha256, checked here). They have no standard formatter.
+HADOLINT  ?= $(HOME)/.local/opt/hadolint-2.15.1/hadolint-linux-x86_64
+CHECKMAKE ?= $(HOME)/.local/opt/checkmake-0.3.2/checkmake-v0.3.2.linux.amd64
+HADOLINT_SHA256  = c7187db94eeeeca956519a6af171adc31453941a1e777961f6e680f697c8c507
+CHECKMAKE_SHA256 = e2effb876913f3ee2caef0ba35f6202c5e8a3cd55a077d8d2b9ce2034257b6af
+GERSEMI    = $(RUN) gersemi --definitions tests/ctest
+.PHONY: fmt fmt-code fmt-docs lint lint-c lint-python lint-web lint-docs lint-build typecheck check-style
+fmt: fmt-code fmt-docs
+fmt-code:
 	$(RUN) clang-format -i $(STYLE_C)
 	$(RUN) ruff format scripts
 	$(RUN) ruff check --fix scripts
 	npm run fmt
+fmt-docs:
 	npx prettier --log-level warn --write $(STYLE_MD) $(STYLE_YAML)
-lint:
+	$(GERSEMI) -i -- $(STYLE_CMAKE)
+lint: lint-c lint-python lint-web lint-docs lint-build
+lint-c:
 	$(RUN) clang-format --dry-run --Werror $(STYLE_C)
 	$(RUN) clang-tidy $(STYLE_TU) -- -std=c11 -Isrc -Itests $(POSIX) $(TIDY_EXTRA)
+lint-python:
 	$(RUN) ruff format --check scripts
 	$(RUN) ruff check scripts
+lint-web:
 	npm run lint
+lint-docs:
 	npx prettier --check $(STYLE_MD) $(STYLE_YAML)
 	npx markdownlint-cli2 $(STYLE_MD)
 	$(RUN) yamllint -s $(STYLE_YAML)
+lint-build:
+	printf '%s  %s\n' $(HADOLINT_SHA256) $(HADOLINT) $(CHECKMAKE_SHA256) $(CHECKMAKE) | sha256sum -c --quiet
+	$(HADOLINT) Dockerfile
+	$(CHECKMAKE) Makefile
+	$(GERSEMI) --check --warnings-as-errors -- $(STYLE_CMAKE)
 typecheck:
 	for f in $(STYLE_TU); do $(CC) $(CFLAGS) $(POSIX) -Isrc -Itests -fsyntax-only $$f || exit 1; done
 	$(RUN) mypy
