@@ -46,13 +46,9 @@ story_bench: $(COURIER) tests/story_bench.c $(COURIER_H)
 	$(CC) $(CFLAGS) -o $@ $(COURIER) tests/story_bench.c $(LDLIBS)
 
 # The story rows are compared byte for byte; the CI runs them with the Debian 13 toolchain of the Dockerfile.
-test: test_relativity test_gif test_rider test_schwarzschild test_aberration test_courier story_bench
-	./test_relativity
-	./test_gif
-	./test_rider
-	./test_schwarzschild
-	./test_aberration
-	./test_courier
+TEST_BINS := test_relativity test_gif test_rider test_schwarzschild test_aberration test_courier
+test: $(TEST_BINS) story_bench
+	for t in $(TEST_BINS); do ./$$t || exit 1; done
 	./story_bench --check docs/narrative
 
 # Rewrites docs/narrative/{play-order,ablation,tension}.json.
@@ -64,9 +60,7 @@ story: story_bench
 story-check: story_bench
 	rm -rf .story-check && mkdir .story-check
 	./story_bench .story-check
-	cmp .story-check/play-order.json docs/narrative/play-order.json
-	cmp .story-check/ablation.json docs/narrative/ablation.json
-	cmp .story-check/tension.json docs/narrative/tension.json
+	for f in play-order ablation tension; do cmp .story-check/$$f.json docs/narrative/$$f.json || exit 1; done
 	rm -rf .story-check
 
 bench: test_rider test_schwarzschild test_aberration
@@ -79,9 +73,8 @@ bench: test_rider test_schwarzschild test_aberration
 # Browser observatory: the same C model compiled to WebAssembly (local only, needs emsdk).
 web: dist/physics.mjs
 	cp web/index.html web/style.css web/app.mjs web/story.mjs web/orbits.mjs web/sky.mjs web/bgm.mjs dist/
-	mkdir -p dist/bgm
+	mkdir -p dist/bgm dist/art
 	cp web/bgm/* dist/bgm/
-	mkdir -p dist/art
 	cp assets/art/* dist/art/
 	$(PYTHON) scripts/check_size.py
 
@@ -102,8 +95,7 @@ plots: relativity-rider
 	mkdir -p docs
 	./relativity-rider --headless docs
 	./relativity-rider --gif docs/demo.gif
-	./relativity-rider --orbit docs
-	./relativity-rider --sky docs
+	./relativity-rider --orbit docs && ./relativity-rider --sky docs
 	head -c6 docs/demo.gif | grep -q GIF89a
 
 # Regenerates the plotted figures and the measured-values table of docs/theory (one command).
