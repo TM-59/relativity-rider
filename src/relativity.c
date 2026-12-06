@@ -2,15 +2,9 @@
 
 #include <math.h>
 
-double velocity(const Rocket *r)
-{
-    return tanh(r->phi);
-}
+double velocity(const Rocket *r) { return tanh(r->phi); }
 
-double lorentz_gamma(const Rocket *r)
-{
-    return cosh(r->phi);
-}
+double lorentz_gamma(const Rocket *r) { return cosh(r->phi); }
 
 void rocket_step(Rocket *r, double a, double dtau)
 {
@@ -26,10 +20,7 @@ void rocket_step(Rocket *r, double a, double dtau)
     r->tau += dtau;
 }
 
-double interval2(double dt, double dx)
-{
-    return dt * dt - dx * dx;
-}
+double interval2(double dt, double dx) { return dt * dt - dx * dx; }
 
 void boost(double phi, double t, double x, double *t2, double *x2)
 {
@@ -38,7 +29,4 @@ void boost(double phi, double t, double x, double *t2, double *x2)
     *x2 = ch * x - sh * t;
 }
 
-double add_velocity(double u, double v)
-{
-    return (u + v) / (1.0 + u * v);
-}
+double add_velocity(double u, double v) { return (u + v) / (1.0 + u * v); }
