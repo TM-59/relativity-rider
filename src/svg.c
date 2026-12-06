@@ -13,21 +13,25 @@ static void range(const float *a, int n, float *lo, float *hi)
 {
     *lo = *hi = a[0];
     for (int i = 1; i < n; i++) {
-        if (a[i] < *lo)
+        if (a[i] < *lo) {
             *lo = a[i];
-        if (a[i] > *hi)
+        }
+        if (a[i] > *hi) {
             *hi = a[i];
+        }
     }
 }
 
 int svg_plot(const char *path, const char *title, const char *xlabel, const char *ylabel,
              const float *x, int count, const Series *series, int nseries)
 {
-    if (count < 2 || nseries < 1)
+    if (count < 2 || nseries < 1) {
         return -1;
+    }
     FILE *fp = fopen(path, "w");
-    if (!fp)
+    if (!fp) {
         return -1;
+    }
 
     float x0, x1, y0, y1;
     range(x, count, &x0, &x1);
@@ -35,13 +39,16 @@ int svg_plot(const char *path, const char *title, const char *xlabel, const char
     for (int s = 1; s < nseries; s++) {
         float lo, hi;
         range(series[s].y, count, &lo, &hi);
-        if (lo < y0)
+        if (lo < y0) {
             y0 = lo;
-        if (hi > y1)
+        }
+        if (hi > y1) {
             y1 = hi;
+        }
     }
-    if (x1 <= x0)
+    if (x1 <= x0) {
         x1 = x0 + 1.0f;
+    }
     if (y1 <= y0) {
         y0 -= 0.5f;
         y1 += 0.5f;
@@ -86,9 +93,10 @@ int svg_plot(const char *path, const char *title, const char *xlabel, const char
     for (int s = 0; s < nseries; s++) {
         fprintf(fp, "<polyline fill=\"none\" stroke=\"%s\" stroke-width=\"2\" points=\"",
                 series[s].color);
-        for (int i = 0; i < count; i++)
+        for (int i = 0; i < count; i++) {
             fprintf(fp, "%.1f,%.1f ", ML + (x[i] - x0) / (x1 - x0) * pw,
                     MT + ph - (series[s].y[i] - y0) / (y1 - y0) * ph);
+        }
         fprintf(fp, "\"/>\n");
         fprintf(fp,
                 "<rect x=\"%d\" y=\"%d\" width=\"12\" height=\"12\" fill=\"%s\"/><text x=\"%d\" "
@@ -104,11 +112,13 @@ int svg_xy(const char *path, const char *title, const char *unit, double extent,
            const XYSeries *series, int nseries, const Ring *rings, int nrings)
 {
     const int ml = 60, mt = 44, plot = 440, w = ml + plot + 200, h = mt + plot + 50;
-    if (!(extent > 0.0) || nseries < 0 || nrings < 0)
+    if (!(extent > 0.0) || nseries < 0 || nrings < 0) {
         return -1;
+    }
     FILE *fp = fopen(path, "w");
-    if (!fp)
+    if (!fp) {
         return -1;
+    }
     double k = plot / (2.0 * extent);
     double cx = ml + plot / 2.0, cy = mt + plot / 2.0;
     fprintf(fp,
@@ -148,33 +158,37 @@ int svg_xy(const char *path, const char *title, const char *unit, double extent,
             cy, unit);
     int row = 0;
     fprintf(fp, "<g clip-path=\"url(#frame)\">\n");
-    for (int i = 0; i < nrings; i++)
+    for (int i = 0; i < nrings; i++) {
         fprintf(fp,
                 "<circle cx=\"%.1f\" cy=\"%.1f\" r=\"%.2f\" fill=\"%s\" stroke=\"%s\" "
                 "stroke-width=\"1.5\"%s/>\n",
                 cx, cy, rings[i].r * k, rings[i].fill ? rings[i].color : "none", rings[i].color,
                 rings[i].fill ? "" : " stroke-dasharray=\"5 4\"");
+    }
     for (int s = 0; s < nseries; s++) {
         fprintf(fp, "<polyline fill=\"none\" stroke=\"%s\" stroke-width=\"1.6\"%s points=\"",
                 series[s].color, series[s].dashed ? " stroke-dasharray=\"6 4\"" : "");
-        for (int i = 0; i < series[s].count; i++)
+        for (int i = 0; i < series[s].count; i++) {
             fprintf(fp, "%.1f,%.1f ", cx + series[s].x[i] * k, cy - series[s].y[i] * k);
+        }
         fprintf(fp, "\"/>\n");
     }
     fprintf(fp, "</g>\n");
-    for (int s = 0; s < nseries; s++, row++)
+    for (int s = 0; s < nseries; s++, row++) {
         fprintf(fp,
                 "<line x1=\"%d\" y1=\"%d\" x2=\"%d\" y2=\"%d\" stroke=\"%s\" "
                 "stroke-width=\"2\"%s/><text x=\"%d\" y=\"%d\" fill=\"#222\">%s</text>\n",
                 ml + plot + 14, mt + 10 + 20 * row, ml + plot + 34, mt + 10 + 20 * row,
                 series[s].color, series[s].dashed ? " stroke-dasharray=\"6 4\"" : "",
                 ml + plot + 40, mt + 14 + 20 * row, series[s].name);
-    for (int i = 0; i < nrings; i++, row++)
+    }
+    for (int i = 0; i < nrings; i++, row++) {
         fprintf(fp,
                 "<circle cx=\"%d\" cy=\"%d\" r=\"6\" fill=\"%s\" stroke=\"%s\"/><text x=\"%d\" "
                 "y=\"%d\" fill=\"#222\">%s</text>\n",
                 ml + plot + 24, mt + 10 + 20 * row, rings[i].fill ? rings[i].color : "none",
                 rings[i].color, ml + plot + 40, mt + 14 + 20 * row, rings[i].name);
+    }
     fprintf(fp, "</svg>\n");
     return fclose(fp) == 0 ? 0 : -1;
 }
