@@ -65,11 +65,13 @@ enum { SO_MOVING = 0, SO_CAPTURED = 1, SO_ESCAPED = 2, SO_LIMIT = 3 };
 #define SO_CURVE_POINTS 240
 #define SO_LIGHT_START 30.0
 
-/* kind 0: a particle at rest radially at r0 (a turning point) with angular momentum L.
- * kind 1: light from SO_LIGHT_START with impact parameter b (= L, with E = 1). Returns 0, or -1 for
- * bad input. */
-int so_reset(int kind, double r0, double L);
-void so_step(int steps); /* at most SO_CALL_MAX per call */
+/* next_kind 0: a particle at rest radially at r0 = start (a turning point) with angular momentum
+ * L.
+ * next_kind 1: light from SO_LIGHT_START with impact parameter b (= L, with E = 1); start is not
+ * used. Returns 0, or -1 for bad input. */
+int so_reset(int next_kind, double start, double L);
+/* at most SO_CALL_MAX steps per call */
+void so_step(int n);
 double so_value(int field);
 double so_trail_x(int i); /* oldest first; the geodesic */
 double so_trail_y(int i);
