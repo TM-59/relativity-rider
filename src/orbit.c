@@ -193,9 +193,12 @@ double so_apsis(int i)
 double so_value(int field)
 {
     double rp, ra, nrp, nra;
-    int bound = geo_apsides(&gr, &rp, &ra),
-        nbound = kind == 0 ? geo_apsides(&flat, &nrp, &nra) : GEO_UNBOUND;
-    if (kind == 1) {
+    int bound = geo_apsides(&gr, &rp, &ra), nbound;
+    if (kind == 0) {
+        nbound = geo_apsides(&flat, &nrp, &nra);
+    } else {
+        /* light: the comparison is the straight line, closest at b, no outer turning point */
+        nbound = GEO_UNBOUND;
         nrp = ell;
         nra = -1.0;
     }
