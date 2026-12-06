@@ -53,10 +53,12 @@ static void place(double cos_theta, double azimuth, double *x, double *y)
 
 int sv_reset(double next)
 {
-    if (!(next >= 0.0) || next > 0.995)
+    if (!(next >= 0.0) || next > 0.995) {
         return -1;
-    if (!catalogued)
+    }
+    if (!catalogued) {
         catalogue();
+    }
     beta = next;
     double g = ab_gamma(beta), rgb[3];
     int forward = 0, rest_forward = 0;

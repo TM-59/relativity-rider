@@ -74,8 +74,9 @@ static inline int pilot_command(Pilot *p, const Courier *c)
     /* Each leg gets its own stirred stream, so a choice changes the legs it touches and not, by
      * chance, every later one. */
     if (c->leg != p->leg || c->failures != p->fails || c->target_x != p->target) {
-        if (c->leg != p->leg)
+        if (c->leg != p->leg) {
             p->rng.s = sub_seed(p->key, (uint64_t)c->leg, 5);
+        }
         p->leg = c->leg;
         p->fails = c->failures;
         p->target = c->target_x;
@@ -101,8 +102,9 @@ static inline int pilot_command(Pilot *p, const Courier *c)
             p->wait = 0;
             return CC_COAST;
         }
-        if (!done)
+        if (!done) {
             p->late = 0;
+        }
         return CC_BURN;
     }
     if (p->phase == P_COAST) {
