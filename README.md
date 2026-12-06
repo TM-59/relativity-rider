@@ -92,7 +92,7 @@ Keys: `w` accelerate, `s` decelerate (about 1 g), `p` pause, `q` quit. Stop at t
 
 Units with `c = 1` (years, light-years). With rapidity `φ` (`v = tanh φ`, `γ = cosh φ`) and proper acceleration `a`:
 
-```
+```text
 t(τ) = sinh(aτ)/a        x(τ) = (cosh(aτ) − 1)/a        (from rest)
 ```
 
@@ -100,7 +100,7 @@ Each step uses the exact closed form, so there is no integration error.
 
 Around a black hole (geometric units G = c = M = 1) a free body has the conserved energy E and angular momentum L, and its radius obeys
 
-```
+```text
 (dr/dτ)²/2 + V(r) = E²/2,   V(r) = (1 − 2M/r)(1 + L²/r²)/2,   dφ/dτ = L/r²,   dt/dτ = E/(1 − 2M/r)
 ```
 
