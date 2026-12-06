@@ -93,8 +93,18 @@ static void read_rows(const char **at, double v[ABLATION_SEEDS][METRICS])
 {
     for (int i = 0; i < ABLATION_SEEDS; i++) {
         *at = strstr(*at, "\"years\": ");
-        assert(*at && sscanf(*at, "\"years\": %lf, \"ship\": %lf, \"red\": %lf, \"failures\": %lf",
-                             &v[i][0], &v[i][1], &v[i][2], &v[i][3]) == 4);
+        assert(*at);
+        /* "years": a, "ship": b, "red": c, "failures": d - each number read with strtod. */
+        const char *q = *at;
+        for (int m = 0; m < METRICS; m++) {
+            char key[32];
+            int len = snprintf(key, sizeof key, "%s\"%s\": ", m ? ", " : "", METRIC[m]);
+            assert(len > 0 && (size_t)len < sizeof key && strncmp(q, key, (size_t)len) == 0);
+            char *end = NULL;
+            v[i][m] = strtod(q + len, &end);
+            assert(end != q + len);
+            q = end;
+        }
         (*at)++;
     }
 }
