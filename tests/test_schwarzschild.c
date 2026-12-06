@@ -78,12 +78,14 @@ static void test_potential_and_force(void)
 {
     double worst = 0.0;
     for (int kind = 0; kind < 3; kind++) {
-        for (double r = 2.5; r < 60.0; r += 0.37) {
+        double r = 2.5;
+        while (r < 60.0) {
             double e = 1e-5 * r, num = -(geo_potential((GeoField){kind, 1.0, 4.0}, r + e) -
                                          geo_potential((GeoField){kind, 1.0, 4.0}, r - e)) /
                                        (2.0 * e);
             worst = fmax(worst, fabs(num - geo_force((GeoField){kind, 1.0, 4.0}, r)) /
                                     fmax(1e-3, fabs(geo_force((GeoField){kind, 1.0, 4.0}, r))));
+            r += 0.37;
         }
     }
     CHECK(worst < 1e-7, "force is -dV/dr (worst relative %.2e)", worst);
@@ -121,7 +123,8 @@ static void test_conserved_quantities(void)
 
 static void test_circular_orbits(void)
 {
-    for (double r = 7.0; r < 40.0; r += 11.0) {
+    double r = 7.0;
+    while (r < 40.0) {
         double L = geo_circular_L(1.0, r);
         CHECK(fabs(geo_circular_radius(1.0, L) - r) < 1e-10 * r,
               "circular radius of L(r) at r = %g", r);
@@ -148,6 +151,7 @@ static void test_circular_orbits(void)
         /* E of a circular orbit: (1 - 2M/r) / sqrt(1 - 3M/r). */
         CHECK(fabs(o.E - (1.0 - 2.0 / r) / sqrt(1.0 - 3.0 / r)) < 1e-12,
               "E of the circular orbit at r = %g", r);
+        r += 11.0;
     }
 }
 
@@ -164,10 +168,12 @@ static void test_isco(void)
                 (2.0 * e);
     CHECK(fabs(v1) < 1e-15 && fabs(v2) < 1e-8, "V' = V'' = 0 at 6M (%.2e, %.2e)", v1, v2);
     double rmin = 50.0;
-    for (double x = 3.01; x < 50.0; x += 0.001) {
+    double x = 3.01;
+    while (x < 50.0) {
         if (geo_circular_L(1.0, x) < geo_circular_L(1.0, rmin)) {
             rmin = x;
         }
+        x += 0.001;
     }
     CHECK(fabs(rmin - 6.0) < 2e-3, "L of circular orbits is least at 6M (scan %.4f)", rmin);
     /* Nudge circular orbits outward by 1%: outside 6M they wobble, inside they leave. */
@@ -194,12 +200,14 @@ static void test_light(void)
     double bc = geo_critical_b(1.0);
     /* The photon sphere: the light potential peaks at 3M, where 2V / L^2 = 1 / 27 = 1 / bc^2. */
     double best = 0.0, at = 0.0;
-    for (double r = 2.1; r < 10.0; r += 1e-4) {
+    double r = 2.1;
+    while (r < 10.0) {
         double v = geo_potential((GeoField){GEO_LIGHT, 1.0, 1.0}, r);
         if (v > best) {
             best = v;
             at = r;
         }
+        r += 1e-4;
     }
     CHECK(fabs(at - geo_photon_sphere(1.0)) < 2e-4 && fabs(2.0 * best - 1.0 / (bc * bc)) < 1e-12,
           "peak at %.4f, 2V = 1/b_c^2", at);
@@ -221,7 +229,8 @@ static void test_light(void)
     }
     /* Deflection: the integrated ray against the quadrature with the same limits, and the far-field
      * formula. */
-    for (double b = 6.0; b < 1500.0; b *= 5.0) {
+    double b = 6.0;
+    while (b < 1500.0) {
         double r0 = 30.0 * b;
         Orbit o;
         geo_init(&o, GEO_LIGHT, 1.0, b, r0, 0.0);
@@ -238,13 +247,15 @@ static void test_light(void)
                   "b = %g: deflection %.10f, 4M/b %.10f, with the (M/b)^2 term %.10f", b, total,
                   4.0 / b, two);
         }
+        b *= 5.0;
     }
 }
 
 static void test_precession(void)
 {
     double prev = 1e9;
-    for (double rp = 10.0; rp < 3000.0; rp *= 3.0) {
+    double rp = 10.0;
+    while (rp < 3000.0) {
         double ra = 2.0 * rp, a = 1.5 * rp, e = 1.0 / 3.0;
         Orbit o;
         geo_from_apsides(&o, GEO_MASSIVE, 1.0, rp, ra);
@@ -263,6 +274,7 @@ static void test_precession(void)
         CHECK(rel2 < 30.0 / (p * p),
               "rp = %g: with the (M/p)^2 term (18 + e^2)/4 the error falls to %.3e", rp, rel2);
         prev = rel;
+        rp *= 3.0;
     }
     /* Newton's ellipse does not turn. */
     Orbit n;
@@ -302,7 +314,8 @@ static void test_order(void)
 static void test_newton_limit(void)
 {
     double prev = 1e9;
-    for (double rp = 20.0; rp < 20000.0; rp *= 10.0) {
+    double rp = 20.0;
+    while (rp < 20000.0) {
         Orbit g, n;
         geo_from_apsides(&g, GEO_MASSIVE, 1.0, rp, 3.0 * rp);
         geo_from_apsides(&n, GEO_NEWTON, 1.0, rp, 3.0 * rp);
@@ -314,6 +327,7 @@ static void test_newton_limit(void)
               "rp = %g: radial period in far-away time over Kepler's: off by %.3e", rp, rel);
         CHECK(fabs(g.L / n.L - 1.0) < 3.0 / rp, "rp = %g: same orbit, L ratio %.6f", rp, g.L / n.L);
         prev = rel;
+        rp *= 10.0;
     }
 }
 
