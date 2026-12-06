@@ -37,8 +37,16 @@ static void add_apsis(double phi)
     apses++;
 }
 
-int so_reset(int next_kind, double start, double L)
+/* The start of a run (see so_reset). */
+typedef struct {
+    int kind;
+    double start, L;
+} OrbitStart;
+
+static int start_run(OrbitStart run)
 {
+    int next_kind = run.kind;
+    double start = run.start, L = run.L;
     if (!(L >= 0.0) || L > 20.0) {
         return -1;
     }
@@ -109,6 +117,11 @@ static void advance(Orbit *o, int *state, double *returned_phi)
     if (o->pr > 0.0 && o->r > 1.6 * view) {
         *state = SO_ESCAPED;
     }
+}
+
+int so_reset(int next_kind, double start, double L)
+{
+    return start_run((OrbitStart){next_kind, start, L});
 }
 
 void so_step(int n)
