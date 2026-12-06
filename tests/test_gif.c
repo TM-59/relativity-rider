@@ -144,8 +144,8 @@ static int white(char c) { (void)c; return 1; }
 
 static void test_text_drawing(void)
 {
-    int w, h;
-    gif_text_size("ab\ncd", 2, &w, &h);
+    GifSize size = gif_text_size("ab\ncd", 2);
+    int w = size.width, h = size.height;
     CHECK(w == 2 * 6 * 2 && h == 2 * 9 * 2, "text size %dx%d", w, h);
     static unsigned char px[24 * 36];
     gif_draw_text(px, w, h, "#=\n_|", 2, white);
