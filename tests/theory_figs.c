@@ -24,7 +24,7 @@ static float xs[MAXN], ya[MAXN], yb[MAXN], yc[MAXN];
 static const char *path(const char *name)
 {
     static char buf[640];
-    snprintf(buf, sizeof buf, "%s/%s", dir, name);
+    (void)snprintf(buf, sizeof buf, "%s/%s", dir, name);
     return buf;
 }
 
@@ -32,7 +32,7 @@ static void plot(const char *name, const char *title, const char *xl, const char
                  const Series *s, int ns)
 {
     if (svg_plot(path(name), (PlotLabels){title, xl, yl}, xs, count, s, ns) != 0) {
-        fprintf(stderr, "cannot write %s\n", name);
+        (void)fprintf(stderr, "cannot write %s\n", name);
         exit(1);
     }
 }
@@ -42,7 +42,7 @@ static void plot(const char *name, const char *title, const char *xl, const char
 static void value(const char *id, const char *what, double measured, double theory)
 {
     double err = theory != 0.0 ? fabs(measured / theory - 1.0) : fabs(measured - theory);
-    fprintf(values, "| `%s` | %s | %.9g | %.9g | %.2e |\n", id, what, measured, theory, err);
+    (void)fprintf(values, "| `%s` | %s | %.9g | %.9g | %.2e |\n", id, what, measured, theory, err);
 }
 
 /* S01, S02: one event seen from frames of every rapidity. */
@@ -1457,20 +1457,21 @@ static void val_sky_adapter(void)
 
 int main(int argc, char **argv)
 {
-    snprintf(dir, sizeof dir, "%s", argc > 1 ? argv[1] : "docs/theory/figures");
+    (void)snprintf(dir, sizeof dir, "%s", argc > 1 ? argv[1] : "docs/theory/figures");
     values = fopen(path("values.md"), "w");
     if (!values) {
-        fprintf(stderr, "cannot write %s/values.md\n", dir);
+        (void)fprintf(stderr, "cannot write %s/values.md\n", dir);
         return 1;
     }
-    fprintf(values,
-            "# Measured values\n\nWritten by `make theory-figs` (tests/theory_figs.c) from the "
-            "program's own functions. Do not edit by hand.\n"
-            "Units: c = 1, times in years, lengths in light-years; on page 5 G = c = M = 1, "
-            "lengths and times in M; on page 6 angles in degrees, temperatures in K and brightness "
-            "as a ratio to the star at rest. The last column is the relative error; where the "
-            "theory column is 0 it is the absolute value.\n\n"
-            "| id | what is measured | measured | theory | error |\n|---|---|---|---|---|\n");
+    (void)fprintf(
+        values,
+        "# Measured values\n\nWritten by `make theory-figs` (tests/theory_figs.c) from the "
+        "program's own functions. Do not edit by hand.\n"
+        "Units: c = 1, times in years, lengths in light-years; on page 5 G = c = M = 1, "
+        "lengths and times in M; on page 6 angles in degrees, temperatures in K and brightness "
+        "as a ratio to the star at rest. The last column is the relative error; where the "
+        "theory column is 0 it is the absolute value.\n\n"
+        "| id | what is measured | measured | theory | error |\n|---|---|---|---|---|\n");
     fig_boost();
     fig_rapidity();
     fig_dilation();
@@ -1498,6 +1499,10 @@ int main(int argc, char **argv)
     fig_brightness();
     fig_colour();
     val_sky_adapter();
-    fclose(values);
+    int bad = ferror(values) != 0;
+    if (fclose(values) != 0 || bad) {
+        (void)fprintf(stderr, "cannot write %s/values.md\n", dir);
+        return 1;
+    }
     return 0;
 }
