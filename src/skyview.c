@@ -44,11 +44,20 @@ static void catalogue(void)
     catalogued = 1;
 }
 
-static void place(double cos_theta, double azimuth, double *x, double *y)
+/* A direction on the sky: the cosine of its angle from the direction of motion and its azimuth
+ * round it. */
+typedef struct {
+    double cos_theta, azimuth;
+} Direction;
+
+typedef struct {
+    double x, y;
+} MapPoint;
+
+static MapPoint place(Direction d)
 {
-    double rho = acos(cos_theta) / PI;
-    *x = rho * cos(azimuth);
-    *y = rho * sin(azimuth);
+    double rho = acos(d.cos_theta) / PI;
+    return (MapPoint){rho * cos(d.azimuth), rho * sin(d.azimuth)};
 }
 
 int sv_reset(double next)
@@ -67,8 +76,12 @@ int sv_reset(double next)
         const Star *s = &cat[i];
         double *o = stars[i], c = ab_cos_ship(beta, s->cos_rest),
                D = ab_doppler_rest(beta, s->cos_rest);
-        place(s->cos_rest, s->azimuth, &o[SV_X0], &o[SV_Y0]);
-        place(c, s->azimuth, &o[SV_X], &o[SV_Y]);
+        MapPoint at_rest = place((Direction){s->cos_rest, s->azimuth});
+        MapPoint from_ship = place((Direction){c, s->azimuth});
+        o[SV_X0] = at_rest.x;
+        o[SV_Y0] = at_rest.y;
+        o[SV_X] = from_ship.x;
+        o[SV_Y] = from_ship.y;
         o[SV_COS_REST] = s->cos_rest;
         o[SV_COS_SHIP] = c;
         o[SV_DOPPLER] = D;
