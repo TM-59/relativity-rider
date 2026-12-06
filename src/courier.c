@@ -73,13 +73,16 @@ double courier_brake_distance(const Courier *c) { return (cosh(c->rocket.phi) - 
 
 double courier_wobble(const Courier *c)
 {
-    if (c->leg >= C_LEGS)
+    if (c->leg >= C_LEGS) {
         return 0.0;
+    }
     double amp = BASE_WOBBLE;
-    if (c->echo && on(c, CE_PAD))
+    if (c->echo && on(c, CE_PAD)) {
         amp *= ECHO_WOBBLE;
-    if (c->leg == 2 && on(c, CE_DUST))
+    }
+    if (c->leg == 2 && on(c, CE_DUST)) {
         amp += DUST_WOBBLE * (calibrated(c) ? CALIB_DUST : 1.0);
+    }
     /* The same smooth wobble for every pilot who reads the gauge: it depends only on the ship
      * clock. */
     double s = 8.0 * c->rocket.tau;
@@ -90,12 +93,15 @@ double courier_leak(const Courier *c) { return c->leg == 2 && on(c, CE_DUST) ? D
 
 double courier_hold_need(const Courier *c)
 {
-    if (c->held < 0.0)
+    if (c->held < 0.0) {
         return 0.0; /* this leg's hold is done */
-    if (c->leg == 1 && calibrated(c))
+    }
+    if (c->leg == 1 && calibrated(c)) {
         return courier_calibration_hold();
-    if (c->leg == 3 && c->turned == 0 && on(c, CE_TANKER))
+    }
+    if (c->leg == 3 && c->turned == 0 && on(c, CE_TANKER)) {
         return TANKER_HOLD;
+    }
     return 0.0;
 }
 
@@ -103,8 +109,9 @@ static double range(const Courier *c) { return c->target_x - c->rocket.x; }
 
 int courier_call_on(const Courier *c)
 {
-    if (!c->echo || !on(c, CE_PAD) || c->leg >= C_LEGS)
+    if (!c->echo || !on(c, CE_PAD) || c->leg >= C_LEGS) {
         return 0;
+    }
     /* In the dust lane the ranging pulses scatter unless the readout was calibrated at the Gate
      * (CE_DUST). */
     return !(c->leg == 2 && on(c, CE_DUST) && !calibrated(c));
@@ -115,22 +122,25 @@ int courier_cue(const Courier *c)
     /* Oren's echo, from the true state (not the wobbling gauge): "turn now" once the distance
      * needed to stop has reached the marker while the rocket still burns toward it. Nothing once
      * the dish is off. */
-    if (!courier_call_on(c) || c->scene != CS_NONE)
+    if (!courier_call_on(c) || c->scene != CS_NONE) {
         return 0;
+    }
     double d = range(c), v = velocity(&c->rocket);
     /* He calls it two frames early (CUE_LEAD of ship time at the current speed), the time a hand
      * takes to let go. */
     double lead = CUE_LEAD * fabs(sinh(c->rocket.phi));
-    if (c->command == CC_BURN && d * v > 0.0 && courier_brake_distance(c) >= fabs(d) - lead)
+    if (c->command == CC_BURN && d * v > 0.0 && courier_brake_distance(c) >= fabs(d) - lead) {
         return 1;
+    }
     return 0;
 }
 
 static void open_scene(Courier *c, int scene)
 {
     c->scene = scene;
-    if (c->order_len < CS_COUNT)
+    if (c->order_len < CS_COUNT) {
         c->order[c->order_len++] = scene;
+    }
     if (courier_heavy(scene)) {
         c->banner = CB_NONE;
         c->banner_left = 0.0;
@@ -141,8 +151,9 @@ static void raise_banner(Courier *c, int banner)
 {
     c->banner = banner;
     c->banner_left = 0.15;
-    if (banner == CB_CLEAR)
+    if (banner == CB_CLEAR) {
         c->loud++;
+    }
 }
 
 static void start_leg(Courier *c)
@@ -151,8 +162,9 @@ static void start_leg(Courier *c)
     c->target_x = TARGET[c->leg];
     /* A hold first: on the Gate's marker for the calibration, or on Kestrel's marker for the
      * tanker. */
-    if (courier_hold_need(c) > 0.0)
+    if (courier_hold_need(c) > 0.0) {
         c->target_x = c->leg == 1 ? GATE_X : STAR_X;
+    }
     c->leg_time = 0.0;
     c->missed = 0;
 }
@@ -176,8 +188,9 @@ static void clear_leg(Courier *c)
     c->leg++;
     c->held = 0.0;
     /* The heavy scenes and the ending get the screen to themselves: no "marker reached" banner. */
-    if (!courier_heavy(scene) && scene != CS_HOME)
+    if (!courier_heavy(scene) && scene != CS_HOME) {
         raise_banner(c, CB_CLEAR);
+    }
     open_scene(c, scene);
 }
 
@@ -200,8 +213,9 @@ static void catch_rocket(Courier *c)
     c->rocket.phi = 0.0;
     rocket_step(&c->rocket, 0.0, CATCH_TIME);
     double need = hop_need(range(c)) * CATCH_MARGIN;
-    if (c->fuel < need)
+    if (c->fuel < need) {
         c->fuel = need;
+    }
     c->leg_time = 0.0;
     c->drift = 0.0;
     c->refuel = 0;
@@ -214,9 +228,9 @@ static void catch_rocket(Courier *c)
  * of drifting, and catches it (CE_SILENCE). */
 static void rescue(Courier *c, int kind)
 {
-    if (kind == 0)
+    if (kind == 0) {
         catch_rocket(c);
-    else {
+    } else {
         c->drift = kind == 1 ? DRONE_WAIT : TUG_WAIT;
         c->refuel = kind;
     }
@@ -225,12 +239,15 @@ static void rescue(Courier *c, int kind)
 
 void courier_tick(Courier *c, int frames, int command)
 {
-    if (frames < 0 || c->scene != CS_NONE || c->leg >= C_LEGS)
+    if (frames < 0 || c->scene != CS_NONE || c->leg >= C_LEGS) {
         return;
-    if (frames > 250)
+    }
+    if (frames > 250) {
         frames = 250;
-    if (command < CC_COAST || command > CC_BRAKE)
+    }
+    if (command < CC_COAST || command > CC_BRAKE) {
         command = CC_COAST;
+    }
     for (int f = 0; f < frames && c->scene == CS_NONE && c->leg < C_LEGS; f++) {
         int leg = c->leg;
         c->command = command;
@@ -238,27 +255,31 @@ void courier_tick(Courier *c, int frames, int command)
             double a = 0.0, g = ONE_G;
             if (c->drift > 0.0 && (c->drift -= C_DT) <= 1e-12) {
                 c->drift = 0.0;
-                if (c->refuel == 2)
+                if (c->refuel == 2) {
                     catch_rocket(c);
-                else if (c->refuel == 1 && c->fuel < RESCUE_FUEL)
+                } else if (c->refuel == 1 && c->fuel < RESCUE_FUEL) {
                     c->fuel = RESCUE_FUEL;
+                }
                 c->refuel = 0;
             }
             if (c->fuel > 0.0 && c->drift <= 0.0 && c->held <= 0.0) {
-                if (command == CC_BURN)
+                if (command == CC_BURN) {
                     a = range(c) >= 0.0 ? g : -g;
+                }
                 if (command == CC_BRAKE && c->rocket.phi != 0.0) {
                     /* Burn against the motion, but no further than rest. */
                     double share = fmin(1.0, fabs(c->rocket.phi) / (g * C_DT));
                     a = (c->rocket.phi > 0.0 ? -g : g) * share;
                 }
                 double most = c->fuel / C_DT;
-                if (fabs(a) > most)
+                if (fabs(a) > most) {
                     a = a > 0.0 ? most : -most;
+                }
             }
             rocket_step(&c->rocket, a, C_DT);
-            if (command == CC_BRAKE && fabs(c->rocket.phi) < 1e-12)
+            if (command == CC_BRAKE && fabs(c->rocket.phi) < 1e-12) {
                 c->rocket.phi = 0.0;
+            }
             c->fuel = fmax(0.0, c->fuel - fabs(a) * C_DT - courier_leak(c) * C_DT);
             c->leg_time += C_DT;
             if (c->fuel < RED_LINE) {
@@ -267,8 +288,9 @@ void courier_tick(Courier *c, int frames, int command)
             }
         }
         c->frames++;
-        if (c->banner_left > 0.0 && (c->banner_left -= C_DT * C_SUBSTEPS) <= 1e-12)
+        if (c->banner_left > 0.0 && (c->banner_left -= C_DT * C_SUBSTEPS) <= 1e-12) {
             c->banner = CB_NONE;
+        }
         double x = c->rocket.x, v = velocity(&c->rocket), frame = C_DT * C_SUBSTEPS;
         int on_mark = fabs(x - c->target_x) < CLEAR_X && fabs(v) < CLEAR_V;
         double need = courier_hold_need(c);
@@ -293,37 +315,42 @@ void courier_tick(Courier *c, int frames, int command)
                 c->drift = DRONE_WAIT;
                 fail(c, CB_GLANCE);
             } else {
-                if (c->leg == 3)
+                if (c->leg == 3) {
                     c->fuel += TANKER_FUEL;
+                }
                 c->rocket.phi = 0.0;
                 c->held = frame;
             }
             continue;
         }
-        if (c->refuel == 2)
-            continue; /* drifting until Kestrel's tug finds the rocket: one failure, already counted
-                       */
+        if (c->refuel == 2) {
+            continue;
+        } /* drifting until Kestrel's tug finds the rocket: one failure, already counted
+           */
         double dir = c->target_x >= c->from_x ? 1.0 : -1.0;
         double past = (x - c->target_x) * dir, behind = (c->from_x - x) * dir;
         int away = range(c) * v < 0.0; /* still flying away from the marker */
-        if (((past > OVERSHOOT || behind > OVERSHOOT) && away) || c->leg_time > LEG_LIMIT)
+        if (((past > OVERSHOOT || behind > OVERSHOOT) && away) || c->leg_time > LEG_LIMIT) {
             rescue(c, 0);
-        else if (c->fuel <= 0.0 && c->drift <= 0.0)
+        } else if (c->fuel <= 0.0 && c->drift <= 0.0) {
             rescue(c, c->echo ? 1 : 2);
+        }
     }
 }
 
 int courier_answer(Courier *c, int option)
 {
     int scene = c->scene;
-    if (scene == CS_NONE || option < 0 || option >= courier_options(scene))
+    if (scene == CS_NONE || option < 0 || option >= courier_options(scene)) {
         return 1;
+    }
     c->scene = CS_NONE;
     switch (scene) {
     case CS_PAD:
         c->echo = 1;
-        if (on(c, CE_PAD))
+        if (on(c, CE_PAD)) {
             c->fuel = PAD_TANK;
+        }
         start_leg(c);
         break;
     case CS_GATE:
@@ -332,8 +359,9 @@ int courier_answer(Courier *c, int option)
         break;
     case CS_DEPOT:
         /* The Depot's cache goes into the tank. */
-        if (on(c, CE_CACHE))
+        if (on(c, CE_CACHE)) {
             c->fuel += CACHE_FUEL;
+        }
         open_scene(c, CS_DUST);
         break;
     case CS_DUST:
@@ -345,8 +373,9 @@ int courier_answer(Courier *c, int option)
         start_leg(c);
         break;
     case CS_SILENCE:
-        if (on(c, CE_SILENCE))
+        if (on(c, CE_SILENCE)) {
             c->echo = 0;
+        }
         start_leg(c);
         break;
     case CS_HOME:
