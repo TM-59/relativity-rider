@@ -27,8 +27,15 @@ typedef struct {
     int state;
 } Orbit;
 
-double geo_potential(int kind, double M, double L, double r);
-double geo_force(int kind, double M, double L, double r); /* -dV/dr */
+/* What the potential depends on: the kind of motion, the mass M and the angular momentum L per unit
+ * mass. */
+typedef struct {
+    int kind;
+    double M, L;
+} GeoField;
+
+double geo_potential(GeoField f, double r);
+double geo_force(GeoField f, double r); /* -dV/dr */
 /* Start at radius r with dr/ds = pr and phi = t = s = 0; E (or Newton's energy) follows from
  * H = pr^2/2 + V. */
 void geo_init(Orbit *o, int kind, double M, double L, double r, double pr);

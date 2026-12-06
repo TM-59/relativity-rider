@@ -6,26 +6,28 @@
 #define HORIZON_MARGIN 1e-3
 #define NEWTON_CORE 1e-6
 
-double geo_potential(int kind, double M, double L, double r)
+double geo_potential(GeoField f, double r)
 {
-    if (kind == GEO_NEWTON) {
-        return -M / r + L * L / (2.0 * r * r);
+    if (f.kind == GEO_NEWTON) {
+        return -f.M / r + f.L * f.L / (2.0 * r * r);
     }
-    double f = 1.0 - 2.0 * M / r;
-    return 0.5 * f * ((kind == GEO_LIGHT ? 0.0 : 1.0) + L * L / (r * r));
+    double g = 1.0 - 2.0 * f.M / r;
+    return 0.5 * g * ((f.kind == GEO_LIGHT ? 0.0 : 1.0) + f.L * f.L / (r * r));
 }
 
-double geo_force(int kind, double M, double L, double r)
+double geo_force(GeoField f, double r)
 {
-    double r2 = r * r, r3 = r2 * r, L2 = L * L;
-    if (kind == GEO_NEWTON) {
-        return -M / r2 + L2 / r3;
+    double r2 = r * r, r3 = r2 * r, L2 = f.L * f.L;
+    if (f.kind == GEO_NEWTON) {
+        return -f.M / r2 + L2 / r3;
     }
-    if (kind == GEO_LIGHT) {
-        return L2 / r3 - 3.0 * M * L2 / (r3 * r);
+    if (f.kind == GEO_LIGHT) {
+        return L2 / r3 - 3.0 * f.M * L2 / (r3 * r);
     }
-    return -M / r2 + L2 / r3 - 3.0 * M * L2 / (r3 * r);
+    return -f.M / r2 + L2 / r3 - 3.0 * f.M * L2 / (r3 * r);
 }
+
+static GeoField field_of(const Orbit *o) { return (GeoField){o->kind, o->M, o->L}; }
 
 static double inside(const Orbit *o)
 {
@@ -40,7 +42,7 @@ void geo_init(Orbit *o, int kind, double M, double L, double r, double pr)
     o->r = r;
     o->pr = pr;
     o->phi = o->t = o->s = 0.0;
-    double H = 0.5 * pr * pr + geo_potential(kind, M, L, r);
+    double H = 0.5 * pr * pr + geo_potential((GeoField){kind, M, L}, r);
     o->E = kind == GEO_NEWTON ? H : sqrt(2.0 * H);
     o->state = r > inside(o) ? GEO_MOVING : GEO_CAPTURED;
 }
@@ -66,10 +68,7 @@ int geo_from_apsides(Orbit *o, int kind, double M, double rp, double ra)
     return 0;
 }
 
-double geo_energy(const Orbit *o)
-{
-    return 0.5 * o->pr * o->pr + geo_potential(o->kind, o->M, o->L, o->r);
-}
+double geo_energy(const Orbit *o) { return 0.5 * o->pr * o->pr + geo_potential(field_of(o), o->r); }
 
 double geo_rate(const Orbit *o)
 {
@@ -79,7 +78,7 @@ double geo_rate(const Orbit *o)
 /* The kick: r fixed, so pr, phi and t advance exactly. The drift: pr fixed, r advances exactly. */
 static void kick(Orbit *o, double dt)
 {
-    o->pr += dt * geo_force(o->kind, o->M, o->L, o->r);
+    o->pr += dt * geo_force(field_of(o), o->r);
     o->phi += dt * o->L / (o->r * o->r);
     o->t += dt * geo_rate(o);
 }
@@ -314,17 +313,24 @@ double geo_circular_L(double M, double r)
     return r > 3.0 * M ? sqrt(M * r * r / (r - 3.0 * M)) : -1.0;
 }
 
-static double circular(double M, double L, double sign)
+/* The circular radii of the massive kind's potential: sign +1 the stable, -1 the unstable one. */
+static double circular(GeoField f, double sign)
 {
-    double L2 = L * L;
-    if (L2 < 12.0 * M * M * (1.0 - 1e-12)) {
+    double L2 = f.L * f.L;
+    if (L2 < 12.0 * f.M * f.M * (1.0 - 1e-12)) {
         return 0.0;
     }
-    return L2 / (2.0 * M) * (1.0 + sign * sqrt(fmax(0.0, 1.0 - 12.0 * M * M / L2)));
+    return L2 / (2.0 * f.M) * (1.0 + sign * sqrt(fmax(0.0, 1.0 - 12.0 * f.M * f.M / L2)));
 }
 
-double geo_circular_radius(double M, double L) { return circular(M, L, 1.0); }
-double geo_unstable_radius(double M, double L) { return circular(M, L, -1.0); }
+double geo_circular_radius(double M, double L)
+{
+    return circular((GeoField){GEO_MASSIVE, M, L}, 1.0);
+}
+double geo_unstable_radius(double M, double L)
+{
+    return circular((GeoField){GEO_MASSIVE, M, L}, -1.0);
+}
 double geo_isco(double M) { return 6.0 * M; }
 double geo_photon_sphere(double M) { return 3.0 * M; }
 double geo_critical_b(double M) { return 3.0 * sqrt(3.0) * M; }

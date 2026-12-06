@@ -68,13 +68,13 @@ static void test_potential_and_force(void)
     double worst = 0.0;
     for (int kind = 0; kind < 3; kind++)
         for (double r = 2.5; r < 60.0; r += 0.37) {
-            double e = 1e-5 * r, num = -(geo_potential(kind, 1.0, 4.0, r + e) - geo_potential(kind, 1.0, 4.0, r - e)) / (2.0 * e);
-            worst = fmax(worst, fabs(num - geo_force(kind, 1.0, 4.0, r)) / fmax(1e-3, fabs(geo_force(kind, 1.0, 4.0, r))));
+            double e = 1e-5 * r, num = -(geo_potential((GeoField){kind, 1.0, 4.0}, r + e) - geo_potential((GeoField){kind, 1.0, 4.0}, r - e)) / (2.0 * e);
+            worst = fmax(worst, fabs(num - geo_force((GeoField){kind, 1.0, 4.0}, r)) / fmax(1e-3, fabs(geo_force((GeoField){kind, 1.0, 4.0}, r))));
         }
     CHECK(worst < 1e-7, "force is -dV/dr (worst relative %.2e)", worst);
     /* The relativistic potential is Newton's plus -M L^2 / r^3 (written as 1 + 2V). */
     double r = 9.0, L = 4.0;
-    CHECK(fabs(2.0 * geo_potential(GEO_MASSIVE, 1.0, L, r) - (1.0 + 2.0 * geo_potential(GEO_NEWTON, 1.0, L, r) - 2.0 * L * L / (r * r * r))) < 1e-15,
+    CHECK(fabs(2.0 * geo_potential((GeoField){GEO_MASSIVE, 1.0, L}, r) - (1.0 + 2.0 * geo_potential((GeoField){GEO_NEWTON, 1.0, L}, r) - 2.0 * L * L / (r * r * r))) < 1e-15,
           "GR potential = Newton's + the L^2/r^3 term");
 }
 
@@ -128,7 +128,7 @@ static void test_isco(void)
     double L = sqrt(12.0), r = geo_isco(1.0), e = 1e-3;
     CHECK(r == 6.0 && fabs(geo_circular_radius(1.0, L) - 6.0) < 1e-6 && fabs(geo_unstable_radius(1.0, L) - 6.0) < 1e-6, "at L^2 = 12 the two circular radii meet at 6M");
     CHECK(geo_circular_radius(1.0, 3.4) == 0.0, "no circular orbit for L^2 < 12");
-    double v1 = geo_force(GEO_MASSIVE, 1.0, L, r), v2 = -(geo_force(GEO_MASSIVE, 1.0, L, r + e) - geo_force(GEO_MASSIVE, 1.0, L, r - e)) / (2.0 * e);
+    double v1 = geo_force((GeoField){GEO_MASSIVE, 1.0, L}, r), v2 = -(geo_force((GeoField){GEO_MASSIVE, 1.0, L}, r + e) - geo_force((GeoField){GEO_MASSIVE, 1.0, L}, r - e)) / (2.0 * e);
     CHECK(fabs(v1) < 1e-15 && fabs(v2) < 1e-8, "V' = V'' = 0 at 6M (%.2e, %.2e)", v1, v2);
     double rmin = 50.0;
     for (double x = 3.01; x < 50.0; x += 0.001)
@@ -153,7 +153,7 @@ static void test_light(void)
     /* The photon sphere: the light potential peaks at 3M, where 2V / L^2 = 1 / 27 = 1 / bc^2. */
     double best = 0.0, at = 0.0;
     for (double r = 2.1; r < 10.0; r += 1e-4) {
-        double v = geo_potential(GEO_LIGHT, 1.0, 1.0, r);
+        double v = geo_potential((GeoField){GEO_LIGHT, 1.0, 1.0}, r);
         if (v > best) { best = v; at = r; }
     }
     CHECK(fabs(at - geo_photon_sphere(1.0)) < 2e-4 && fabs(2.0 * best - 1.0 / (bc * bc)) < 1e-12, "peak at %.4f, 2V = 1/b_c^2", at);
@@ -162,7 +162,7 @@ static void test_light(void)
         Orbit o;
         geo_init(&o, GEO_LIGHT, 1.0, b, 40.0, 0.0);
         o.E = 1.0;
-        o.pr = -sqrt(1.0 - 2.0 * geo_potential(GEO_LIGHT, 1.0, b, 40.0));
+        o.pr = -sqrt(1.0 - 2.0 * geo_potential((GeoField){GEO_LIGHT, 1.0, b}, 40.0));
         for (int k = 0; k < 200000 && o.state == GEO_MOVING && !(o.pr > 0.0 && o.r > 40.0); k++) geo_step(&o, 0.01);
         CHECK(side < 0 ? o.state == GEO_CAPTURED : o.state == GEO_MOVING, "b = b_c (1 %+g): %s", side * 1e-3, side < 0 ? "falls in" : "escapes");
         if (side > 0) CHECK(o.phi > 2.0 * PI, "just above b_c the light winds round the hole (%.2f rad)", o.phi);
@@ -173,7 +173,7 @@ static void test_light(void)
         Orbit o;
         geo_init(&o, GEO_LIGHT, 1.0, b, r0, 0.0);
         o.E = 1.0;
-        o.pr = -sqrt(1.0 - 2.0 * geo_potential(GEO_LIGHT, 1.0, b, r0));
+        o.pr = -sqrt(1.0 - 2.0 * geo_potential((GeoField){GEO_LIGHT, 1.0, b}, r0));
         double exact = geo_swept_angle(&o, r0), total = geo_swept_angle(&o, INFINITY) - PI;
         double swept = angle_back_at(&o, 0.002 * b, r0, 10000000);
         CHECK(fabs(swept - exact) < 1e-8, "b = %g: integrated sweep %.12f, quadrature %.12f", b, swept, exact);
