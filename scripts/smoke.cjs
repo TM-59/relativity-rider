@@ -1028,6 +1028,7 @@ async function run() {
         orbit: langOf('#bh-status'),
         sky: langOf('#sky-status'),
         story: langOf('#story-title'),
+        footer: langOf('footer span'),
         mute: document.querySelector('#mute')?.getAttribute('aria-label'),
       };
     });
@@ -1036,8 +1037,36 @@ async function run() {
       `the observatory words in Japanese (${JSON.stringify(words)})`,
     );
     check(
-      words.orbit === 'en' && words.sky === 'ja' && words.story === 'ja',
-      'untranslated panels are marked English, the story and the window stay Japanese',
+      words.orbit === 'ja' && words.sky === 'ja' && words.story === 'ja' && words.footer === 'en',
+      'untranslated panels are marked English, the story, the black hole and the window stay Japanese',
+    );
+    // #114: the black-hole orbit reads in Japanese, with no English marks left inside it.
+    const orbit2 = await pg.evaluate(() => {
+      const text = (/** @type {string} */ sel) => document.querySelector(sel)?.textContent ?? '';
+      const panel = document.querySelector('#bh-orbit')?.closest('.orbit-layout');
+      return {
+        status: text('#bh-status'),
+        mode: text('#bh-mode'),
+        k1: text('#bh-k1'),
+        freeze: text('#bh-freeze'),
+        launch: text('#bh-launch'),
+        name: text('#bh-l-name'),
+        note: text('#bh-note'),
+        view: document.querySelector('#bh-orbit')?.getAttribute('aria-label') ?? '',
+        marked: panel ? panel.querySelectorAll('[lang="en"]').length : -1,
+      };
+    });
+    check(
+      /[ぁ-んァ-ン一-龯]/.test(orbit2.status) &&
+        ['粒子', '光'].includes(orbit2.mode) &&
+        ['1 周の回り(実測)', '30 M の内側で曲がった角(実測)'].includes(orbit2.k1) &&
+        ['止める', '続ける'].includes(orbit2.freeze) &&
+        orbit2.launch.startsWith('放つ') &&
+        ['角運動量 L', '衝突パラメータ b'].includes(orbit2.name) &&
+        /[ぁ-ん]/.test(orbit2.note) &&
+        orbit2.view.startsWith('上から見た軌道面') &&
+        orbit2.marked === 0,
+      `the black-hole orbit in Japanese (${JSON.stringify(orbit2)})`,
     );
     // #115: the view from the window reads in Japanese, with no English marks left inside it.
     const window3 = await pg.evaluate(() => {
@@ -1107,6 +1136,11 @@ async function run() {
         (await pg.locator('#sky-status').textContent()) ?? '',
       ) && (await pg.locator('#sky-sweep').textContent())?.startsWith('Sweep 0 → 0.99 c'),
       'switching back gives the view from the window in English',
+    );
+    check(
+      ['PARTICLE', 'LIGHT'].includes((await pg.locator('#bh-mode').textContent()) ?? '') &&
+        ['Freeze', 'Continue'].includes((await pg.locator('#bh-freeze').textContent()) ?? ''),
+      'switching back gives the black-hole orbit in English',
     );
     check(
       (await pg
