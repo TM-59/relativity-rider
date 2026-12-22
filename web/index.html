@@ -138,37 +138,37 @@
     </div>
   </section>
   <section id="sky" class="orbits" aria-label="The view from the window">
-    <div class="orbit-intro"><p class="eyebrow" data-i18n="window">03 / THE VIEW FROM THE WINDOW</p><h2 data-i18n-fallback>Look out at near light speed.</h2>
-      <p data-i18n-fallback>The ship moves at β = v / c past stars that are at rest. Light from each star reaches the moving ship from further ahead (aberration), shifted in frequency by the Doppler factor D, and the stars crowd toward the direction of motion: half of all of them sit inside a cone of half-angle arccos β. The same C, compiled to WebAssembly, computes every star's direction, D, black-body colour and visible-band brightness; JavaScript only draws the dots.</p></div>
+    <div class="orbit-intro"><p class="eyebrow" data-i18n="window">03 / THE VIEW FROM THE WINDOW</p><h2 data-i18n="skyTitle">Look out at near light speed.</h2>
+      <p data-i18n="skyIntro">The ship moves at β = v / c past stars that are at rest. Light from each star reaches the moving ship from further ahead (aberration), shifted in frequency by the Doppler factor D, and the stars crowd toward the direction of motion: half of all of them sit inside a cone of half-angle arccos β. The same C, compiled to WebAssembly, computes every star's direction, D, black-body colour and visible-band brightness; JavaScript only draws the dots.</p></div>
     <div class="layout orbit-layout">
-      <section class="panel" aria-label="The sky at rest and on board" data-i18n-fallback>
-        <div class="view-heading"><span><i class="live-dot" aria-hidden="true"></i> WHOLE SKY</span><span id="sky-status-head">centre: ahead · rim: behind</span></div>
-        <div class="orbit-view sky-wrap"><canvas id="sky-view" role="img" aria-label="Two discs showing the whole sky: on the left at rest, on the right from the moving ship. The centre of each disc is the direction of motion, the rim is straight behind, rings are every 30 degrees. Each dot is a catalogue star, coloured as a black body and sized by its visible-band brightness; the dashed yellow ring holds half of all stars."></canvas>
-          <div class="scene-label" data-i18n-fallback><span id="sky-status" role="status">Loading…</span><small>Dots are computed star positions, not a picture</small></div>
+      <section class="panel" aria-label="The sky at rest and on board" data-i18n-label="skyPanel">
+        <div class="view-heading"><span><i class="live-dot" aria-hidden="true"></i> <span data-i18n="skyWhole">WHOLE SKY</span></span><span id="sky-status-head" data-i18n="skyHead">centre: ahead · rim: behind</span></div>
+        <div class="orbit-view sky-wrap"><canvas id="sky-view" role="img" data-i18n-label="skyView" aria-label="Two discs showing the whole sky: on the left at rest, on the right from the moving ship. The centre of each disc is the direction of motion, the rim is straight behind, rings are every 30 degrees. Each dot is a catalogue star, coloured as a black body and sized by its visible-band brightness; the dashed yellow ring holds half of all stars."></canvas>
+          <div class="scene-label"><span id="sky-status" role="status">Loading…</span><small data-i18n="skyDots">Dots are computed star positions, not a picture</small></div>
           <div id="sky-coach" class="coach" hidden role="status"><span class="coach-finger" aria-hidden="true">☝</span><p id="sky-coach-text" class="coach-text"></p><span id="sky-coach-count" class="coach-count"></span><button id="sky-coach-skip" class="coach-skip" type="button">Skip</button></div></div>
-        <section data-i18n-fallback class="legend" aria-label="Legend of the sky">
-          <span><i class="key ring30"></i> rings every 30° from the direction of motion</span>
-          <span><i class="key level"></i> half of all stars inside arccos β (dashed)</span>
-          <span>dot colour: black body at D·T · dot size: visible-band flux</span>
+        <section class="legend" aria-label="Legend of the sky" data-i18n-label="skyLegend">
+          <span><i class="key ring30"></i> <span data-i18n="skyRings">rings every 30° from the direction of motion</span></span>
+          <span><i class="key level"></i> <span data-i18n="skyHalf">half of all stars inside arccos β (dashed)</span></span>
+          <span data-i18n="skyDotKey">dot colour: black body at D·T · dot size: visible-band flux</span>
         </section>
-        <canvas id="sky-curves" role="img" aria-label="Left: the angle on board against the angle at rest (yellow), with no change dashed. Right, on a log scale against the angle on board: the Doppler factor D (orange), the number of stars per solid angle D squared (pink) and the visible-band flux of a 5800 K star (dashed blue)."></canvas>
-        <section data-i18n-fallback class="legend" aria-label="Legend of the curves">
-          <span><i class="key level"></i> θ′ against θ</span><span><i class="key world"></i> Doppler factor D</span><span><i class="key photon-solid"></i> stars per solid angle D²</span><span><i class="key newton"></i> visible flux of a 5800 K star</span>
+        <canvas id="sky-curves" role="img" data-i18n-label="skyCurves" aria-label="Left: the angle on board against the angle at rest (yellow), with no change dashed. Right, on a log scale against the angle on board: the Doppler factor D (orange), the number of stars per solid angle D squared (pink) and the visible-band flux of a 5800 K star (dashed blue)."></canvas>
+        <section class="legend" aria-label="Legend of the curves" data-i18n-label="skyCurveLegend">
+          <span><i class="key level"></i> <span data-i18n="skyCurveAngle">θ′ against θ</span></span><span><i class="key world"></i> <span data-i18n="skyCurveD">Doppler factor D</span></span><span><i class="key photon-solid"></i> <span data-i18n="skyCurveD2">stars per solid angle D²</span></span><span><i class="key newton"></i> <span data-i18n="skyCurveBand">visible flux of a 5800 K star</span></span>
         </section>
-        <section class="telemetry bh-telemetry" aria-label="Sky readouts">
-          <div><span>LORENTZ γ</span><strong id="sky-gamma">—</strong></div>
-          <div><span>HALF OF THE STARS INSIDE</span><strong id="sky-cone">—</strong><small>°</small></div>
-          <div><span>STARS AHEAD · EXPECTED</span><strong id="sky-ahead">—</strong></div>
-          <div><span>D AHEAD · BEHIND</span><strong id="sky-doppler">—</strong></div>
+        <section class="telemetry bh-telemetry" aria-label="Sky readouts" data-i18n-label="skyReadouts">
+          <div><span data-i18n="skyGamma">LORENTZ γ</span><strong id="sky-gamma">—</strong></div>
+          <div><span data-i18n="skyCone">HALF OF THE STARS INSIDE</span><strong id="sky-cone">—</strong><small>°</small></div>
+          <div><span data-i18n="skyAhead">STARS AHEAD · EXPECTED</span><strong id="sky-ahead">—</strong></div>
+          <div><span data-i18n="skyDoppler">D AHEAD · BEHIND</span><strong id="sky-doppler">—</strong></div>
         </section>
-        <p class="bh-laps">A 5800 K star dead ahead looks like <b id="sky-sun">—</b> as bright in the visible band.</p>
+        <p class="bh-laps"><span data-i18n="skySunPre">A 5800 K star dead ahead looks like </span><b id="sky-sun">—</b><span data-i18n="skySunPost"> as bright in the visible band.</span></p>
       </section>
-      <aside class="control-panel bh-controls" aria-label="Sky controls" data-i18n-fallback>
-        <p class="eyebrow">THE SHIP'S SPEED</p><h2>Speed up,<br>watch the sky move.</h2>
-        <label for="sky-beta"><span>Speed β = v / c</span><output id="sky-beta-out">0.90 c</output></label>
+      <aside class="control-panel bh-controls" aria-label="Sky controls" data-i18n-label="skyControls">
+        <p class="eyebrow" data-i18n="skySpeedEyebrow">THE SHIP'S SPEED</p><h2><span data-i18n="skySpeedTitle1">Speed up,</span><br><span data-i18n="skySpeedTitle2">watch the sky move.</span></h2>
+        <label for="sky-beta"><span data-i18n="skySpeed">Speed β = v / c</span><output id="sky-beta-out">0.90 c</output></label>
         <input id="sky-beta" type="range" min="0" max="0.99" step="0.01" value="0.9">
-        <fieldset class="bh-kind sky-presets" aria-label="Preset speeds"><button id="sky-05" type="button" aria-pressed="false">0.5 c</button><button id="sky-09" type="button" aria-pressed="true">0.9 c</button><button id="sky-099" type="button" aria-pressed="false">0.99 c</button></fieldset>
-        <div class="experiment"><p class="eyebrow">OR WATCH</p>
+        <fieldset class="bh-kind sky-presets" aria-label="Preset speeds" data-i18n-label="skyPresets"><button id="sky-05" type="button" aria-pressed="false">0.5 c</button><button id="sky-09" type="button" aria-pressed="true">0.9 c</button><button id="sky-099" type="button" aria-pressed="false">0.99 c</button></fieldset>
+        <div class="experiment"><p class="eyebrow" data-i18n="skyWatch">OR WATCH</p>
           <button id="sky-sweep" type="button">Sweep 0 → 0.99 c <span aria-hidden="true">→</span></button>
           <p id="sky-note">Stars at rest; the ship moves to the right of the page, toward the centre of each disc.</p></div>
       </aside>
