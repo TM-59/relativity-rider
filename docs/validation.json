@@ -1,6 +1,6 @@
 {
-  "checks": 154,
-  "seconds": 161.701473454,
+  "checks": 164,
+  "seconds": 97.249397272,
   "equivalence": {
     "rows": 38,
     "columns": 19,
@@ -46,30 +46,30 @@
   "errors": 0,
   "externalRequests": 0,
   "handTrip": {
-    "tau": 3.7955884206493526,
-    "t": 6.130095874323445,
-    "x": 4.249916814983706,
-    "v": -0.03638983323703984,
-    "trims": 6
+    "tau": 4.937350791088589,
+    "t": 7.31200268375938,
+    "x": 4.2499368352748155,
+    "v": -0.0454759978233381,
+    "trims": 4
   },
   "story": {
     "waited": {
       "ending": 0,
-      "ended": "You come down on the pad at last, later than you meant to. The dish mast is dark. The window lamp is not.Oren is at the pad in her coat. He is older than you now, and he says so before he says hello.Mum's watch, in your pocket, has lost exactly the years you weren't here. You hand it to him slow.Vela's clock: 16.58 yr. Oren's clock: 19.80 yr. Between them: 3.22 yr.",
-      "tau": 16.57999999999728,
-      "t": 19.79699104931131,
+      "ended": "You come down on the pad at last, later than you meant to. The dish mast is dark. The window lamp is not.Oren is at the pad in her coat. He is older than you now, and he says so before he says hello.Mum's watch, in your pocket, has lost exactly the years you weren't here. You hand it to him slow.Vela's clock: 15.92 yr. Oren's clock: 19.38 yr. Between them: 3.46 yr.",
+      "tau": 15.919999999996616,
+      "t": 19.375294243511455,
       "failures": 0,
-      "red": 1.859999999999906,
-      "steps": 899
+      "red": 1.2029999999999783,
+      "steps": 679
     },
     "turned": {
       "ending": 1,
-      "ended": "You come in on fumes, a long time before anyone planned for. Nobody is on the pad.Then Oren comes running across the field with his glasses in his hand, shouting your name as if the dish could still carry it.You give him the watch. He holds it to his ear the way she used to and listens to it count out of step with his.Vela's clock: 15.95 yr. Oren's clock: 19.86 yr. Between them: 3.91 yr.",
-      "tau": 15.949999999996821,
-      "t": 19.856848861097834,
+      "ended": "You come in on fumes, a long time before anyone planned for. Nobody is on the pad.Then Oren comes running across the field with his glasses in his hand, shouting your name as if the dish could still carry it.You give him the watch. He holds it to his ear the way she used to and listens to it count out of step with his.Vela's clock: 16.50 yr. Oren's clock: 21.03 yr. Between them: 4.53 yr.",
+      "tau": 16.499999999997403,
+      "t": 21.03045702547468,
       "failures": 2,
-      "red": 5.544000000000186,
-      "steps": 858
+      "red": 5.302000000000105,
+      "steps": 679
     }
   },
   "demo": {
