@@ -86,15 +86,15 @@ export const LESSONS = {
   sky: [
     {
       en: 'Drag the speed β. The disc “on board” is the sky from the ship: the same stars crowd toward its centre, straight ahead.',
-      ja: '速さ β を動かす。「ON BOARD」の円が船からの空。同じ星が円の中心(真正面)へ寄る。',
+      ja: '速さ β を動かす。「船の上」の円が船からの空。同じ星が円の中心(真正面)へ寄る。',
     },
     {
       en: 'Press 0.99 c. Half of all stars now sit inside the dashed ring, and the readouts give γ and D ahead and behind.',
-      ja: '「0.99 c」を押す。全部の星の半分が点線の輪の内側に入る。読み値が γ と前後の D を示す。',
+      ja: '「0.99 c」を押す。全部の星の半分が破線の輪の内側に入る。読み値が γ と前後の D を示す。',
     },
     {
       en: 'Press Sweep and watch the curves below: D and the number of stars ahead grow as β goes from 0 to 0.99.',
-      ja: '「Sweep」を押して下の曲線を見る。β が 0 から 0.99 へ上がると、D と前方の星の数が増える。',
+      ja: '「通しで見る」を押して下の曲線を見る。β が 0 から 0.99 へ上がると、D と前方の星の数が増える。',
     },
   ],
 };
