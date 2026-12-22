@@ -1125,6 +1125,10 @@ async function run() {
       `the view from the window in Japanese (${JSON.stringify(window3)})`,
     );
     check(words.mute === '音楽を消す', 'the mute button is named in Japanese');
+    check(
+      (await pg.locator('#story-options').getAttribute('data-more')) === '続きは下に ↓',
+      'the story cue for hidden words is in Japanese',
+    );
     // #112: the two clocks and the engine's Pause and Back to Earth follow the switch, without English marks.
     const clocks = await pg.evaluate(() => {
       const text = (/** @type {string} */ sel) => document.querySelector(sel)?.textContent ?? '';
@@ -1437,6 +1441,33 @@ async function run() {
       parseFloat(getComputedStyle(document.querySelector('#meter-ly') ?? document.body).fontSize),
     );
     check(unit >= 14, `${w}x${h} the corner meter's unit is ${unit}px`);
+    // #113: words hidden under the pinned choices are marked with the cue; read to the end, the mark goes and the
+    // last line sits above the choices.
+    const more = await mobile.evaluate(() => {
+      const box = /** @type {HTMLElement} */ (document.getElementById('story-scene'));
+      const options = /** @type {HTMLElement} */ (document.getElementById('story-options'));
+      const before = {
+        hidden: box.scrollHeight - box.clientHeight,
+        more: box.classList.contains('more'),
+        cue: getComputedStyle(options, '::before').content,
+      };
+      box.scrollTop = box.scrollHeight;
+      box.dispatchEvent(new Event('scroll'));
+      const last = document.getElementById('story-text')?.lastElementChild?.getBoundingClientRect();
+      const after = {
+        more: box.classList.contains('more'),
+        gap: Math.round(options.getBoundingClientRect().top - (last?.bottom ?? 0)),
+      };
+      box.scrollTop = 0;
+      box.dispatchEvent(new Event('scroll'));
+      return { before, after };
+    });
+    check(
+      (more.before.hidden <= 4 || (more.before.more && more.before.cue.includes('More below'))) &&
+        !more.after.more &&
+        more.after.gap >= 0,
+      `${w}x${h} hidden story words are marked and readable to the end (${JSON.stringify(more)})`,
+    );
     if (w === 390) {
       await mobile.locator('#story-scene').scrollIntoViewIfNeeded();
       await capture(mobile, 'story-mobile');

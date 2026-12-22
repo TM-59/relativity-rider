@@ -99,6 +99,8 @@ export const OBS = {
       'Each step advances the ship clock by 0.0044 yr with the exact closed form of hyperbolic motion (units c = 1, years and light-years), in C compiled to WebAssembly. JavaScript only draws and reads inputs. The paintings and the two foxes are illustrations; their markers sit on computed events.',
     footerSub: '/ C11 special relativity',
     footerMotto: 'Every clock is right. They just disagree.',
+    // C3 (#113): the cue over the story's pinned choices while words are hidden below them.
+    storyMore: 'More below ↓',
     // C4 (#114): the black-hole orbit, its legends, readouts and controls, and the words it draws.
     bhTitle: 'Orbit a black hole.',
     bhIntro:
@@ -326,6 +328,7 @@ export const OBS = {
       '1 刻みごとに、双曲運動の厳密な閉形式で船の時計を 0.0044 年進める(単位 c = 1、年と光年)。計算は WebAssembly にした C。JavaScript は描画と入力の読み取りだけ。絵と 2 人の狐は挿絵で、目印は計算した事象の上に置く。',
     footerSub: '/ C11 の特殊相対論',
     footerMotto: 'どの時計も正しい。ただ食い違うだけ。',
+    storyMore: '続きは下に ↓',
     bhTitle: 'ブラックホールのまわりを回る。',
     bhIntro:
       '質量 M のまわりの一般相対論(G = c = 1: 長さと時間は M を単位にする。太陽なら M = 1.48 km)。WebAssembly にした同じ C が、4 次のシンプレクティックな刻みで測地線を積分する。軌道は 1 周ごとに少しずつ回り、光は曲がって捕まることもあり、6 M より内側では円軌道が保てない。',
