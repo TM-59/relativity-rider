@@ -1,6 +1,8 @@
 import { BgmPlayer, cue } from './bgm.mjs';
+import { coachTick, skip, teach, tellOnce, wasRead } from './coach.mjs';
 import { drawMeter } from './hud.mjs';
 import { fallback, getLang, obs, setLang } from './i18n.mjs';
+import { FIRSTS, LESSONS } from './lessons.mjs';
 import { startOrbits } from './orbits.mjs';
 import createRider from './physics.mjs';
 import { clearReach, reach } from './reach.mjs';
@@ -519,6 +521,57 @@ function showScene() {
   box.scrollTop = 0;
   firstElement(options).focus({ preventScroll: true });
 }
+// ------------------------------------------------------------------ the first-time walk-through (#106–#108)
+/**
+ * @param {string[]} targets
+ * @param {import('./lessons.mjs').Words[]} words
+ * @param {(() => boolean)[]} done
+ * @returns {import('./coach.mjs').Step[]}
+ */
+const steps = (targets, words, done) =>
+  words.map((w, i) => ({ target: targets[i], words: w, done: done[i] }));
+// Each step waits for the C model to report your input; nothing here presses a control or sets a C value.
+const flightSteps = steps(
+  ['#accel', '#accel', '.clockcard.twin', '#decel', '#reset'],
+  LESSONS.flight,
+  [
+    () => !story && state.mode === 0 && state.thrust > 0,
+    () => !story && state.mode === 0 && state.thrust === 0 && state.v > 0.01,
+    () => !story && state.gap > 0.05,
+    () => !story && state.mode === 0 && state.thrust < 0,
+    () => !story && state.mode === 0 && state.tau === 0,
+  ],
+);
+const demoSteps = steps(['#demo', '#scene', '#pause', '#reset'], LESSONS.demo, [
+  () => !story && state.mode === 1,
+  () => !story && state.mode === 1 && state.v > 0.5,
+  () => !story && state.mode === 1 && paused,
+  () => !story && state.mode === 0,
+]);
+const storySteps = steps(['#story-options', '#accel', '#decel', '#meter'], LESSONS.story, [
+  () => story && cs.scene < 0,
+  () => story && cs.command === 1,
+  () => story && cs.command === 2,
+  () => story && (cs.loud >= 1 || cs.failures >= 1 || cs.scene >= 0),
+]);
+function teachTick() {
+  if (!engine) return;
+  if (story) teach('story', storySteps);
+  else if (!wasRead('flight')) teach('flight', flightSteps);
+  else teach('demo', demoSteps);
+  const now = performance.now();
+  if (story) {
+    if (cs.held > 0) tellOnce('hold', FIRSTS.hold, now);
+    if (cs.fuel < cs.redLine) tellOnce('red', FIRSTS.red, now);
+    if (cs.leak > 0) tellOnce('leak', FIRSTS.leak, now);
+    if (cs.failures > 0) tellOnce('rescue', FIRSTS.rescue, now);
+  }
+  coachTick(lang, now, () => engine && render());
+}
+$('coach-skip').onclick = () => {
+  skip();
+  render();
+};
 /**
  * A3 (#105): the trip's gains and costs at Home, each one a C field of the trip (no number is worked out here).
  * Gains are green, costs amber; a rescue is listed as a cost, never as an achievement.
@@ -872,6 +925,7 @@ function render() {
   // Free flight and the experiment keep English words until their own child Issue (C1) translates them.
   for (const id of ['mode-name', 'status', 'engine', 'accel', 'decel', 'control-goal'])
     fallback($(id), !story);
+  teachTick();
   drawScene();
   drawPlot();
   window.rrView = {
