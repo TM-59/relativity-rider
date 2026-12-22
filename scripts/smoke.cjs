@@ -1037,8 +1037,39 @@ async function run() {
       `the observatory words in Japanese (${JSON.stringify(words)})`,
     );
     check(
-      words.orbit === 'ja' && words.sky === 'ja' && words.story === 'ja' && words.footer === 'en',
-      'untranslated panels are marked English, the story, the black hole and the window stay Japanese',
+      words.orbit === 'ja' && words.sky === 'ja' && words.story === 'ja' && words.footer === 'ja',
+      'every panel stays Japanese: the story, the black hole, the window and the footer',
+    );
+    // #111: the flight panel, the two-clock chart, the field notes and the footer read in Japanese, no English marks.
+    const flight = await pg.evaluate(() => {
+      const text = (/** @type {string} */ sel) =>
+        document.querySelector(sel)?.textContent?.trim() ?? '';
+      return {
+        h1: text('.intro h1'),
+        legend: text('[data-i18n="keyWorld"]'),
+        speed: text('[data-i18n="tSpeed"]'),
+        engine: text('[data-i18n="engineEyebrow"]'),
+        demo: text('#demo'),
+        chart: text('.chart-heading h2'),
+        notes: text('[data-i18n="notesTitle"]'),
+        footer: text('footer'),
+        scene: document.querySelector('#scene')?.getAttribute('aria-label') ?? '',
+        marked: document.querySelectorAll('main [lang="en"], footer[lang="en"], footer [lang="en"]')
+          .length,
+      };
+    });
+    check(
+      flight.h1.startsWith('4.2 光年先の星へ飛ぶ。') &&
+        flight.legend === 'ロケットの世界線(計算)' &&
+        flight.speed === '速さ v / c' &&
+        flight.engine === 'あなたのエンジン' &&
+        flight.demo.startsWith('1 g で反転噴射する旅') &&
+        flight.chart === '2 つの時計' &&
+        flight.notes === '同じ距離、船の上では短い時間。' &&
+        flight.footer.includes('どの時計も正しい。') &&
+        flight.scene.startsWith('地球系の時空図') &&
+        flight.marked === 0,
+      `the flight panel, the chart, the notes and the footer in Japanese (${JSON.stringify(flight)})`,
     );
     // #114: the black-hole orbit reads in Japanese, with no English marks left inside it.
     const orbit2 = await pg.evaluate(() => {
@@ -1151,6 +1182,39 @@ async function run() {
         ])
         .then((r) => r.join('|'))) === 'en|en|A SPACETIME OBSERVATORY',
       'switching back restores English and drops the fallback marks',
+    );
+    await pg.close();
+  }
+  // #111: free flight opened in Japanese: the mode, the state, the engine, the buttons and the goal note.
+  {
+    const pg = await context.newPage();
+    track(pg);
+    await ready(pg, `${origin}/?lang=ja`);
+    const ja = await pg.evaluate(() => {
+      const text = (/** @type {string} */ sel) =>
+        document.querySelector(sel)?.textContent?.trim() ?? '';
+      return {
+        mode: text('#mode-name'),
+        status: text('#status'),
+        engine: text('#engine'),
+        accel: text('#accel'),
+        name: document.querySelector('#accel')?.getAttribute('aria-label') ?? '',
+        goal: document.querySelector('#control-goal')?.innerHTML ?? '',
+        note: text('#experiment-note'),
+        marked: document.querySelectorAll('main [lang="en"]').length,
+      };
+    });
+    check(
+      ja.mode === '手動飛行' &&
+        ja.status === '地球で待機 ·「加速」を押し続ける' &&
+        ja.engine === 'エンジン停止 · 慣性飛行' &&
+        ja.accel.startsWith('加速') &&
+        ja.name === '星へ向けて加速' &&
+        ja.goal.includes('<kbd>W</kbd>') &&
+        ja.goal.includes('固有加速度') &&
+        ja.note.startsWith('あなたのエンジン、あなたの旅。') &&
+        ja.marked === 0,
+      `free flight in Japanese (${JSON.stringify(ja)})`,
     );
     await pg.close();
   }
