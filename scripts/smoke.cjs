@@ -987,6 +987,17 @@ async function run() {
     await mobile.locator('body').evaluate((el) => el.scrollWidth <= innerWidth),
     '390px has no overflow',
   );
+  // #123: the name in the top bar wraps so the music button stays inside a 375 px screen.
+  await mobile.setViewportSize({ width: 375, height: 812 });
+  await mobile.clock.runFor(100);
+  check(
+    await mobile.evaluate(
+      () => document.documentElement.scrollWidth <= document.documentElement.clientWidth,
+    ),
+    '375px keeps the music button inside the top bar',
+  );
+  await mobile.setViewportSize({ width: 390, height: 844 });
+  await mobile.clock.runFor(100);
   for (const el of await mobile.locator('button').all()) {
     const rect = await boxOf(el);
     check(rect.width >= 44 && rect.height >= 44, 'buttons have 44px touch target');
@@ -1098,6 +1109,23 @@ async function run() {
     await mobile.locator('body').evaluate((el) => el.scrollWidth <= innerWidth),
     '844x390 has no overflow',
   );
+  // The playability check (#123): the diagram fills at least half of a landscape phone, both engine buttons stay
+  // inside the screen, and the hook names the scene canvas its tap points refer to.
+  const wide = await mobile.evaluate(() => {
+    const s = document.getElementById('scene')?.getBoundingClientRect(),
+      d = document.getElementById('decel')?.getBoundingClientRect();
+    return {
+      share: s ? (s.width * s.height) / (innerWidth * innerHeight) : 0,
+      decel: d ? d.right <= innerWidth : false,
+      canvas: window.__tmGate.canvas() === document.getElementById('scene'),
+    };
+  });
+  check(
+    wide.share >= 0.5,
+    `844x390: the diagram covers ${(wide.share * 100).toFixed(0)}% of the screen`,
+  );
+  check(wide.decel, '844x390: Decelerate stays inside the screen');
+  check(wide.canvas, 'the hook names the scene canvas');
   for (const el of await mobile.locator('button').all()) {
     const rect = await boxOf(el);
     check(
