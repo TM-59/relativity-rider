@@ -1341,7 +1341,108 @@ footer > span:last-child {
     transform: rotate(calc(var(--turn) + 540deg));
   }
 }
+/* A2 (#104): the corner meter of The Long Echo, bottom right of the diagram, above the axis. */
+#meter {
+  position: absolute;
+  right: 12px;
+  bottom: 56px;
+  z-index: 2;
+  width: 190px;
+  display: grid;
+  gap: 6px;
+  padding: 8px 10px;
+  border: 1px solid #6cc4ff66;
+  border-radius: 8px;
+  background: #0a0d20d8;
+  pointer-events: none;
+  font:
+    700 13px / 1 system-ui,
+    sans-serif;
+  color: #e6ecff;
+}
+#meter-legs {
+  display: flex;
+  gap: 5px;
+  justify-content: space-between;
+}
+.meter-pip {
+  flex: 1;
+  height: 8px;
+  border-radius: 4px;
+  border: 1px solid #7fe0a8;
+}
+.meter-pip[data-state="done"] {
+  background: #7fe0a8;
+}
+.meter-pip[data-state="now"] {
+  background: linear-gradient(90deg, #7fe0a8 50%, transparent 50%);
+}
+.meter-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.meter-icon {
+  flex: none;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+}
+.meter-icon.target {
+  border: 3px double #ffe27a;
+}
+.meter-icon.tank {
+  border-radius: 3px;
+  background: linear-gradient(0deg, #6cc4ff 60%, #2a3360 60%);
+}
+.meter-track {
+  position: relative;
+  flex: 1;
+  height: 10px;
+  border-radius: 5px;
+  background: #2a3360;
+  overflow: visible;
+}
+.meter-fill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  border-radius: 5px;
+  background: #ffe27a;
+}
+.meter-fill.fuel {
+  background: #6cc4ff;
+}
+#meter[data-red="true"] .meter-fill.fuel {
+  background: #ff7a6b;
+}
+#meter-brake {
+  position: absolute;
+  top: -4px;
+  bottom: -4px;
+  width: 0;
+  border-left: 2px dashed #ff8fb8;
+}
+#meter-brake[data-reached="true"] {
+  border-left-style: solid;
+}
+.meter-row.clocks {
+  justify-content: space-between;
+}
+.meter-vela {
+  color: #ffb36b;
+}
+.meter-oren {
+  color: #7fe0a8;
+}
+@media (max-width: 720px), (max-height: 500px), (pointer: coarse) {
+  #meter {
+    width: 168px;
+    bottom: 48px;
+    font-size: 14px;
+  }
+}
 /* The id rules above set display; keep [hidden] winning for the success layer and the corner meter. */
-#reach[hidden] {
+#reach[hidden],
+#meter[hidden] {
   display: none;
 }

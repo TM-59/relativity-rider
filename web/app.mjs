@@ -1,4 +1,5 @@
 import { BgmPlayer, cue } from './bgm.mjs';
+import { drawMeter } from './hud.mjs';
 import { fallback, getLang, obs, setLang } from './i18n.mjs';
 import { startOrbits } from './orbits.mjs';
 import createRider from './physics.mjs';
@@ -436,7 +437,7 @@ function applyLang() {
   ];
   for (const [id, key] of labels) $(id).textContent = t$(key);
   $('u-red').textContent = t$('yr');
-  $('u-range').textContent = $('u-brake').textContent = t$('ly');
+  $('u-range').textContent = $('u-brake').textContent = $('meter-ly').textContent = t$('ly');
 }
 /**
  * @param {Scene} s
@@ -574,6 +575,8 @@ function renderStory() {
   // A scene on screen always hides the banner; the C trip also clears it when a heavy scene opens.
   banner.hidden = !cs.banner || cs.scene >= 0;
   sceneLabel().hidden = cs.scene >= 0;
+  // A2: the corner meter while a leg runs (hidden under a scene and at Home).
+  drawMeter(cs, cs.scene < 0 && cs.leg < 5);
 }
 
 /* Spacetime diagram in the Earth frame: x in light-years across, Earth time t in years upwards. */
@@ -770,6 +773,7 @@ function render() {
   else {
     $('banner').hidden = true;
     sceneLabel().hidden = false;
+    $('meter').hidden = true;
   }
   $('mode-name').textContent = story ? t$('mode') : modeNames[state.mode];
   $('clock').textContent = `τ = ${state.tau.toFixed(2)} yr`;
