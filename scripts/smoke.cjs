@@ -1036,8 +1036,33 @@ async function run() {
       `the observatory words in Japanese (${JSON.stringify(words)})`,
     );
     check(
-      words.orbit === 'en' && words.sky === 'en' && words.story === 'ja',
-      'untranslated panels are marked English, the story stays Japanese',
+      words.orbit === 'en' && words.sky === 'ja' && words.story === 'ja',
+      'untranslated panels are marked English, the story and the window stay Japanese',
+    );
+    // #115: the view from the window reads in Japanese, with no English marks left inside it.
+    const window3 = await pg.evaluate(() => {
+      const text = (/** @type {string} */ sel) => document.querySelector(sel)?.textContent ?? '';
+      const panel = document.querySelector('#sky-view')?.closest('.orbit-layout');
+      return {
+        status: text('#sky-status'),
+        sweep: text('#sky-sweep'),
+        cone: text('.bh-telemetry [data-i18n="skyCone"]'),
+        note: text('#sky-note'),
+        title: document.querySelector('#sky-beta')?.closest('.control-panel')?.querySelector('h2')
+          ?.textContent,
+        view: document.querySelector('#sky-view')?.getAttribute('aria-label') ?? '',
+        marked: panel ? panel.querySelectorAll('[lang="en"]').length : -1,
+      };
+    });
+    check(
+      /^β = \d\.\d\d: \d+ 個のうち \d+ 個の星が船の前方$/.test(window3.status) &&
+        window3.sweep.startsWith('0 → 0.99 c まで通しで見る') &&
+        window3.cone === '星の半分が入る角' &&
+        /[ぁ-ん]/.test(window3.note) &&
+        window3.title === '速さを上げて、空の動きを見る。' &&
+        window3.view.startsWith('全天を示す') &&
+        window3.marked === 0,
+      `the view from the window in Japanese (${JSON.stringify(window3)})`,
     );
     check(words.mute === '音楽を消す', 'the mute button is named in Japanese');
     // #112: the two clocks and the engine's Pause and Back to Earth follow the switch, without English marks.
@@ -1076,6 +1101,12 @@ async function run() {
       (await pg.locator('#clock').textContent())?.endsWith(' yr') &&
         (await pg.locator('#reset').textContent()) === 'Back to Earth',
       'switching back gives the clocks and Back to Earth in English',
+    );
+    check(
+      /^β = \d\.\d\d: \d+ of \d+ stars ahead of the ship$/.test(
+        (await pg.locator('#sky-status').textContent()) ?? '',
+      ) && (await pg.locator('#sky-sweep').textContent())?.startsWith('Sweep 0 → 0.99 c'),
+      'switching back gives the view from the window in English',
     );
     check(
       (await pg
