@@ -522,8 +522,23 @@ function showScene() {
   }
   $('banner').hidden = true;
   box.scrollTop = 0;
+  options.dataset.more = obs('storyMore');
   firstElement(options).focus({ preventScroll: true });
+  markMore();
 }
+/**
+ * C3 (#113): the reading layer scrolls under the pinned choices. While words are still hidden below them, mark the
+ * layer so the choices show a fade and a "more below" cue; reading to the end (or a taller screen) removes it.
+ */
+function markMore() {
+  const box = $('story-scene');
+  box.classList.toggle(
+    'more',
+    !box.hidden && box.scrollHeight - box.scrollTop - box.clientHeight > 4,
+  );
+}
+$('story-scene').addEventListener('scroll', markMore, { passive: true });
+new ResizeObserver(markMore).observe($('story-scene'));
 // ------------------------------------------------------------------ the first-time walk-through (#106–#108)
 /**
  * @param {string[]} targets
