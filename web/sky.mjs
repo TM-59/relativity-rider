@@ -120,10 +120,12 @@ export function startSky(engine, textPx) {
     ['#sky-099', () => beta === 0.99 && !sweep],
     ['#sky-sweep', () => Boolean(sweep)],
   ];
-  coach.teach(
-    'sky',
-    skySteps.map(([target, done], i) => ({ target, done, words: LESSONS.sky[i] })),
-  );
+  const teachSky = () =>
+    coach.teach(
+      'sky',
+      skySteps.map(([target, done], i) => ({ target, done, words: LESSONS.sky[i] })),
+    );
+  teachSky();
   /**
    * @param {string} name
    * @param {number} px
@@ -442,5 +444,17 @@ export function startSky(engine, textPx) {
   set(beta);
   requestAnimationFrame(frame);
   new ResizeObserver(() => render()).observe($('sky-view'));
-  return { texts: () => texts.map((row) => ({ ...row })), rerender: () => render() };
+  return {
+    texts: () => texts.map((row) => ({ ...row })),
+    rerender: () => render(),
+    // B5 (#110): the how-to-play page reads whether this tab has read the card, and can run it once more
+    // (the first step waits for a new drag of the speed).
+    read: () => coach.wasRead('sky'),
+    practise: () => {
+      coach.forget('sky');
+      dragged = false;
+      teachSky();
+      render();
+    },
+  };
 }
