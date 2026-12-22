@@ -1,6 +1,9 @@
 // The view from the window (M3): src/aberration.c and src/skyview.c compute where every catalogue star is seen from a
 // ship moving at beta, its Doppler factor, colour and visible-band brightness (WebAssembly); this module only reads
 // plain numbers and draws them. Field names follow the enums of src/skyview.h.
+import { createCoach } from './coach.mjs';
+import { LESSONS } from './lessons.mjs';
+
 /**
  * An element of the page; every id used here is in web/index.html.
  * @param {string} id
@@ -111,6 +114,19 @@ export function startSky(engine, textPx) {
   const betaInput = element('sky-beta', HTMLInputElement);
   let beta = 0.9,
     last = 0;
+  // B4 (#109): this panel's own first-time card; each step waits for an input of this panel and the C value of β.
+  const coach = createCoach('sky-coach');
+  let dragged = false;
+  /** @type {[string, () => boolean][]} */
+  const skySteps = [
+    ['#sky-beta', () => dragged],
+    ['#sky-099', () => beta === 0.99 && !sweep],
+    ['#sky-sweep', () => Boolean(sweep)],
+  ];
+  coach.teach(
+    'sky',
+    skySteps.map(([target, done], i) => ({ target, done, words: LESSONS.sky[i] })),
+  );
   /**
    * @param {string} name
    * @param {number} px
@@ -380,6 +396,7 @@ export function startSky(engine, textPx) {
     $('sky-sweep').textContent = sweep ? 'Stop the sweep' : 'Sweep 0 → 0.99 c';
     drawDiscs();
     drawCurves();
+    coach.tick(document.documentElement.lang === 'ja' ? 'ja' : 'en', performance.now(), render);
     window.skyView = {
       snapshot: { ...state, betaInput: beta, sweeping: Boolean(sweep), starsDrawn: stars.length },
     };
@@ -402,6 +419,7 @@ export function startSky(engine, textPx) {
   }
   betaInput.oninput = () => {
     sweep = null;
+    dragged = true;
     set(Number(betaInput.value));
   };
   for (const value of [0.5, 0.9, 0.99])
@@ -409,6 +427,10 @@ export function startSky(engine, textPx) {
       sweep = null;
       set(value);
     };
+  $('sky-coach-skip').onclick = () => {
+    coach.skip();
+    render();
+  };
   $('sky-sweep').onclick = () => {
     sweep = sweep ? null : { t: 0 };
     if (sweep) set(0);

@@ -1,5 +1,8 @@
 // The black-hole experiment (M2): src/orbit.c integrates a Schwarzschild geodesic and its Newtonian twin in C
 // (WebAssembly); this module only reads plain numbers and draws them. Field names follow the enum of src/orbit.h.
+import { createCoach } from './coach.mjs';
+import { LESSONS } from './lessons.mjs';
+
 /**
  * An element of the page; every id used here is in web/index.html.
  * @param {string} id
@@ -164,6 +167,20 @@ export function startOrbits(engine, textPx) {
   let kind = 0,
     r0 = 20,
     L = 4.2;
+  // B4 (#109): this panel's own first-time card. Each step waits for a C value (steps run, fell in) or an input of
+  // this panel; the card presses nothing and sets nothing.
+  const coach = createCoach('bh-coach');
+  /** @type {[string, () => boolean][]} */
+  const orbitSteps = [
+    ['#bh-launch', () => !paused && state.steps > 0],
+    ['#bh-freeze', () => paused && state.steps > 0 && state.state === 0],
+    ['#bh-l', () => preset === null && kind === 0],
+    ['#bh-plunge', () => preset === 'plunge' && state.state === 1],
+  ];
+  coach.teach(
+    'orbit',
+    orbitSteps.map(([target, done], i) => ({ target, done, words: LESSONS.orbit[i] })),
+  );
   const read = () => readFields(FIELDS, (i) => engine._so_value(i));
   function pull() {
     state = read();
@@ -257,6 +274,10 @@ export function startOrbits(engine, textPx) {
     reset(false);
   };
   $('bh-launch').onclick = () => reset(true);
+  $('bh-coach-skip').onclick = () => {
+    coach.skip();
+    render();
+  };
   $('bh-freeze').onclick = () => {
     if (state.state !== 0 || (!state.steps && paused)) return;
     paused = !paused;
@@ -663,6 +684,7 @@ export function startOrbits(engine, textPx) {
         : 'Light from 30 M with impact parameter b. Below 3√3 M ≈ 5.196 M it is captured.';
     drawOrbit();
     drawPotential();
+    coach.tick(document.documentElement.lang === 'ja' ? 'ja' : 'en', performance.now(), render);
     window.bhView = {
       snapshot: {
         ...s,

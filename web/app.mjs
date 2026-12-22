@@ -287,6 +287,9 @@ $('lang').onclick = () => {
     showScene();
     render();
   } else applyLang();
+  // The black-hole and sky cards (#109) follow the page language.
+  orbits?.rerender();
+  skyPanel?.rerender();
 };
 /** @type {[string, number][]} */
 const thrustButtons = [
