@@ -192,7 +192,7 @@ export function onLang(listener) {
 }
 
 /**
- * Words every [data-i18n] element; [data-i18n-aria] sets aria-label and title. Sections that wait for their
+ * Words every [data-i18n] element; [data-i18n-aria] sets aria-label and title, [data-i18n-label] aria-label only. Sections that wait for their
  * own child Issue carry [data-i18n-fallback] and are marked lang="en" while the page is Japanese.
  * @param {ParentNode} root
  */
@@ -208,6 +208,11 @@ function paint(root) {
     const key = el.dataset.i18nAria ?? '';
     el.setAttribute('aria-label', obs(key));
     el.title = obs(key);
+  }
+  // [data-i18n-label] sets only aria-label: a canvas or a section is named for the reader without a hover title.
+  for (const el of root.querySelectorAll('[data-i18n-label]')) {
+    if (!(el instanceof HTMLElement)) continue;
+    el.setAttribute('aria-label', obs(el.dataset.i18nLabel ?? ''));
   }
   for (const el of root.querySelectorAll('[data-i18n-fallback]'))
     if (el instanceof HTMLElement) fallback(el, true);
