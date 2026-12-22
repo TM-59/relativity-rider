@@ -2,6 +2,7 @@ import { BgmPlayer, cue } from './bgm.mjs';
 import { coachTick, forget, skip, teach, tellOnce, wasRead } from './coach.mjs';
 import { drawMeter } from './hud.mjs';
 import { getLang, obs, obsWith, setLang } from './i18n.mjs';
+import { STAR_LY, setBar, setMark, setPips } from './icons.mjs';
 import { FIRSTS, LESSONS } from './lessons.mjs';
 import { startOrbits } from './orbits.mjs';
 import createRider from './physics.mjs';
@@ -723,12 +724,30 @@ function storyStatus() {
   if (Math.abs(cs.range) < 0.05 && Math.abs(cs.v) < 0.05) return `${name} · ${t$('onMark')}`;
   return `${name} · ${t$('coasting')(cs.v)}`;
 }
+/** @returns {import('./icons.mjs').StateTone} */
+function flightTone() {
+  if (story) {
+    if (cs.leg >= 5) return 'arrived';
+    if (cs.drift > 0 || (cs.fuel <= 0 && cs.leg < 5)) return 'out';
+    if (paused) return 'paused';
+    if (cs.command === 1) return 'burn';
+    if (cs.command === 2) return 'brake';
+    return 'coast';
+  }
+  if (state.arrived) return 'arrived';
+  if (state.done) return 'out';
+  if (paused) return state.steps ? 'paused' : 'ready';
+  if (state.thrust > 0) return 'burn';
+  if (state.thrust < 0) return state.v > 0 ? 'brake' : 'burn';
+  return 'coast';
+}
 function renderStory() {
   $('s-fuel').textContent = cs.fuel.toFixed(2);
   $('fuel-row').dataset.red = String(cs.fuel < cs.redLine);
   $('fuel-bar').style.width = `${Math.min(100, (cs.fuel / 8) * 100)}%`;
   $('s-red').textContent = cs.red.toFixed(2);
   $('s-failures').textContent = String(cs.failures);
+  setPips($('pips-failures'), cs.failures);
   $('s-range').textContent = Math.abs(cs.range).toFixed(2);
   $('s-brake').textContent = cs.brakeRead.toFixed(2);
   $('s-echo').textContent = !cs.echo
@@ -975,6 +994,14 @@ function render() {
   else if (state.thrust < 0) label = obs(state.v > 0 ? 'stBraking' : 'stBurnHome');
   else label = obsWith('stCoast', { v: state.v.toFixed(2) });
   $('status').textContent = label;
+  // #131 C6: the same state as a mark (shape + colour) and the speed and the way to the star as bars.
+  const tone = flightTone();
+  setMark($('status-mark'), tone);
+  $('engine').dataset.tone =
+    tone === 'burn' || tone === 'brake' || tone === 'arrived' || tone === 'out' ? tone : 'coast';
+  setBar($('bar-v'), Math.abs(state.v));
+  $('bar-v').style.background = state.v < 0 ? 'var(--accent)' : '';
+  setBar($('bar-x'), state.x / STAR_LY);
   $('goal').hidden = !state.arrived || story;
   $('engine').textContent = story
     ? cs.leg >= 5

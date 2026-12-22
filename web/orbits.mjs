@@ -2,6 +2,7 @@
 // (WebAssembly); this module only reads plain numbers and draws them. Field names follow the enum of src/orbit.h.
 import { createCoach } from './coach.mjs';
 import { getLang, obs, obsWith } from './i18n.mjs';
+import { clamp01, radiusFrac, setBar, setMark } from './icons.mjs';
 import { LESSONS } from './lessons.mjs';
 
 /**
@@ -647,6 +648,26 @@ export function startOrbits(engine, textPx, afterTick) {
     $('bh-clock').textContent =
       s.kind === 0 ? `τ = ${fmt(s.s, 0)} M · t = ${fmt(s.t, 0)} M` : `λ = ${fmt(s.s, 1)} M`;
     $('bh-status').textContent = status();
+    // #131 C6: the state as a mark, the radius on the log bar (ticks at 3M and 6M), the clock rate as a bar.
+    setMark(
+      $('bh-status-mark'),
+      s.kind === 1
+        ? s.state === 1
+          ? 'fall'
+          : s.state === 2
+            ? 'free'
+            : paused
+              ? 'paused'
+              : 'light'
+        : s.state === 1 || s.bound === 2
+          ? 'fall'
+          : s.bound === 1
+            ? 'free'
+            : paused && !s.steps
+              ? 'ready'
+              : 'orbit',
+    );
+    setBar($('bar-bh-r'), s.state === 1 ? 0 : radiusFrac(s.r));
     $('bh-r0-out').textContent = s.kind === 0 ? `${fmt(r0, 1)} M` : obs('bhR0Fixed');
     $('bh-l-out').textContent = `${fmt(L)} M`;
     $('bh-l-name').textContent = obs(kind === 1 ? 'bhB' : 'bhL');
@@ -669,6 +690,10 @@ export function startOrbits(engine, textPx, afterTick) {
         ? `${fmt(s.deflectInner * DEG, 2)} · ${fmt(s.deflectWeak * DEG, 1)}`
         : `— · ${fmt(s.deflectWeak * DEG, 1)}`;
     $('bh-k3').textContent = obs(particle ? 'bhClockRate' : 'bhAngle');
+    setBar(
+      $('bar-bh-clock'),
+      particle ? (s.state === 1 ? 0 : s.clockRate) : clamp01(Math.abs(s.phi * DEG) / 360),
+    );
     $('bh-v3').textContent = particle
       ? s.state === 1
         ? '0'
