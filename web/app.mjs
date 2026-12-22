@@ -1,7 +1,9 @@
 import { BgmPlayer, cue } from './bgm.mjs';
+import { drawMeter } from './hud.mjs';
 import { fallback, getLang, obs, setLang } from './i18n.mjs';
 import { startOrbits } from './orbits.mjs';
 import createRider from './physics.mjs';
+import { clearReach, reach } from './reach.mjs';
 import { startSky } from './sky.mjs';
 import { NAMES, SCENES, UI } from './story.mjs';
 
@@ -173,6 +175,11 @@ let cs;
 let storyTrail = [];
 /** @type {HeavyRow[]} */
 let heavyLog = [];
+/** Counts of the C trip's cleared legs and failures already shown (#103). */
+let shownLoud = 0,
+  shownFailures = 0;
+/** @type {{kind: 'ok' | 'fail', leg: number, scene: string | null}[]} */
+let reachLog = [];
 /** @type {'en' | 'ja'} */
 let lang = new URLSearchParams(location.search).get('lang') === 'ja' ? 'ja' : 'en';
 /**
@@ -230,6 +237,9 @@ function reset(mode = 0, run = false) {
   held = 0;
   storyTrail = [];
   heavyLog = [];
+  shownLoud = shownFailures = 0;
+  reachLog = [];
+  clearReach();
   shownScene = -2;
   document.body.dataset.mode = story ? 'story' : 'flight';
   if (story) {
@@ -427,7 +437,7 @@ function applyLang() {
   ];
   for (const [id, key] of labels) $(id).textContent = t$(key);
   $('u-red').textContent = t$('yr');
-  $('u-range').textContent = $('u-brake').textContent = t$('ly');
+  $('u-range').textContent = $('u-brake').textContent = $('meter-ly').textContent = t$('ly');
 }
 /**
  * @param {Scene} s
@@ -453,8 +463,16 @@ function showScene() {
   box.hidden = false;
   box.className = s.heavy ? 'heavy' : s.endings ? 'ending' : '';
   box.dataset.scene = s.id;
+  // A heavy scene gets the screen to itself: no success layer left over from a moment just before.
+  if (s.heavy) clearReach();
   if (s.heavy)
-    heavyLog.push({ id: s.id, banner: cs.banner, loud: cs.loud, bannerShown: !$('banner').hidden });
+    heavyLog.push({
+      id: s.id,
+      banner: cs.banner,
+      loud: cs.loud,
+      bannerShown: !$('banner').hidden,
+      reachShown: !$('reach').hidden,
+    });
   $('story-title').textContent = s.title[lang];
   const text = $('story-text');
   text.replaceChildren();
@@ -474,6 +492,7 @@ function showScene() {
     p.className = 'clocks';
     p.textContent = t$('clocks')(cs.tau, cs.t);
     text.append(p);
+    text.append(tally());
   }
   if (s.note) {
     const p = document.createElement('p');
@@ -499,6 +518,43 @@ function showScene() {
   $('banner').hidden = true;
   box.scrollTop = 0;
   firstElement(options).focus({ preventScroll: true });
+}
+/**
+ * A3 (#105): the trip's gains and costs at Home, each one a C field of the trip (no number is worked out here).
+ * Gains are green, costs amber; a rescue is listed as a cost, never as an achievement.
+ */
+function tally() {
+  const words = t$('tally');
+  const box = document.createElement('section');
+  box.className = 'tally';
+  const title = document.createElement('h4');
+  title.className = 'tally-title';
+  title.textContent = words.title;
+  box.append(title);
+  /** @type {['gain' | 'cost', string, string, string][]} */
+  const rows = [
+    ['gain', `${Math.min(cs.leg, 5)}/5`, '', words.legs],
+    ['gain', cs.gap.toFixed(2), t$('yr'), words.gap],
+    ['gain', cs.fuel.toFixed(2), '', words.fuel],
+    ['cost', cs.red.toFixed(2), t$('yr'), words.red],
+    ['cost', String(cs.failures), '', words.rescues],
+  ];
+  for (const [kind, value, unit, label] of rows) {
+    const row = document.createElement('div');
+    row.className = `tally-row ${kind}`;
+    const big = document.createElement('strong');
+    big.className = 'tally-value';
+    big.textContent = value;
+    const small = document.createElement('small');
+    small.className = 'tally-unit';
+    small.textContent = unit;
+    const name = document.createElement('span');
+    name.className = 'tally-name';
+    name.textContent = label;
+    row.append(big, small, name);
+    box.append(row);
+  }
+  return box;
 }
 /** @param {number} option */
 function answer(option) {
@@ -541,12 +597,24 @@ function renderStory() {
     : cs.call
       ? t$('echoOn')
       : t$('echoDust');
+  // A1: a cleared leg covers the diagram; a failure only frames it. Heavy scenes raise neither (C clears the banner).
+  if (cs.loud > shownLoud) {
+    reach('ok', t$('banners')[1], t$('reached')(cs.leg, t$('legs')[cs.leg - 1] ?? ''));
+    reachLog.push({ kind: 'ok', leg: cs.leg, scene: cs.scene >= 0 ? SCENES[cs.scene].id : null });
+  } else if (cs.failures > shownFailures) {
+    reach('fail', t$('banners')[cs.banner] || t$('banners')[2], t$('failed')(cs.failures));
+    reachLog.push({ kind: 'fail', leg: cs.leg, scene: null });
+  }
+  shownLoud = cs.loud;
+  shownFailures = cs.failures;
   const banner = $('banner');
   banner.textContent = t$('banners')[cs.banner] || '';
   banner.dataset.kind = cs.banner >= 2 ? 'fail' : 'ok';
   // A scene on screen always hides the banner; the C trip also clears it when a heavy scene opens.
   banner.hidden = !cs.banner || cs.scene >= 0;
   sceneLabel().hidden = cs.scene >= 0;
+  // A2: the corner meter while a leg runs (hidden under a scene and at Home).
+  drawMeter(cs, cs.scene < 0 && cs.leg < 5);
 }
 
 /* Spacetime diagram in the Earth frame: x in light-years across, Earth time t in years upwards. */
@@ -743,6 +811,7 @@ function render() {
   else {
     $('banner').hidden = true;
     sceneLabel().hidden = false;
+    $('meter').hidden = true;
   }
   $('mode-name').textContent = story ? t$('mode') : modeNames[state.mode];
   $('clock').textContent = `τ = ${state.tau.toFixed(2)} yr`;
@@ -816,6 +885,8 @@ function render() {
       sceneText: $('story-scene').hidden ? '' : $('story-text').textContent,
       bannerShown: !$('banner').hidden,
       heavyLog: heavyLog.map((row) => ({ ...row })),
+      reachLog: reachLog.map((row) => ({ ...row })),
+      reachShown: !$('reach').hidden,
       lang,
       artReady: Boolean(sky.naturalWidth && rider.naturalWidth && twin.naturalWidth),
     },
