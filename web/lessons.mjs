@@ -67,34 +67,34 @@ export const LESSONS = {
   orbit: [
     {
       en: 'Press Launch. The same C integrates the relativistic orbit (orange) and Newton’s (dashed blue) from one start.',
-      ja: '「Launch」を押す。同じ C が、同じ出発点から相対論の軌道(橙)とニュートンの軌道(青の点線)を積分する。',
+      ja: '「放つ」を押す。同じ C が、同じ出発点から相対論の軌道(橙)とニュートンの軌道(青の破線)を積分する。',
     },
     {
       en: 'Press Freeze and read the radius r and the turn per lap, both in units of M.',
-      ja: '「Freeze」で止めて、半径 r と 1 周ごとの回転を読む。どちらも M の単位。',
+      ja: '「止める」で止めて、半径 r と 1 周ごとの回転を読む。どちらも M の単位。',
     },
     {
       en: 'Move the angular momentum L. The start changes and waits for the next Launch.',
-      ja: '角運動量 L を動かす。出発点が変わり、次の「Launch」を待つ。',
+      ja: '角運動量 L を動かす。出発点が変わり、次の「放つ」を待つ。',
     },
     {
       en: 'Press Too little angular momentum: below L = √12 M the curve 2V has no bump to turn the body back, and it falls into the hole.',
-      ja: '「Too little angular momentum」を押す。L が √12 M より小さいと 2V の曲線に押し返す山が無く、物体は穴に落ちる。',
+      ja: '「角運動量が足りない」を押す。L が √12 M より小さいと 2V の曲線に押し返す山が無く、物体は穴に落ちる。',
     },
   ],
   // The view from the window (#109): the fixed 600-star catalogue seen at speed β; the stars never move, only the light.
   sky: [
     {
       en: 'Drag the speed β. The disc “on board” is the sky from the ship: the same stars crowd toward its centre, straight ahead.',
-      ja: '速さ β を動かす。「ON BOARD」の円が船からの空。同じ星が円の中心(真正面)へ寄る。',
+      ja: '速さ β を動かす。「船の上」の円が船からの空。同じ星が円の中心(真正面)へ寄る。',
     },
     {
       en: 'Press 0.99 c. Half of all stars now sit inside the dashed ring, and the readouts give γ and D ahead and behind.',
-      ja: '「0.99 c」を押す。全部の星の半分が点線の輪の内側に入る。読み値が γ と前後の D を示す。',
+      ja: '「0.99 c」を押す。全部の星の半分が破線の輪の内側に入る。読み値が γ と前後の D を示す。',
     },
     {
       en: 'Press Sweep and watch the curves below: D and the number of stars ahead grow as β goes from 0 to 0.99.',
-      ja: '「Sweep」を押して下の曲線を見る。β が 0 から 0.99 へ上がると、D と前方の星の数が増える。',
+      ja: '「通しで見る」を押して下の曲線を見る。β が 0 から 0.99 へ上がると、D と前方の星の数が増える。',
     },
   ],
 };
