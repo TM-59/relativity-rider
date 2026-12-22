@@ -676,6 +676,98 @@ async function walkThrough(newPage, origin) {
   await fresh.close();
 }
 
+/**
+ * #109: the black-hole and sky cards. Each step waits for real input on its own panel; the cards press nothing and
+ * leave the C values as the controls set them. Skipping one card leaves the other running.
+ * @param {() => Promise<Page>} newPage  a tracked page of the main context
+ * @param {string} origin
+ */
+async function walkPanels(newPage, origin) {
+  const page = await newPage();
+  await ready(page, `${origin}/`);
+  await page.clock.runFor(100);
+  /** @param {string} id */
+  const card = (id) =>
+    page.evaluate((i) => {
+      const box = document.getElementById(i);
+      const target = box?.closest('.orbits')?.querySelector('.coach-target');
+      return {
+        shown: box instanceof HTMLElement && !box.hidden,
+        count: box?.hidden ? '' : (document.getElementById(`${i}-count`)?.textContent ?? ''),
+        target: target ? `#${target.id}` : '',
+      };
+    }, id);
+  /**
+   * @param {string} id
+   * @param {string} count
+   * @param {number} ms
+   */
+  const until = async (id, count, ms = 4000) => {
+    for (let spent = 0; spent < ms; spent += 200) {
+      if ((await card(id)).count === count) return true;
+      await page.clock.runFor(200);
+    }
+    return (await card(id)).count === count;
+  };
+  let c = await card('bh-coach');
+  check(
+    c.shown && c.count === '1/4' && c.target === '#bh-launch',
+    'the black-hole card points at Launch',
+  );
+  c = await card('sky-coach');
+  check(
+    c.shown && c.count === '1/3' && c.target === '#sky-beta',
+    'the sky card points at the speed',
+  );
+  const idle = await page.evaluate(() => window.bhView.snapshot.steps);
+  await page.clock.runFor(2000);
+  check(
+    (await page.evaluate(() => window.bhView.snapshot.steps)) === idle,
+    'the card does not start the orbit by itself',
+  );
+  await page.locator('#bh-launch').click();
+  check(await until('bh-coach', '2/4'), 'Launch moves the black-hole card to Freeze');
+  await page.locator('#bh-freeze').click();
+  check(await until('bh-coach', '3/4'), 'Freeze moves it to the angular momentum');
+  await page.locator('#bh-l').fill('4.5');
+  check(await until('bh-coach', '4/4'), 'moving L moves it to the plunge');
+  check(
+    (await page.evaluate(() => window.bhView.snapshot.LInput)) === 4.5,
+    'L stays where the slider put it',
+  );
+  await page.locator('#bh-plunge').click();
+  check(await until('bh-coach', '', 30000), 'falling into the hole ends the black-hole card');
+  check(
+    (await page.evaluate(() => window.bhView.snapshot.state)) === 1 &&
+      !(await card('bh-coach')).shown,
+    'the C orbit fell in and the card is gone',
+  );
+  await page.locator('#sky-beta').fill('0.6');
+  check(await until('sky-coach', '2/3'), 'dragging β moves the sky card to 0.99 c');
+  check((await page.evaluate(() => window.skyView.snapshot.betaInput)) === 0.6, 'β stays at 0.6');
+  await page.locator('#sky-099').click();
+  check(await until('sky-coach', '3/3'), '0.99 c moves it to the sweep');
+  await page.locator('#sky-sweep').click();
+  check(await until('sky-coach', ''), 'the sweep ends the sky card');
+  await page.close();
+  // A new tab starts both cards again (nothing is stored); Skip on one leaves the other.
+  const fresh = await newPage();
+  await ready(fresh, `${origin}/`);
+  await fresh.clock.runFor(100);
+  await fresh.locator('#bh-coach-skip').click();
+  await fresh.clock.runFor(100);
+  const after = await fresh.evaluate(() => ({
+    bh: document.getElementById('bh-coach')?.hidden,
+    sky: document.getElementById('sky-coach')?.hidden,
+    main: document.getElementById('coach')?.hidden,
+  }));
+  check(
+    after.bh === true && after.sky === false && after.main === false,
+    'Skip ends only the black-hole card',
+  );
+  await fresh.close();
+}
+
 async function run() {
   const started = performance.now(),
     equivalence = await compareWasm(),
@@ -898,6 +990,11 @@ async function run() {
   );
   check(story.waited.ended !== story.turned.ended, 'the two endings read differently');
   await walkThrough(async () => {
+    const pg = await context.newPage();
+    track(pg);
+    return pg;
+  }, origin);
+  await walkPanels(async () => {
     const pg = await context.newPage();
     track(pg);
     return pg;
