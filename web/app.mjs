@@ -1,7 +1,7 @@
 import { BgmPlayer, cue } from './bgm.mjs';
 import { coachTick, skip, teach, tellOnce, wasRead } from './coach.mjs';
 import { drawMeter } from './hud.mjs';
-import { fallback, getLang, obs, setLang } from './i18n.mjs';
+import { getLang, obs, obsWith, setLang } from './i18n.mjs';
 import { FIRSTS, LESSONS } from './lessons.mjs';
 import { startOrbits } from './orbits.mjs';
 import createRider from './physics.mjs';
@@ -108,11 +108,9 @@ const C = {
   earth: '#009e73',
   ink: '#c9cfe3',
 };
-const modeNames = ['MANUAL FLIGHT', '1 g FLIP-AND-BURN', 'THE LONG ECHO'];
-const notes = [
-  'Your engine, your trip. Burn toward the star, flip half way and burn back to stop on it.',
-  'Full 1 g toward the star for 1.76 yr of ship time, then full 1 g back. The model is not told where to stop; it arrives because the two halves are symmetric. Controls are locked during the experiment.',
-];
+/** Dictionary keys (web/i18n.mjs) of the mode names and the experiment notes, by C mode (C1 #111). */
+const modeNames = ['modeFlight', 'modeDemo'];
+const notes = ['noteFlight', 'noteDemo'];
 /** @type {RiderModule} */
 let engine;
 /** @type {RiderState} */
@@ -168,7 +166,6 @@ const MARKERS = [
   [0.8, { en: 'Gate', ja: 'ゲート' }],
   [2.0, { en: 'Depot · Midway', ja: '補給所 · 中間ブイ' }],
 ];
-const goalHTML = $('control-goal').innerHTML;
 let story = false,
   shownScene = -2;
 /** The story trip's C values; read by reset(2) before any use (every use is behind `story`). @type {Record<CourierField, number>} */
@@ -736,10 +733,10 @@ function drawScene() {
   for (let x = Math.ceil(xMin / xStep) * xStep; x <= xMax; x += xStep)
     ctx.fillText(String(x), X(x), base + axis + 4);
   ctx.textAlign = 'right';
-  ctx.fillText('position x [ly], Earth frame', w - right, base + 2 * axis + 10);
+  ctx.fillText(obs('axisX'), w - right, base + 2 * axis + 10);
   for (let t = 0; t <= tMax; t += tStep) ctx.fillText(String(t), left - 6, Y(t) + axis / 3);
   ctx.textAlign = 'left';
-  ctx.fillText('Earth time t [yr]', left + 4, top - 8);
+  ctx.fillText(obs('axisT'), left + 4, top - 8);
   // Light cone of the departure event: light leaves Earth at t = 0 along x = t (and x = -t).
   ctx.strokeStyle = C.cone;
   ctx.setLineDash([7, 5]);
@@ -761,7 +758,7 @@ function drawScene() {
   ctx.fill();
   ctx.fillStyle = '#f6f0a8';
   ctx.textAlign = 'center';
-  ctx.fillText(`star · ${state.dest.toFixed(1)} ly`, X(state.dest), top - 8);
+  ctx.fillText(obsWith('starLabel', { d: state.dest.toFixed(1) }), X(state.dest), top - 8);
   if (story) {
     // The trip's markers (at rest in this frame) and the marker of the current leg.
     ctx.setLineDash([3, 6]);
@@ -820,9 +817,9 @@ function drawScene() {
   ctx.font = `600 ${mark}px system-ui`;
   ctx.fillStyle = '#ffe2a8';
   const labelX = Math.min(X(state.x) + size + 6, w - right - 120);
-  ctx.fillText(`τ = ${state.tau.toFixed(2)} yr`, labelX, Y(state.t) - 4);
+  ctx.fillText(`τ = ${state.tau.toFixed(2)} ${obs('yr')}`, labelX, Y(state.t) - 4);
   ctx.fillStyle = '#b9e8d6';
-  ctx.fillText(`t = ${state.t.toFixed(2)} yr`, labelX, Y(state.t) + mark);
+  ctx.fillText(`t = ${state.t.toFixed(2)} ${obs('yr')}`, labelX, Y(state.t) + mark);
 }
 
 function drawPlot() {
@@ -857,9 +854,9 @@ function drawPlot() {
   for (let tau = 0; tau <= tauMax; tau += tauMax > 10 ? 2 : 1)
     ctx.fillText(String(tau), X(tau), h - bottom + small + 4);
   ctx.textAlign = 'left';
-  ctx.fillText('years', 4, top - 7);
+  ctx.fillText(obs('plotYears'), 4, top - 7);
   ctx.textAlign = 'right';
-  ctx.fillText('ship time τ [yr]', w - right, h - 2);
+  ctx.fillText(obs('plotShip'), w - right, h - 2);
   /** @type {['t' | 'tau', string][]} */
   const clocks = [
     ['t', C.earth],
@@ -887,7 +884,7 @@ function render() {
     sceneLabel().hidden = false;
     $('meter').hidden = true;
   }
-  $('mode-name').textContent = story ? t$('mode') : modeNames[state.mode];
+  $('mode-name').textContent = story ? t$('mode') : obs(modeNames[Math.min(state.mode, 1)]);
   $('clock').textContent = `τ = ${state.tau.toFixed(2)} ${obs('yr')}`;
   $('v').textContent = (Math.abs(state.v) < 5e-4 ? 0 : state.v).toFixed(3);
   $('gamma').textContent = state.gamma.toFixed(3);
@@ -898,16 +895,13 @@ function render() {
   let label;
   if (story) label = storyStatus();
   else if (state.arrived)
-    label = `Arrived · ${state.tau.toFixed(2)} yr on board, ${state.t.toFixed(2)} yr on Earth`;
-  else if (state.done) label = 'Out of fuel time · back to Earth to try again';
-  else if (paused) label = state.steps ? 'Paused' : 'Ready on Earth · hold Accelerate';
-  else if (overshot())
-    label =
-      state.v > 0 ? 'Past the star · decelerate to turn back' : 'Heading back toward the star';
-  else if (state.thrust > 0) label = 'Burning toward the star';
-  else if (state.thrust < 0)
-    label = state.v > 0 ? 'Braking · burning back' : 'Burning back toward Earth';
-  else label = `Coasting at ${state.v.toFixed(2)} c`;
+    label = obsWith('stArrived', { tau: state.tau.toFixed(2), t: state.t.toFixed(2) });
+  else if (state.done) label = obs('stOut');
+  else if (paused) label = obs(state.steps ? 'stPaused' : 'stReady');
+  else if (overshot()) label = obs(state.v > 0 ? 'stPast' : 'stBack');
+  else if (state.thrust > 0) label = obs('stBurn');
+  else if (state.thrust < 0) label = obs(state.v > 0 ? 'stBraking' : 'stBurnHome');
+  else label = obsWith('stCoast', { v: state.v.toFixed(2) });
   $('status').textContent = label;
   $('goal').hidden = !state.arrived || story;
   $('engine').textContent = story
@@ -920,31 +914,34 @@ function render() {
             ? t$('engineBrake')
             : t$('engineOn')
           : t$('engineOff')
-    : state.done
-      ? state.arrived
-        ? 'Engine off · at rest on the star'
-        : 'Engine off'
-      : state.thrust > 0
-        ? 'Engine on · +1 g toward the star'
-        : state.thrust < 0
-          ? 'Engine on · −1 g (braking)'
-          : 'Engine off · coasting';
+    : obs(
+        state.done
+          ? state.arrived
+            ? 'engOffRest'
+            : 'engOff'
+          : state.thrust > 0
+            ? 'engOnFwd'
+            : state.thrust < 0
+              ? 'engOnBack'
+              : 'engCoast',
+      );
   $('accel').classList.toggle('held', state.thrust > 0 && !state.done);
   $('decel').classList.toggle('held', state.thrust < 0 && !state.done);
   const locked = (state.mode !== 0 && !story) || state.done || (story && cs.scene >= 0);
   buttonById('accel').disabled = buttonById('decel').disabled = Boolean(locked);
-  firstNode($('accel')).textContent = story ? `${t$('burnKey')} ` : 'Accelerate ';
-  firstNode($('decel')).textContent = story ? `${t$('brakeKey')} ` : 'Decelerate ';
-  $('accel').setAttribute('aria-label', story ? t$('burn') : 'Accelerate toward the star');
-  $('decel').setAttribute('aria-label', story ? t$('brake') : 'Decelerate');
+  firstNode($('accel')).textContent = `${story ? t$('burnKey') : obs('accel')} `;
+  firstNode($('decel')).textContent = `${story ? t$('brakeKey') : obs('decel')} `;
+  $('accel').setAttribute('aria-label', story ? t$('burn') : obs('accelName'));
+  $('decel').setAttribute('aria-label', story ? t$('brake') : obs('decelName'));
   if (story) $('control-goal').textContent = t$('goal');
-  else if ($('control-goal').innerHTML !== goalHTML) $('control-goal').innerHTML = goalHTML;
+  else {
+    // The dictionary sentence is trusted; only the two key caps become <kbd>.
+    const goal = obs('flightGoal').replace(/\{([WS])\}/g, '<kbd>$1</kbd>');
+    if ($('control-goal').innerHTML !== goal) $('control-goal').innerHTML = goal;
+  }
   $('pause').textContent = obs(paused ? 'resume' : 'pause');
   buttonById('pause').disabled = Boolean(!engine || state.done || (!state.steps && paused));
-  $('experiment-note').textContent = notes[Math.min(state.mode, 1)];
-  // Free flight and the experiment keep English words until their own child Issue (C1) translates them.
-  for (const id of ['mode-name', 'status', 'engine', 'accel', 'decel', 'control-goal'])
-    fallback($(id), !story);
+  $('experiment-note').textContent = obs(notes[Math.min(state.mode, 1)]);
   teachTick();
   drawScene();
   drawPlot();
