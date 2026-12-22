@@ -1142,6 +1142,11 @@ async function run() {
       await mobile.locator('[data-i18n="about"]').isVisible(),
       `${w}x${h} the How it works link keeps its words`,
     );
+    // #121: the corner meter's unit keeps 14 px on phones too (a bare <small> shrinks to 14 / 1.2).
+    const unit = await mobile.evaluate(() =>
+      parseFloat(getComputedStyle(document.querySelector('#meter-ly') ?? document.body).fontSize),
+    );
+    check(unit >= 14, `${w}x${h} the corner meter's unit is ${unit}px`);
     if (w === 390) {
       await mobile.locator('#story-scene').scrollIntoViewIfNeeded();
       await capture(mobile, 'story-mobile');
