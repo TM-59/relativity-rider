@@ -1,5 +1,5 @@
 import { BgmPlayer, cue } from './bgm.mjs';
-import { coachTick, skip, teach, tellOnce, wasRead } from './coach.mjs';
+import { coachTick, forget, skip, teach, tellOnce, wasRead } from './coach.mjs';
 import { drawMeter } from './hud.mjs';
 import { getLang, obs, obsWith, setLang } from './i18n.mjs';
 import { FIRSTS, LESSONS } from './lessons.mjs';
@@ -570,6 +570,78 @@ const storySteps = steps(['#story-options', '#accel', '#decel', '#meter'], LESSO
   () => story && cs.command === 2,
   () => story && (cs.loud >= 1 || cs.failures >= 1 || cs.scene >= 0),
 ]);
+// ------------------------------------------------------------------ how to play (#110 B5)
+/** @typedef {'flight' | 'demo' | 'story' | 'orbit' | 'sky'} LessonName */
+/** @type {[LessonName, string, string][]} lesson, dictionary key of its name, the panel to bring into view */
+const HOW_TO = [
+  ['flight', 'htpFlight', '#scene'],
+  ['demo', 'htpDemo', '#scene'],
+  ['story', 'htpStory', '#scene'],
+  ['orbit', 'htpOrbit', '#bh-orbit'],
+  ['sky', 'htpSky', '#sky-view'],
+];
+let howToKey = '';
+/** @param {LessonName} name */
+const lessonRead = (name) =>
+  name === 'orbit'
+    ? Boolean(orbits?.read())
+    : name === 'sky'
+      ? Boolean(skyPanel?.read())
+      : wasRead(name);
+/**
+ * Runs `name` once more: the coach forgets it for this tab and teaches it again when its panel is in use. Nothing
+ * here touches a C value, the story's progress or the samples of the trip.
+ * @param {LessonName} name
+ * @param {string} panel
+ */
+function practise(name, panel) {
+  if (name === 'orbit') orbits?.practise();
+  else if (name === 'sky') skyPanel?.practise();
+  else {
+    forget(name);
+    // The experiment's lesson comes after free flight's (teachTick): practising it keeps free flight read.
+    if (name === 'flight') forget('demo');
+  }
+  document.querySelector(panel)?.scrollIntoView({ block: 'center' });
+  howToKey = '';
+  if (engine) render();
+}
+/** Builds the page once and repaints it only when the language or a lesson's read state changes. */
+function paintHowTo() {
+  const list = $('htp-list');
+  const key = lang + HOW_TO.map(([name]) => (lessonRead(name) ? 1 : 0)).join('');
+  if (key === howToKey) return;
+  howToKey = key;
+  list.replaceChildren(
+    ...HOW_TO.map(([name, title, panel]) => {
+      const box = document.createElement('article');
+      box.className = 'htp-lesson';
+      box.dataset.lesson = name;
+      const h = document.createElement('h3');
+      h.className = 'htp-name';
+      h.textContent = obs(title);
+      const read = lessonRead(name);
+      const state = document.createElement('span');
+      state.className = 'htp-state';
+      state.dataset.read = String(read);
+      state.textContent = obs(read ? 'htpRead' : 'htpUnread');
+      const steps = document.createElement('ol');
+      steps.className = 'htp-steps';
+      for (const words of LESSONS[name]) {
+        const li = document.createElement('li');
+        li.textContent = words[lang];
+        steps.append(li);
+      }
+      const again = document.createElement('button');
+      again.type = 'button';
+      again.className = 'htp-again';
+      again.textContent = obs('htpAgain');
+      again.onclick = () => practise(name, panel);
+      box.append(h, state, steps, again);
+      return box;
+    }),
+  );
+}
 function teachTick() {
   if (!engine) return;
   if (story) teach('story', storySteps);
@@ -943,6 +1015,7 @@ function render() {
   buttonById('pause').disabled = Boolean(!engine || state.done || (!state.steps && paused));
   $('experiment-note').textContent = obs(notes[Math.min(state.mode, 1)]);
   teachTick();
+  paintHowTo();
   drawScene();
   drawPlot();
   window.rrView = {
@@ -1121,8 +1194,8 @@ try {
   for (const id of ['accel', 'decel', 'reset', 'demo', 'story']) buttonById(id).disabled = false;
   reset();
   requestAnimationFrame(frame);
-  orbits = startOrbits(engine, textPx);
-  skyPanel = startSky(engine, textPx);
+  orbits = startOrbits(engine, textPx, paintHowTo);
+  skyPanel = startSky(engine, textPx, paintHowTo);
 } catch {
   $('status').textContent = 'Rocket model unavailable — reload to retry';
   buttonById('story').disabled = true;

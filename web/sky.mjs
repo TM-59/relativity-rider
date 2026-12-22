@@ -96,8 +96,9 @@ const NOTES = { 0.5: 'skyNote05', 0.9: 'skyNote09', 0.99: 'skyNote099' };
 /**
  * @param {import('./physics.mjs').RiderModule} engine
  * @param {(desktop: number) => number} textPx
+ * @param {() => void} [afterTick]  called after each paint of the card (the how-to-play page reads the state, #110)
  */
-export function startSky(engine, textPx) {
+export function startSky(engine, textPx, afterTick) {
   /** @type {Record<SkyField, number>} The C values; read by set() before the first render. */
   let state;
   /** @type {Record<StarField, number>[]} */
@@ -402,6 +403,7 @@ export function startSky(engine, textPx) {
     drawDiscs();
     drawCurves();
     coach.tick(getLang(), performance.now(), render);
+    afterTick?.();
     window.skyView = {
       snapshot: { ...state, betaInput: beta, sweeping: Boolean(sweep), starsDrawn: stars.length },
     };
