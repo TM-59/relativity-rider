@@ -48,6 +48,17 @@ export const UI = {
     clocks: (/** @type {number} */ tau, /** @type {number} */ t) =>
       `Vela's clock: ${tau.toFixed(2)} yr. Oren's clock: ${t.toFixed(2)} yr. Between them: ${(t - tau).toFixed(2)} yr.`,
     restart: 'Fly it again',
+    reached: (/** @type {number} */ n, /** @type {string} */ name) =>
+      `Leg ${n} of 5 cleared · ${name}`,
+    failed: (/** @type {number} */ n) => `Rescue ${n} · the trip goes on`,
+    tally: {
+      title: 'WHAT THE TRIP WON · WHAT IT COST',
+      legs: 'legs flown',
+      gap: 'Oren aged more',
+      fuel: 'left in the tank',
+      red: 'in the red',
+      rescues: 'rescues',
+    },
     toObservatory: 'Back to free flight',
   },
   ja: {
@@ -97,6 +108,16 @@ export const UI = {
     clocks: (/** @type {number} */ tau, /** @type {number} */ t) =>
       `ヴェラの時計: ${tau.toFixed(2)} 年。オレンの時計: ${t.toFixed(2)} 年。二人の差: ${(t - tau).toFixed(2)} 年。`,
     restart: 'もう一度飛ぶ',
+    reached: (/** @type {number} */ n, /** @type {string} */ name) => `区間 ${n}/5 達成 · ${name}`,
+    failed: (/** @type {number} */ n) => `救助 ${n} 回目 · 旅は続く`,
+    tally: {
+      title: '旅で得たもの · 払ったもの',
+      legs: '飛んだ区間',
+      gap: 'オレンが多く歳をとった',
+      fuel: '燃料の残り',
+      red: '赤ゲージの時間',
+      rescues: '救助',
+    },
     toObservatory: '自由飛行に戻る',
   },
 };
