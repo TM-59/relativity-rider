@@ -1222,6 +1222,54 @@ async function run() {
     );
     await pg.close();
   }
+  // #110: how to play: each lesson's steps and its read state for this tab; "practise again" runs a lesson once
+  // more without touching the trip, and nothing is stored.
+  {
+    const pg = await context.newPage();
+    track(pg);
+    await ready(pg, `${origin}/`);
+    const state = (/** @type {string} */ name) =>
+      pg.locator(`.htp-lesson[data-lesson="${name}"] .htp-state`).getAttribute('data-read');
+    check(
+      (await pg.locator('.htp-lesson').count()) === 5 &&
+        (await pg.locator('.htp-lesson[data-lesson="flight"] .htp-steps li').count()) === 5 &&
+        (await state('flight')) === 'false',
+      'how to play lists five lessons with their steps, free flight not read yet',
+    );
+    await pg.locator('#coach-skip').click();
+    check((await state('flight')) === 'true', 'skipping the flight card marks it read in this tab');
+    const before = await pg.evaluate(() => ({ ...window.rrView.snapshot }));
+    await pg.locator('.htp-lesson[data-lesson="flight"] .htp-again').click();
+    const after = await pg.evaluate(() => ({ ...window.rrView.snapshot }));
+    check(
+      !(await pg.locator('#coach').isHidden()) &&
+        (await pg.locator('#coach-count').textContent()) === '1/5' &&
+        (await state('flight')) === 'false' &&
+        after.steps === before.steps &&
+        after.tau === before.tau &&
+        after.mode === before.mode,
+      'practise again shows the flight card from 1/5 and leaves the trip as it was',
+    );
+    await pg.locator('#bh-coach-skip').click();
+    check((await state('orbit')) === 'true', 'skipping the black-hole card marks it read');
+    await pg.locator('.htp-lesson[data-lesson="orbit"] .htp-again').click();
+    check(
+      !(await pg.locator('#bh-coach').isHidden()) && (await state('orbit')) === 'false',
+      'practise again shows the black-hole card again',
+    );
+    await pg.locator('#lang').click();
+    check(
+      (await pg.locator('#htp-title').textContent()) === '遊び方' &&
+        (await pg.locator('.htp-lesson[data-lesson="sky"] .htp-again').textContent()) ===
+          'もう一度練習',
+      'how to play reads in Japanese',
+    );
+    check(
+      (await pg.evaluate(() => localStorage.length + sessionStorage.length)) === 0,
+      'how to play stores nothing',
+    );
+    await pg.close();
+  }
 
   const mobileContext = await browser.newContext({
     viewport: { width: 390, height: 844 },
