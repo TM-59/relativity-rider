@@ -24,7 +24,7 @@ export const LESSONS = {
     },
     {
       en: 'Press Back to Earth (or R) to start again from rest.',
-      ja: '「Back to Earth」(または R)で、止まった状態からやり直す。',
+      ja: '「地球に戻る」(または R)で、止まった状態からやり直す。',
     },
   ],
   demo: [
@@ -38,11 +38,11 @@ export const LESSONS = {
     },
     {
       en: 'Press Pause (or P) to freeze the experiment and read the clocks.',
-      ja: '「Pause」(または P)で実験を止めて、時計を読む。',
+      ja: '「一時停止」(または P)で実験を止めて、時計を読む。',
     },
     {
       en: 'Press Back to Earth (or R) to fly by yourself again.',
-      ja: '「Back to Earth」(または R)で、自分の飛行に戻る。',
+      ja: '「地球に戻る」(または R)で、自分の飛行に戻る。',
     },
   ],
   story: [

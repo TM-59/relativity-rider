@@ -862,6 +862,8 @@ function drawPlot() {
 }
 
 function render() {
+  // The language first: the clock, the ages and Pause below read the dictionary (#112).
+  applyLang();
   $('story-data').hidden = !story;
   if (story) renderStory();
   else {
@@ -870,13 +872,13 @@ function render() {
     $('meter').hidden = true;
   }
   $('mode-name').textContent = story ? t$('mode') : modeNames[state.mode];
-  $('clock').textContent = `τ = ${state.tau.toFixed(2)} yr`;
+  $('clock').textContent = `τ = ${state.tau.toFixed(2)} ${obs('yr')}`;
   $('v').textContent = (Math.abs(state.v) < 5e-4 ? 0 : state.v).toFixed(3);
   $('gamma').textContent = state.gamma.toFixed(3);
   $('x').textContent = state.x.toFixed(2);
   $('gap').textContent = state.gap.toFixed(2);
-  $('age-rider').textContent = `${state.tau.toFixed(2)} yr`;
-  $('age-twin').textContent = `${state.t.toFixed(2)} yr`;
+  $('age-rider').textContent = `${state.tau.toFixed(2)} ${obs('yr')}`;
+  $('age-twin').textContent = `${state.t.toFixed(2)} ${obs('yr')}`;
   let label;
   if (story) label = storyStatus();
   else if (state.arrived)
@@ -921,10 +923,9 @@ function render() {
   $('decel').setAttribute('aria-label', story ? t$('brake') : 'Decelerate');
   if (story) $('control-goal').textContent = t$('goal');
   else if ($('control-goal').innerHTML !== goalHTML) $('control-goal').innerHTML = goalHTML;
-  $('pause').textContent = paused ? 'Resume' : 'Pause';
+  $('pause').textContent = obs(paused ? 'resume' : 'pause');
   buttonById('pause').disabled = Boolean(!engine || state.done || (!state.steps && paused));
   $('experiment-note').textContent = notes[Math.min(state.mode, 1)];
-  applyLang();
   // Free flight and the experiment keep English words until their own child Issue (C1) translates them.
   for (const id of ['mode-name', 'status', 'engine', 'accel', 'decel', 'control-goal'])
     fallback($(id), !story);
