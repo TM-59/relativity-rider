@@ -11,41 +11,41 @@
 <body>
 <header class="topbar">
   <a class="brand" href="./" aria-label="Relativity Rider home"><span class="brandmark" aria-hidden="true">γ</span> RELATIVITY <strong>RIDER</strong></a>
-  <span class="eyebrow">A SPACETIME OBSERVATORY</span>
-  <span class="top-actions"><button id="lang" class="lang" type="button" lang="ja" aria-label="Switch the story to Japanese">日本語</button><a class="about-link" href="#field-notes">How it works <span aria-hidden="true">↘</span></a><button type="button" id="mute" aria-pressed="false" aria-label="Mute music" title="Music on · M mutes">♪</button></span>
+  <span class="eyebrow" data-i18n="eyebrow">A SPACETIME OBSERVATORY</span>
+  <span class="top-actions"><button id="lang" class="lang" type="button" lang="ja" aria-label="Switch the story to Japanese">日本語</button><a class="about-link" href="#field-notes"><span data-i18n="about">How it works</span> <span aria-hidden="true">↘</span></a><button type="button" id="mute" aria-pressed="false" aria-label="Mute music" title="Music on · M mutes">♪</button></span>
 </header>
 <main>
   <section class="intro">
-    <div><p class="eyebrow">01 / THE TRIP</p><h1>Fly to a star 4.2 ly away.<br><em>Stop there, younger than your twin.</em></h1></div>
+    <div><p class="eyebrow" data-i18n="trip">01 / THE TRIP</p><h1 data-i18n-fallback>Fly to a star 4.2 ly away.<br><em>Stop there, younger than your twin.</em></h1></div>
     <section class="crew" aria-label="The two clocks">
       <figure class="clockcard rider">
         <img id="rider-portrait" src="art/rider-portrait.png" alt="Vela, a fox pilot in a round space helmet" width="88" height="88">
-        <figcaption><strong>Vela</strong> rides the rocket<span>ship clock τ</span><b id="age-rider">0.00 yr</b></figcaption>
+        <figcaption data-i18n-fallback><strong>Vela</strong> rides the rocket<span>ship clock τ</span><b id="age-rider">0.00 yr</b></figcaption>
       </figure>
       <figure class="clockcard twin">
         <img id="twin-portrait" src="art/twin-portrait.png" alt="Oren, Vela's twin, a fox with round glasses and a knitted sweater who stays on Earth" width="88" height="88">
-        <figcaption><strong>Oren</strong> stays on Earth<span>Earth clock t</span><b id="age-twin">0.00 yr</b></figcaption>
+        <figcaption data-i18n-fallback><strong>Oren</strong> stays on Earth<span>Earth clock t</span><b id="age-twin">0.00 yr</b></figcaption>
       </figure>
     </section>
   </section>
   <div class="layout">
     <section class="panel" aria-label="Spacetime diagram">
-      <div class="view-heading"><span><i class="live-dot" aria-hidden="true"></i> <span id="mode-name">MANUAL FLIGHT</span></span><span id="clock">τ = 0.00 yr</span></div>
+      <div class="view-heading"><span><i class="live-dot" aria-hidden="true"></i> <span id="mode-name">MANUAL FLIGHT</span></span><span id="clock" data-i18n-fallback>τ = 0.00 yr</span></div>
       <div class="scene">
         <canvas id="scene" width="1080" height="520" role="img" aria-label="Spacetime diagram in the Earth frame: position in light-years across, Earth time in years upwards, with the light cone, the star's worldline and the rocket's computed worldline."></canvas>
-        <div class="scene-label"><span id="status" role="status">Loading the rocket model…</span><small>Painted sky is decoration · lines are the computed worldline</small></div>
-        <div id="goal" hidden>Arrived at rest on the star</div>
+        <div class="scene-label"><span id="status" role="status">Loading the rocket model…</span><small data-i18n-fallback>Painted sky is decoration · lines are the computed worldline</small></div>
+        <div id="goal" hidden data-i18n-fallback>Arrived at rest on the star</div>
         <div id="banner" role="status" hidden></div>
         <section id="story-scene" hidden aria-live="polite" aria-labelledby="story-title"><h3 id="story-title">The Long Echo</h3><div id="story-text"></div><div id="story-options"></div></section>
       </div>
-      <section class="legend" aria-label="Legend">
+      <section data-i18n-fallback class="legend" aria-label="Legend">
         <span><i class="key world"></i> rocket worldline (computed)</span>
         <span><i class="key cone"></i> light from Earth at t = 0 (v = c)</span>
         <span><i class="key star"></i> the star at x = 4.2 ly</span>
         <span><i class="key now"></i> rocket's “now” (equal ship time)</span>
         <span><i class="key earth"></i> Earth</span>
       </section>
-      <section class="telemetry" aria-label="Rocket readouts">
+      <section class="telemetry" aria-label="Rocket readouts" data-i18n-fallback>
         <div><span>SPEED v / c</span><strong id="v">—</strong></div>
         <div><span>LORENTZ γ</span><strong id="gamma">—</strong></div>
         <div><span>POSITION x</span><strong id="x">—</strong><small>ly</small></div>
@@ -61,36 +61,36 @@
       </section>
     </section>
     <aside class="control-panel" aria-label="Rocket controls">
-      <p class="eyebrow">YOUR ENGINE</p><h2>Burn. Flip.<br>Burn back.</h2>
+      <p class="eyebrow" data-i18n-fallback>YOUR ENGINE</p><h2 data-i18n-fallback>Burn. Flip.<br>Burn back.</h2>
       <p class="control-note" id="control-goal">Hold a button (or <kbd>W</kbd> / <kbd>S</kbd>) for a constant proper acceleration of about 1 g. Release to coast. Arrive within 0.05 ly of the star, slower than 0.05 c.</p>
       <div class="thrust">
         <button id="accel" type="button" class="burn" disabled aria-label="Accelerate toward the star">Accelerate <kbd>W</kbd></button>
         <button id="decel" type="button" class="burn" disabled aria-label="Decelerate">Decelerate <kbd>S</kbd></button>
       </div>
       <div id="engine" class="engine-state" aria-live="polite">Engine off · coasting</div>
-      <div class="secondary-actions"><button id="pause" type="button" disabled>Pause</button><button id="reset" type="button" disabled>Back to Earth</button><span><kbd>P</kbd> · <kbd>R</kbd></span></div>
+      <div class="secondary-actions" data-i18n-fallback><button id="pause" type="button" disabled>Pause</button><button id="reset" type="button" disabled>Back to Earth</button><span><kbd>P</kbd> · <kbd>R</kbd></span></div>
       <div class="experiment story-entry"><p class="eyebrow" id="story-eyebrow">OR FLY THE STORY</p>
         <button id="story" type="button" class="primary" disabled><span id="story-label">Fly The Long Echo</span> <span aria-hidden="true">→</span></button>
         <p id="story-note">Five legs: Earth, the Gate, the Depot, Kestrel Post at the star, the Midway buoy, home. Hold Burn toward the marker, hold Brake to stop on it.</p></div>
-      <div class="experiment"><p class="eyebrow">OR WATCH AN EXPERIMENT</p>
+      <div class="experiment" data-i18n-fallback><p class="eyebrow">OR WATCH AN EXPERIMENT</p>
         <button id="demo" type="button" disabled>1 g flip-and-burn trip <span aria-hidden="true">→</span></button>
         <p id="experiment-note">Your engine, your trip. Burn toward the star, flip half way and burn back to stop on it.</p></div>
     </aside>
   </div>
-  <section class="analysis" aria-label="The two clocks over the trip">
+  <section class="analysis" aria-label="The two clocks over the trip" data-i18n-fallback>
     <div class="chart-panel"><div class="chart-heading"><h2>Two clocks</h2><span><i class="line-key earth"></i> Earth time t · <i class="line-key ship"></i> ship time τ</span></div>
       <canvas id="plot" width="1080" height="230" role="img" aria-label="Earth time and ship time in years against the number of engine steps"></canvas>
       <p id="plot-note">Horizontal axis: ship time τ in years. While the rocket is at rest the two lines run together; at speed Earth's clock pulls ahead by the factor γ.</p></div>
   </section>
   <section id="black-hole" class="orbits" aria-label="Orbits around a black hole">
-    <div class="orbit-intro"><p class="eyebrow">02 / BEYOND THE ROCKET</p><h2>Orbit a black hole.</h2>
-      <p>General relativity around a mass M (G = c = 1: lengths and times in units of M; for the Sun M = 1.48 km). The same C, compiled to WebAssembly, integrates the geodesic with a fourth-order symplectic step. The orbit turns a little every lap, light bends and can be captured, and no circular orbit survives inside 6 M.</p></div>
+    <div class="orbit-intro"><p class="eyebrow" data-i18n="beyond">02 / BEYOND THE ROCKET</p><h2 data-i18n-fallback>Orbit a black hole.</h2>
+      <p data-i18n-fallback>General relativity around a mass M (G = c = 1: lengths and times in units of M; for the Sun M = 1.48 km). The same C, compiled to WebAssembly, integrates the geodesic with a fourth-order symplectic step. The orbit turns a little every lap, light bends and can be captured, and no circular orbit survives inside 6 M.</p></div>
     <div class="layout orbit-layout">
-      <section class="panel" aria-label="Orbital plane and effective potential">
+      <section class="panel" aria-label="Orbital plane and effective potential" data-i18n-fallback>
         <div class="view-heading"><span><i class="live-dot" aria-hidden="true"></i> <span id="bh-mode">PARTICLE</span></span><span id="bh-clock">τ = 0 M</span></div>
         <div class="orbit-view"><canvas id="bh-orbit" role="img" aria-label="Orbital plane seen from above: the hole (black disc, radius 2M), the photon sphere at 3M (dashed pink), the innermost stable circular orbit at 6M (dashed green), the computed relativistic orbit (orange) and Newton's orbit from the same start (dashed blue)."></canvas>
-          <div class="scene-label"><span id="bh-status" role="status">Loading…</span><small>Lines are computed geodesics, not pictures</small></div></div>
-        <section class="legend" aria-label="Legend of the orbit">
+          <div class="scene-label" data-i18n-fallback><span id="bh-status" role="status">Loading…</span><small>Lines are computed geodesics, not pictures</small></div></div>
+        <section data-i18n-fallback class="legend" aria-label="Legend of the orbit">
           <span><i class="key world"></i> general relativity (computed)</span>
           <span><i class="key newton"></i> Newton / straight line, same start</span>
           <span><i class="key hole"></i> horizon 2M</span>
@@ -99,7 +99,7 @@
           <span><i class="key apsis"></i> periapsis passages</span>
         </section>
         <canvas id="bh-potential" role="img" aria-label="Effective potential 2V against r in units of M: relativistic (orange), Newtonian (dashed blue), the level E squared (yellow) and the body's radius (dot)."></canvas>
-        <section class="legend" aria-label="Legend of the potential">
+        <section data-i18n-fallback class="legend" aria-label="Legend of the potential">
           <span><i class="key world"></i> 2V(r), relativity</span><span><i class="key newton"></i> Newton</span><span><i class="key level"></i> E²: the body moves where 2V ≤ E²</span>
         </section>
         <section class="telemetry bh-telemetry" aria-label="Orbit readouts">
@@ -110,7 +110,7 @@
         </section>
         <p class="bh-laps" id="bh-laps"></p>
       </section>
-      <aside class="control-panel bh-controls" aria-label="Black-hole experiment controls">
+      <aside class="control-panel bh-controls" aria-label="Black-hole experiment controls" data-i18n-fallback>
         <p class="eyebrow">THE EXPERIMENT</p><h2>Release a particle,<br>or send light.</h2>
         <fieldset class="bh-kind" aria-label="What to release"><button id="bh-particle" type="button" aria-pressed="true">Particle</button><button id="bh-light" type="button" aria-pressed="false">Light</button></fieldset>
         <label id="bh-r0-row" for="bh-r0"><span>Start radius r₀</span><output id="bh-r0-out">20.0 M</output></label>
@@ -129,20 +129,20 @@
     </div>
   </section>
   <section id="sky" class="orbits" aria-label="The view from the window">
-    <div class="orbit-intro"><p class="eyebrow">03 / THE VIEW FROM THE WINDOW</p><h2>Look out at near light speed.</h2>
-      <p>The ship moves at β = v / c past stars that are at rest. Light from each star reaches the moving ship from further ahead (aberration), shifted in frequency by the Doppler factor D, and the stars crowd toward the direction of motion: half of all of them sit inside a cone of half-angle arccos β. The same C, compiled to WebAssembly, computes every star's direction, D, black-body colour and visible-band brightness; JavaScript only draws the dots.</p></div>
+    <div class="orbit-intro"><p class="eyebrow" data-i18n="window">03 / THE VIEW FROM THE WINDOW</p><h2 data-i18n-fallback>Look out at near light speed.</h2>
+      <p data-i18n-fallback>The ship moves at β = v / c past stars that are at rest. Light from each star reaches the moving ship from further ahead (aberration), shifted in frequency by the Doppler factor D, and the stars crowd toward the direction of motion: half of all of them sit inside a cone of half-angle arccos β. The same C, compiled to WebAssembly, computes every star's direction, D, black-body colour and visible-band brightness; JavaScript only draws the dots.</p></div>
     <div class="layout orbit-layout">
-      <section class="panel" aria-label="The sky at rest and on board">
+      <section class="panel" aria-label="The sky at rest and on board" data-i18n-fallback>
         <div class="view-heading"><span><i class="live-dot" aria-hidden="true"></i> WHOLE SKY</span><span id="sky-status-head">centre: ahead · rim: behind</span></div>
         <div class="orbit-view sky-wrap"><canvas id="sky-view" role="img" aria-label="Two discs showing the whole sky: on the left at rest, on the right from the moving ship. The centre of each disc is the direction of motion, the rim is straight behind, rings are every 30 degrees. Each dot is a catalogue star, coloured as a black body and sized by its visible-band brightness; the dashed yellow ring holds half of all stars."></canvas>
-          <div class="scene-label"><span id="sky-status" role="status">Loading…</span><small>Dots are computed star positions, not a picture</small></div></div>
-        <section class="legend" aria-label="Legend of the sky">
+          <div class="scene-label" data-i18n-fallback><span id="sky-status" role="status">Loading…</span><small>Dots are computed star positions, not a picture</small></div></div>
+        <section data-i18n-fallback class="legend" aria-label="Legend of the sky">
           <span><i class="key ring30"></i> rings every 30° from the direction of motion</span>
           <span><i class="key level"></i> half of all stars inside arccos β (dashed)</span>
           <span>dot colour: black body at D·T · dot size: visible-band flux</span>
         </section>
         <canvas id="sky-curves" role="img" aria-label="Left: the angle on board against the angle at rest (yellow), with no change dashed. Right, on a log scale against the angle on board: the Doppler factor D (orange), the number of stars per solid angle D squared (pink) and the visible-band flux of a 5800 K star (dashed blue)."></canvas>
-        <section class="legend" aria-label="Legend of the curves">
+        <section data-i18n-fallback class="legend" aria-label="Legend of the curves">
           <span><i class="key level"></i> θ′ against θ</span><span><i class="key world"></i> Doppler factor D</span><span><i class="key photon-solid"></i> stars per solid angle D²</span><span><i class="key newton"></i> visible flux of a 5800 K star</span>
         </section>
         <section class="telemetry bh-telemetry" aria-label="Sky readouts">
@@ -153,7 +153,7 @@
         </section>
         <p class="bh-laps">A 5800 K star dead ahead looks like <b id="sky-sun">—</b> as bright in the visible band.</p>
       </section>
-      <aside class="control-panel bh-controls" aria-label="Sky controls">
+      <aside class="control-panel bh-controls" aria-label="Sky controls" data-i18n-fallback>
         <p class="eyebrow">THE SHIP'S SPEED</p><h2>Speed up,<br>watch the sky move.</h2>
         <label for="sky-beta"><span>Speed β = v / c</span><output id="sky-beta-out">0.90 c</output></label>
         <input id="sky-beta" type="range" min="0" max="0.99" step="0.01" value="0.9">
@@ -164,12 +164,12 @@
       </aside>
     </div>
   </section>
-  <section id="field-notes" class="field-notes"><p class="eyebrow">FIELD NOTES</p>
-    <div><h2>Same distance, less time on board.</h2><p>At a constant 1 g the rocket reaches the half-way point at 0.95 c. The full flip-and-burn trip takes 3.53 years on Vela's clock and 5.82 years on Oren's. The worldline never leaves the light cone: nothing here goes faster than light.</p></div>
-    <div><h3>The same model as the terminal game</h3><p>Each step advances the ship clock by 0.0044 yr with the exact closed form of hyperbolic motion (units c = 1, years and light-years), in C compiled to WebAssembly. JavaScript only draws and reads inputs. The paintings and the two foxes are illustrations; their markers sit on computed events.</p></div>
+  <section id="field-notes" class="field-notes"><p class="eyebrow" data-i18n="notes">FIELD NOTES</p>
+    <div data-i18n-fallback><h2>Same distance, less time on board.</h2><p>At a constant 1 g the rocket reaches the half-way point at 0.95 c. The full flip-and-burn trip takes 3.53 years on Vela's clock and 5.82 years on Oren's. The worldline never leaves the light cone: nothing here goes faster than light.</p></div>
+    <div><h3 data-i18n-fallback>The same model as the terminal game</h3><p>Each step advances the ship clock by 0.0044 yr with the exact closed form of hyperbolic motion (units c = 1, years and light-years), in C compiled to WebAssembly. JavaScript only draws and reads inputs. The paintings and the two foxes are illustrations; their markers sit on computed events.</p></div>
   </section>
 </main>
-<footer><span>RELATIVITY RIDER <span class="muted">/ C11 special relativity</span></span><span>Every clock is right. They just disagree.</span></footer>
+<footer data-i18n-fallback><span>RELATIVITY RIDER <span class="muted">/ C11 special relativity</span></span><span>Every clock is right. They just disagree.</span></footer>
 <noscript>This observatory needs JavaScript and WebAssembly. The terminal version remains available from the repository.</noscript>
 <script type="module" src="app.mjs"></script>
 </body>

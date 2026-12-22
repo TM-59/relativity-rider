@@ -1,4 +1,5 @@
 import { BgmPlayer, cue } from './bgm.mjs';
+import { fallback, getLang, obs, setLang } from './i18n.mjs';
 import { startOrbits } from './orbits.mjs';
 import createRider from './physics.mjs';
 import { startSky } from './sky.mjs';
@@ -405,7 +406,10 @@ function line(ctx, x0, y0, x1, y1) {
 
 // ------------------------------------------------------------------ the story: scenes and readouts
 function applyLang() {
-  document.documentElement.lang = lang;
+  if (getLang() !== lang) {
+    setLang(lang);
+    setMuted(muted);
+  }
   $('lang').textContent = t$('lang');
   $('lang').lang = lang === 'en' ? 'ja' : 'en';
   $('lang').setAttribute('aria-label', t$('langLabel'));
@@ -796,6 +800,9 @@ function render() {
   buttonById('pause').disabled = Boolean(!engine || state.done || (!state.steps && paused));
   $('experiment-note').textContent = notes[Math.min(state.mode, 1)];
   applyLang();
+  // Free flight and the experiment keep English words until their own child Issue (C1) translates them.
+  for (const id of ['mode-name', 'status', 'engine', 'accel', 'decel', 'control-goal'])
+    fallback($(id), !story);
   drawScene();
   drawPlot();
   window.rrView = {
@@ -871,7 +878,7 @@ let muted = false;
 function setMuted(value) {
   muted = value;
   muteButton.setAttribute('aria-pressed', String(muted));
-  muteButton.setAttribute('aria-label', muted ? 'Play music' : 'Mute music');
+  muteButton.setAttribute('aria-label', obs(muted ? 'play' : 'mute'));
   muteButton.title = muted ? 'Music off · M plays' : 'Music on · M mutes';
 }
 muteButton.onclick = () => setMuted(!muted);
