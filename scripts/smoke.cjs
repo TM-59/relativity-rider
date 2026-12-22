@@ -943,7 +943,43 @@ async function run() {
       'untranslated panels are marked English, the story stays Japanese',
     );
     check(words.mute === '音楽を消す', 'the mute button is named in Japanese');
+    // #112: the two clocks and the engine's Pause and Back to Earth follow the switch, without English marks.
+    const clocks = await pg.evaluate(() => {
+      const text = (/** @type {string} */ sel) => document.querySelector(sel)?.textContent ?? '';
+      const marked = [
+        '#clock',
+        '#age-rider',
+        '.clockcard.twin figcaption',
+        '#pause',
+        '#reset',
+      ].filter(
+        (sel) => document.querySelector(sel)?.closest('[lang]')?.getAttribute('lang') === 'en',
+      );
+      return {
+        clock: text('#clock'),
+        rider: text('.clockcard.rider figcaption'),
+        twin: text('.clockcard.twin figcaption'),
+        pause: text('#pause'),
+        home: text('#reset'),
+        marked,
+      };
+    });
+    check(
+      /^τ = \d+\.\d\d 年$/.test(clocks.clock) &&
+        clocks.rider.includes('船の時計 τ') &&
+        clocks.twin.includes('地球の時計 t') &&
+        /年$/.test(clocks.twin) &&
+        ['一時停止', '再開'].includes(clocks.pause) &&
+        clocks.home === '地球に戻る' &&
+        clocks.marked.length === 0,
+      `the clocks and the engine's controls in Japanese (${JSON.stringify(clocks)})`,
+    );
     await pg.locator('#lang').click();
+    check(
+      (await pg.locator('#clock').textContent())?.endsWith(' yr') &&
+        (await pg.locator('#reset').textContent()) === 'Back to Earth',
+      'switching back gives the clocks and Back to Earth in English',
+    );
     check(
       (await pg
         .evaluate(() => [
