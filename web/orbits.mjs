@@ -142,8 +142,9 @@ const PRESETS = {
 /**
  * @param {import('./physics.mjs').RiderModule} engine
  * @param {(desktop: number) => number} textPx
+ * @param {() => void} [afterTick]  called after each paint of the card (the how-to-play page reads the state, #110)
  */
-export function startOrbits(engine, textPx) {
+export function startOrbits(engine, textPx, afterTick) {
   /** @type {LabelInfo | null} */
   let labelInfo = null;
   /** @type {Record<OrbitField, number>} The C values; read by reset() before the first render. */
@@ -689,6 +690,7 @@ export function startOrbits(engine, textPx) {
     drawOrbit();
     drawPotential();
     coach.tick(getLang(), performance.now(), render);
+    afterTick?.();
     window.bhView = {
       snapshot: {
         ...s,
