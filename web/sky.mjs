@@ -96,8 +96,9 @@ const NOTES = { 0.5: 'skyNote05', 0.9: 'skyNote09', 0.99: 'skyNote099' };
 /**
  * @param {import('./physics.mjs').RiderModule} engine
  * @param {(desktop: number) => number} textPx
+ * @param {() => void} [afterTick]  called after each paint of the card (the how-to-play page reads the state, #110)
  */
-export function startSky(engine, textPx) {
+export function startSky(engine, textPx, afterTick) {
   /** @type {Record<SkyField, number>} The C values; read by set() before the first render. */
   let state;
   /** @type {Record<StarField, number>[]} */
@@ -120,10 +121,12 @@ export function startSky(engine, textPx) {
     ['#sky-099', () => beta === 0.99 && !sweep],
     ['#sky-sweep', () => Boolean(sweep)],
   ];
-  coach.teach(
-    'sky',
-    skySteps.map(([target, done], i) => ({ target, done, words: LESSONS.sky[i] })),
-  );
+  const teachSky = () =>
+    coach.teach(
+      'sky',
+      skySteps.map(([target, done], i) => ({ target, done, words: LESSONS.sky[i] })),
+    );
+  teachSky();
   /**
    * @param {string} name
    * @param {number} px
@@ -400,6 +403,7 @@ export function startSky(engine, textPx) {
     drawDiscs();
     drawCurves();
     coach.tick(getLang(), performance.now(), render);
+    afterTick?.();
     window.skyView = {
       snapshot: { ...state, betaInput: beta, sweeping: Boolean(sweep), starsDrawn: stars.length },
     };
@@ -442,5 +446,17 @@ export function startSky(engine, textPx) {
   set(beta);
   requestAnimationFrame(frame);
   new ResizeObserver(() => render()).observe($('sky-view'));
-  return { texts: () => texts.map((row) => ({ ...row })), rerender: () => render() };
+  return {
+    texts: () => texts.map((row) => ({ ...row })),
+    rerender: () => render(),
+    // B5 (#110): the how-to-play page reads whether this tab has read the card, and can run it once more
+    // (the first step waits for a new drag of the speed).
+    read: () => coach.wasRead('sky'),
+    practise: () => {
+      coach.forget('sky');
+      dragged = false;
+      teachSky();
+      render();
+    },
+  };
 }
