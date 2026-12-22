@@ -2,6 +2,7 @@
 // ship moving at beta, its Doppler factor, colour and visible-band brightness (WebAssembly); this module only reads
 // plain numbers and draws them. Field names follow the enums of src/skyview.h.
 import { createCoach } from './coach.mjs';
+import { getLang, obs, obsWith } from './i18n.mjs';
 import { LESSONS } from './lessons.mjs';
 
 /**
@@ -89,12 +90,8 @@ const C = {
   same: '#ffffff55',
 };
 const DEG = 180 / Math.PI;
-/** @type {Record<number, string>} */
-const NOTES = {
-  0.5: 'At 0.5 c a star square to the motion is seen 60° from the front, blue-shifted by γ = 1.155. Ahead, light arrives 1.73 times bluer.',
-  0.9: 'At 0.9 c half of all stars crowd into a cone of 25.8° round the direction of motion. Ahead they are 4.36 times bluer; behind, 4.36 times redder.',
-  0.99: 'At 0.99 c half of all stars sit inside 8.1°. Straight ahead D = 14.1: a 5800 K star glows at 82,000 K. Its visible brightness is past its peak (×3.5 near D = 3.2) and falling, because most of its light is now ultraviolet.',
-};
+/** @type {Record<number, string>} The dictionary keys (web/i18n.mjs) of the notes on the preset speeds. */
+const NOTES = { 0.5: 'skyNote05', 0.9: 'skyNote09', 0.99: 'skyNote099' };
 
 /**
  * @param {import('./physics.mjs').RiderModule} engine
@@ -236,7 +233,7 @@ export function startSky(engine, textPx) {
       ctx.fillStyle = C.ink;
       ctx.textAlign = 'center';
       ctx.fillText(
-        p ? `ON BOARD AT β = ${beta.toFixed(2)}` : 'AT REST (β = 0)',
+        p ? obsWith('skyOnBoard', { beta: beta.toFixed(2) }) : obs('skyAtRest'),
         cx,
         cy - R - pad / 2 - 2,
       );
@@ -324,11 +321,11 @@ export function startSky(engine, textPx) {
     const a = frame(boxes[0]);
     /** @param {number} v */
     const Ya = (v) => a.base - (v / 180) * (a.base - a.top);
-    xAxis(a, 'angle at rest θ [°]');
+    xAxis(a, obs('skyAxisRest'));
     ctx.textAlign = 'right';
     for (let d = 0; d <= 180; d += 90) ctx.fillText(`${d}`, a.left - 4, Ya(d) + axis * 0.35);
     ctx.textAlign = 'left';
-    ctx.fillText('angle on board θ′ [°]', a.left + 4, a.top - 4);
+    ctx.fillText(obs('skyAxisShip'), a.left + 4, a.top - 4);
     path(
       a,
       curves[0].map((_, i) => i),
@@ -346,7 +343,7 @@ export function startSky(engine, textPx) {
       b.base -
       ((Math.min(hi, Math.max(lo, Math.log10(Math.max(v, 1e-9)))) - lo) / (hi - lo)) *
         (b.base - b.top);
-    xAxis(b, 'angle on board θ′ [°]');
+    xAxis(b, obs('skyAxisShip'));
     ctx.textAlign = 'right';
     for (let e = lo; e <= hi; e++)
       ctx.fillText(
@@ -355,7 +352,7 @@ export function startSky(engine, textPx) {
         Yb(10 ** e) + axis * 0.35,
       );
     ctx.textAlign = 'left';
-    ctx.fillText('ratio to at rest (log)', b.left + 4, b.top - 4);
+    ctx.fillText(obs('skyAxisRatio'), b.left + 4, b.top - 4);
     ctx.strokeStyle = '#ffffff30';
     ctx.beginPath();
     ctx.moveTo(b.left, Yb(1));
@@ -377,8 +374,8 @@ export function startSky(engine, textPx) {
     betaInput.value = String(beta);
     $('sky-status').textContent =
       beta === 0
-        ? 'At rest: the sky as it is'
-        : `β = ${fmt(beta)}: ${state.forward} of ${state.stars} stars ahead of the ship`;
+        ? obs('skyStatusRest')
+        : obsWith('skyStatus', { beta: fmt(beta), ahead: state.forward, stars: state.stars });
     $('sky-gamma').textContent = fmt(state.gamma, 3);
     $('sky-cone').textContent = fmt(state.halfCone * DEG, 1);
     $('sky-ahead').textContent = `${state.forward} / ${fmt(state.forwardExpected, 0)}`;
@@ -386,17 +383,23 @@ export function startSky(engine, textPx) {
     $('sky-sun').textContent =
       `${Math.round(state.tAhead).toLocaleString('en-US')} K · ×${fmt(state.bandAhead, 2)}`;
     $('sky-note').textContent =
-      NOTES[beta] ||
-      `γ = ${fmt(state.gamma, 3)}: half of all stars are seen within ${fmt(state.halfCone * DEG, 1)}° of the direction of motion; straight ahead light is ${fmt(state.dAhead, 2)} times bluer, straight behind ${fmt(1 / state.dBehind, 2)} times redder.`;
+      beta in NOTES
+        ? obs(NOTES[beta])
+        : obsWith('skyNoteAny', {
+            gamma: fmt(state.gamma, 3),
+            cone: fmt(state.halfCone * DEG, 1),
+            ahead: fmt(state.dAhead, 2),
+            behind: fmt(1 / state.dBehind, 2),
+          });
     for (const value of [0.5, 0.9, 0.99])
       $(`sky-${String(value).replace('.', '')}`).setAttribute(
         'aria-pressed',
         String(beta === value),
       );
-    $('sky-sweep').textContent = sweep ? 'Stop the sweep' : 'Sweep 0 → 0.99 c';
+    $('sky-sweep').textContent = obs(sweep ? 'skySweepStop' : 'skySweep');
     drawDiscs();
     drawCurves();
-    coach.tick(document.documentElement.lang === 'ja' ? 'ja' : 'en', performance.now(), render);
+    coach.tick(getLang(), performance.now(), render);
     window.skyView = {
       snapshot: { ...state, betaInput: beta, sweeping: Boolean(sweep), starsDrawn: stars.length },
     };
