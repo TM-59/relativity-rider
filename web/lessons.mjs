@@ -8,7 +8,7 @@ export const LESSONS = {
   flight: [
     {
       en: 'Hold Accelerate (or W). The engine pushes at 1 g and the worldline bends toward the star.',
-      ja: '「Accelerate」(または W)を押し続ける。1 g で押され、世界線が星の方へ曲がる。',
+      ja: '「加速」(または W)を押し続ける。1 g で押され、世界線が星の方へ曲がる。',
     },
     {
       en: 'Let go. The engine stops and the rocket coasts at the speed it reached.',
@@ -20,7 +20,7 @@ export const LESSONS = {
     },
     {
       en: 'Hold Decelerate (or S). The engine pushes back at 1 g and slows you down.',
-      ja: '「Decelerate」(または S)を押し続ける。逆向きに 1 g で押され、速さが落ちる。',
+      ja: '「減速」(または S)を押し続ける。逆向きに 1 g で押され、速さが落ちる。',
     },
     {
       en: 'Press Back to Earth (or R) to start again from rest.',
@@ -30,11 +30,11 @@ export const LESSONS = {
   demo: [
     {
       en: 'Press the 1 g flip-and-burn trip to watch the whole experiment.',
-      ja: '「1 g flip-and-burn trip」を押し、実験を最初から最後まで見る。',
+      ja: '「1 g で反転噴射する旅」を押し、実験を最初から最後まで見る。',
     },
     {
       en: "The orange line is the computed worldline, the dashed line the rocket's “now”. The foxes only mark computed events.",
-      ja: '橙の線が計算した世界線、点線がロケットの「今」。狐の絵は計算した事象に置いた目印だけ。',
+      ja: '橙の線が計算した世界線、破線がロケットの「今」。狐の絵は計算した事象に置いた目印だけ。',
     },
     {
       en: 'Press Pause (or P) to freeze the experiment and read the clocks.',
