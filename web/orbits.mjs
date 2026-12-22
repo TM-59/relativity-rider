@@ -142,8 +142,9 @@ const PRESETS = {
 /**
  * @param {import('./physics.mjs').RiderModule} engine
  * @param {(desktop: number) => number} textPx
+ * @param {() => void} [afterTick]  called after each paint of the card (the how-to-play page reads the state, #110)
  */
-export function startOrbits(engine, textPx) {
+export function startOrbits(engine, textPx, afterTick) {
   /** @type {LabelInfo | null} */
   let labelInfo = null;
   /** @type {Record<OrbitField, number>} The C values; read by reset() before the first render. */
@@ -178,10 +179,12 @@ export function startOrbits(engine, textPx) {
     ['#bh-l', () => preset === null && kind === 0],
     ['#bh-plunge', () => preset === 'plunge' && state.state === 1],
   ];
-  coach.teach(
-    'orbit',
-    orbitSteps.map(([target, done], i) => ({ target, done, words: LESSONS.orbit[i] })),
-  );
+  const teachOrbit = () =>
+    coach.teach(
+      'orbit',
+      orbitSteps.map(([target, done], i) => ({ target, done, words: LESSONS.orbit[i] })),
+    );
+  teachOrbit();
   const read = () => readFields(FIELDS, (i) => engine._so_value(i));
   function pull() {
     state = read();
@@ -687,6 +690,7 @@ export function startOrbits(engine, textPx) {
     drawOrbit();
     drawPotential();
     coach.tick(getLang(), performance.now(), render);
+    afterTick?.();
     window.bhView = {
       snapshot: {
         ...s,
@@ -727,5 +731,15 @@ export function startOrbits(engine, textPx) {
   reset(false);
   requestAnimationFrame(frame);
   new ResizeObserver(() => render()).observe($('bh-orbit'));
-  return { texts: () => texts.map((row) => ({ ...row })), rerender: () => render() };
+  return {
+    texts: () => texts.map((row) => ({ ...row })),
+    rerender: () => render(),
+    // B5 (#110): the how-to-play page reads whether this tab has read the card, and can run it once more.
+    read: () => coach.wasRead('orbit'),
+    practise: () => {
+      coach.forget('orbit');
+      teachOrbit();
+      render();
+    },
+  };
 }
