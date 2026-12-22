@@ -1137,6 +1137,11 @@ async function run() {
       await mobile.locator('body').evaluate((el) => el.scrollWidth <= innerWidth),
       `${w}x${h} story has no overflow`,
     );
+    // #117: the "How it works" words stay visible on phones (only the decorative arrow goes).
+    check(
+      await mobile.locator('[data-i18n="about"]').isVisible(),
+      `${w}x${h} the How it works link keeps its words`,
+    );
     if (w === 390) {
       await mobile.locator('#story-scene').scrollIntoViewIfNeeded();
       await capture(mobile, 'story-mobile');
