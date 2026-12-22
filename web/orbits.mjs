@@ -1,6 +1,7 @@
 // The black-hole experiment (M2): src/orbit.c integrates a Schwarzschild geodesic and its Newtonian twin in C
 // (WebAssembly); this module only reads plain numbers and draws them. Field names follow the enum of src/orbit.h.
 import { createCoach } from './coach.mjs';
+import { getLang, obs, obsWith } from './i18n.mjs';
 import { LESSONS } from './lessons.mjs';
 
 /**
@@ -104,37 +105,37 @@ const C = {
 const STEPS = { 0: 12, 1: 8 },
   TICK = 1 / 60,
   DEG = 180 / Math.PI;
-/** @type {Record<string, {kind: number, r0: number, L: number, note: string}>} */
+/** @type {Record<string, {kind: number, r0: number, L: number, note: string}>} `note` is a dictionary key (web/i18n.mjs). */
 const PRESETS = {
   rosette: {
     kind: 0,
     r0: 20,
     L: 4.2,
-    note: 'Released at 20 M with L = 4.2 M: a bound orbit between 10.3 M and 20 M. Each lap the orbit turns by about 122°; Newton’s ellipse from the same start (dashed) closes.',
+    note: 'bhNoteRosette',
   },
   isco: {
     kind: 0,
     r0: 7,
     L: 3.5,
-    note: 'L = 3.5 M is just above √12 M: the circular orbit at 7 M is barely stable (the innermost stable one is at 6 M). Here the orbit is that circle.',
+    note: 'bhNoteIsco',
   },
   plunge: {
     kind: 0,
     r0: 30,
     L: 3.3,
-    note: 'L = 3.3 M is below √12 M: there is no barrier, so the particle falls into the hole. Newton’s orbit with the same L swings round and comes back.',
+    note: 'bhNotePlunge',
   },
   graze: {
     kind: 1,
     r0: 30,
     L: 5.21,
-    note: 'Light with impact parameter 5.21 M, just above the critical 3√3 M = 5.196 M: it circles the photon sphere at 3 M before escaping. The dashed line is the straight path without gravity.',
+    note: 'bhNoteGraze',
   },
   capture: {
     kind: 1,
     r0: 30,
     L: 5.0,
-    note: 'Light with b = 5 M < 3√3 M is captured: nothing stops it falling through the photon sphere and the horizon.',
+    note: 'bhNoteCapture',
   },
 };
 
@@ -249,7 +250,7 @@ export function startOrbits(engine, textPx) {
     inputById('bh-r0').value = String(r0);
     inputById('bh-r0').disabled = kind === 1;
     $('bh-r0-row').classList.toggle('off', kind === 1);
-    $('bh-l-name').textContent = kind === 1 ? 'Impact parameter b' : 'Angular momentum L';
+    $('bh-l-name').textContent = obs(kind === 1 ? 'bhB' : 'bhL');
     $('bh-particle').setAttribute('aria-pressed', String(kind === 0));
     $('bh-light').setAttribute('aria-pressed', String(kind === 1));
   }
@@ -502,7 +503,7 @@ export function startOrbits(engine, textPx) {
     ctx.fillStyle = C.ink;
     ctx.textAlign = 'left';
     ctx.textBaseline = 'bottom';
-    ctx.fillText(`orbital plane, x and y in M · view ±${view.toFixed(0)} M`, 8, h - 6);
+    ctx.fillText(obsWith('bhPlane', { view: view.toFixed(0) }), 8, h - 6);
   }
 
   function drawPotential() {
@@ -555,11 +556,7 @@ export function startOrbits(engine, textPx) {
     ctx.textAlign = 'right';
     ctx.fillText('r [M]', w - right, base + 2 * axis + 6);
     ctx.textAlign = 'left';
-    ctx.fillText(
-      state.kind === 0 ? '2V(r) and E²' : '2V(r) = (1 − 2M/r) b²/r² and E² = 1',
-      left + 4,
-      top - 4,
-    );
+    ctx.fillText(obs(state.kind === 0 ? 'bhPotParticle' : 'bhPotLight'), left + 4, top - 4);
     ctx.textAlign = 'right';
     ctx.fillText(lo.toFixed(3), left - 4, base);
     ctx.fillText(hi.toFixed(3), left - 4, top + axis * 0.6);
@@ -621,36 +618,38 @@ export function startOrbits(engine, textPx) {
   function status() {
     const s = state;
     if (s.kind === 1) {
-      if (s.state === 1) return `Captured: b = ${fmt(s.L)} M < 3√3 M = ${fmt(s.bcrit, 3)} M`;
-      if (s.state === 2) return `Escaped, bent by ${fmt(s.deflect * DEG, 1)}° inside 30 M`;
+      if (s.state === 1) return obsWith('bhCaptured', { b: fmt(s.L), bc: fmt(s.bcrit, 3) });
+      if (s.state === 2) return obsWith('bhEscaped', { deg: fmt(s.deflect * DEG, 1) });
       return paused
         ? s.steps
-          ? 'Frozen'
-          : `Light ready at 30 M · b = ${fmt(s.L)} M`
-        : 'Light in flight';
+          ? obs('bhFrozen')
+          : obsWith('bhLightReady', { b: fmt(s.L) })
+        : obs('bhLightFlight');
     }
-    if (s.state === 1) return 'Fell into the hole';
-    if (s.state === 3) return 'Step limit reached';
+    if (s.state === 1) return obs('bhFell');
+    if (s.state === 3) return obs('bhStepLimit');
     if (s.bound === 2)
-      return paused && !s.steps
-        ? `No turning point: this start falls in (L = ${fmt(s.L)} M)`
-        : 'Falling in';
-    if (s.bound === 1) return 'Unbound: it escapes';
+      return paused && !s.steps ? obsWith('bhNoTurn', { L: fmt(s.L) }) : obs('bhFalling');
+    if (s.bound === 1) return obs('bhUnbound');
     if (s.rp === s.ra || Math.abs(s.ra - s.rp) < 1e-6 * s.ra)
-      return `Circular orbit at ${fmt(s.rp)} M`;
-    return `Bound orbit between ${fmt(s.rp)} M and ${fmt(s.ra)} M${paused && !s.steps ? ' · press Launch' : ''}`;
+      return obsWith('bhCircular', { r: fmt(s.rp) });
+    return (
+      obsWith('bhBound', { rp: fmt(s.rp), ra: fmt(s.ra) }) +
+      (paused && !s.steps ? obs('bhPressLaunch') : '')
+    );
   }
   function render() {
     const s = state;
-    $('bh-mode').textContent = s.kind === 0 ? 'PARTICLE' : 'LIGHT';
+    $('bh-mode').textContent = obs(s.kind === 0 ? 'bhModeParticle' : 'bhModeLight');
     $('bh-clock').textContent =
       s.kind === 0 ? `τ = ${fmt(s.s, 0)} M · t = ${fmt(s.t, 0)} M` : `λ = ${fmt(s.s, 1)} M`;
     $('bh-status').textContent = status();
-    $('bh-r0-out').textContent = s.kind === 0 ? `${fmt(r0, 1)} M` : '30 M (fixed)';
+    $('bh-r0-out').textContent = s.kind === 0 ? `${fmt(r0, 1)} M` : obs('bhR0Fixed');
     $('bh-l-out').textContent = `${fmt(L)} M`;
+    $('bh-l-name').textContent = obs(kind === 1 ? 'bhB' : 'bhL');
     $('bh-r').textContent = s.state === 1 ? '≤ 2.002' : fmt(s.r);
     const particle = s.kind === 0;
-    $('bh-k1').textContent = particle ? 'TURN PER LAP (MEASURED)' : 'BENT INSIDE 30 M (MEASURED)';
+    $('bh-k1').textContent = obs(particle ? 'bhTurn' : 'bhBent');
     $('bh-v1').textContent = particle
       ? s.prec > -90
         ? fmt(s.prec * DEG, 2)
@@ -658,7 +657,7 @@ export function startOrbits(engine, textPx) {
       : s.deflect > -90
         ? fmt(s.deflect * DEG, 2)
         : '—';
-    $('bh-k2').textContent = particle ? 'ELLIPTIC INTEGRAL · 6πM/p' : 'QUADRATURE · 4M/b (TOTAL)';
+    $('bh-k2').textContent = obs(particle ? 'bhElliptic' : 'bhQuad');
     $('bh-v2').textContent = particle
       ? s.precExact > -90
         ? `${fmt(s.precExact * DEG, 2)} · ${fmt(s.precWeak * DEG, 1)}`
@@ -666,25 +665,28 @@ export function startOrbits(engine, textPx) {
       : s.deflectInner > -90
         ? `${fmt(s.deflectInner * DEG, 2)} · ${fmt(s.deflectWeak * DEG, 1)}`
         : `— · ${fmt(s.deflectWeak * DEG, 1)}`;
-    $('bh-k3').textContent = particle ? 'CLOCK dτ/dt · AT REST' : 'ANGLE φ (DEGREES)';
+    $('bh-k3').textContent = obs(particle ? 'bhClockRate' : 'bhAngle');
     $('bh-v3').textContent = particle
       ? s.state === 1
         ? '0'
         : `${fmt(s.clockRate, 3)} · ${fmt(s.staticRate, 3)}`
       : fmt(s.phi * DEG, 0);
     $('bh-laps').textContent = particle
-      ? `${Math.max(0, s.apses - 1)} laps · energy error ${s.drift.toExponential(1)}`
-      : `energy error ${s.drift.toExponential(1)}`;
-    $('bh-freeze').textContent = paused && s.steps ? 'Continue' : 'Freeze';
+      ? obsWith('bhLaps', { laps: Math.max(0, s.apses - 1), err: s.drift.toExponential(1) })
+      : obsWith('bhLapsLight', { err: s.drift.toExponential(1) });
+    $('bh-freeze').textContent = obs(paused && s.steps ? 'bhContinue' : 'bhFreeze');
     buttonById('bh-freeze').disabled = s.state !== 0 || (!s.steps && paused);
-    if (preset) $('bh-note').textContent = PRESETS[preset].note;
+    if (preset) $('bh-note').textContent = obs(PRESETS[preset].note);
     else
       $('bh-note').textContent = particle
-        ? `Released at rest radially at r₀ with angular momentum L. Circular orbits need L ≥ √12 M ≈ 3.46 M; the one for L = ${fmt(L)} M is at ${s.circStable ? `${fmt(s.circStable)} M` : 'none'}.`
-        : 'Light from 30 M with impact parameter b. Below 3√3 M ≈ 5.196 M it is captured.';
+        ? obsWith('bhNoteParticle', {
+            L: fmt(L),
+            circ: s.circStable ? `${fmt(s.circStable)} M` : obs('bhNone'),
+          })
+        : obs('bhNoteLight');
     drawOrbit();
     drawPotential();
-    coach.tick(document.documentElement.lang === 'ja' ? 'ja' : 'en', performance.now(), render);
+    coach.tick(getLang(), performance.now(), render);
     window.bhView = {
       snapshot: {
         ...s,
