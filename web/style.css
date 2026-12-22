@@ -1133,6 +1133,26 @@ footer {
   padding: 10px 0 16px;
   background: #0e1230;
 }
+/* C3 (#113): words still hidden under the pinned choices: a fade over the last visible line and a cue above them. */
+#story-scene.more #story-options::before {
+  content: attr(data-more);
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 100%;
+  padding: 26px 0 4px;
+  font-size: 14px;
+  color: var(--muted);
+  text-align: right;
+  pointer-events: none;
+  background: linear-gradient(#0e123000, var(--more-bg, #0e1230));
+}
+#story-scene.heavy {
+  --more-bg: #05070e;
+}
+#story-scene.ending {
+  --more-bg: #11142a;
+}
 #story-options button {
   font-size: 14px;
   text-align: left;
