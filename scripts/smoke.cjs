@@ -56,6 +56,24 @@ const snapshot = (page) => page.evaluate(() => window.rrView.snapshot);
 const capture = (page, name) =>
   page.screenshot({ path: `docs/images/${name}.jpg`, type: 'jpeg', quality: 86, fullPage: true });
 /**
+ * #131 C6: a figure's state — the bar's fill as a fraction, the wedge's half angle, the mark's tone.
+ * @param {Page} page
+ * @param {string} id
+ */
+const figure = (page, id) =>
+  page.locator(`#${id}`).evaluate((el) => {
+    const e = /** @type {HTMLElement} */ (el);
+    const parent = /** @type {HTMLElement} */ (e.parentElement);
+    return {
+      frac: parent.clientWidth
+        ? e.getBoundingClientRect().width / parent.getBoundingClientRect().width
+        : 0,
+      half: Number.parseFloat(e.style.getPropertyValue('--half')),
+      tone: e.dataset.tone ?? '',
+      text: e.textContent ?? '',
+    };
+  });
+/**
  * The laid-out box of an element; the checks below need one.
  * @param {Locator} locator
  */
@@ -237,6 +255,11 @@ async function skyWindow(page) {
       (await page.locator('#sky-gamma').textContent()) === '2.294',
     'readouts show the half cone and gamma',
   );
+  const wedge = await figure(page, 'wedge-sky-cone');
+  check(
+    Math.abs(wedge.half - 25.8) < 0.05 && (await figure(page, 'sky-status-mark')).tone === 'coast',
+    `sky: the wedge draws the half cone (${wedge.half}°) and the state has a mark`,
+  );
   await page.locator('#sky').evaluate((el) => el.scrollIntoView({ block: 'start' }));
   await page.screenshot({ path: 'docs/images/sky.jpg', type: 'jpeg', quality: 86 });
   await setRange('#sky-beta', 0.3);
@@ -314,6 +337,17 @@ async function blackHole(page) {
   await page.clock.runFor(30000);
   b = await bh();
   check(!b.paused && b.state === 0 && b.apses >= 6, `the orbit runs (${b.apses} periapses)`);
+  {
+    const bar = await figure(page, 'bar-bh-r');
+    const want = Math.log(b.r / 2) / Math.log(20);
+    const clock = await figure(page, 'bar-bh-clock');
+    check(
+      Math.abs(bar.frac - want) < 0.02 &&
+        Math.abs(clock.frac - b.clockRate) < 0.02 &&
+        (await figure(page, 'bh-status-mark')).tone === 'orbit',
+      `black hole: the radius bar (${bar.frac.toFixed(3)} vs ${want.toFixed(3)}), the clock bar and the orbit mark`,
+    );
+  }
   check(
     Math.abs(b.prec - b.precExact) < 1e-6 && b.prec > 2 && b.prec < 2.3,
     `turn per lap ${b.prec} vs elliptic integral ${b.precExact}`,
@@ -846,8 +880,24 @@ async function run() {
   );
   await page.keyboard.down('w');
   await page.clock.runFor(1500);
+  check(
+    (await figure(page, 'status-mark')).tone === 'burn' &&
+      (await page.locator('#engine').getAttribute('data-tone')) === 'burn',
+    'burning shows the burn mark on the status and the engine',
+  );
   await page.keyboard.up('w');
   await page.keyboard.press('p');
+  {
+    const at = await snapshot(page);
+    const speed = await figure(page, 'bar-v');
+    const way = await figure(page, 'bar-x');
+    check(
+      Math.abs(speed.frac - Math.abs(at.v)) < 0.02 &&
+        Math.abs(way.frac - at.x / 4.2) < 0.02 &&
+        (await figure(page, 'status-mark')).tone === 'paused',
+      `the speed bar (${speed.frac.toFixed(3)} vs v ${at.v.toFixed(3)}) and the way to the star (${way.frac.toFixed(3)})`,
+    );
+  }
   await capture(page, 'burning');
   await page.keyboard.press('p');
   await page.keyboard.press('p');
@@ -861,8 +911,10 @@ async function run() {
   await page.keyboard.down('s');
   await page.clock.runFor(1500);
   s = await snapshot(page);
+  const braking = (await figure(page, 'status-mark')).tone;
   await page.keyboard.up('s');
   check(s.thrust === -1 && s.v < frozenCheck.v, 'holding S brakes');
+  check(braking === 'brake', `braking shows the brake mark (${braking})`);
   // Flying past the star is reported, not counted as arrival.
   await page.keyboard.down('w');
   await page.clock.runFor(4000);
