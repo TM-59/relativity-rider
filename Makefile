@@ -72,7 +72,7 @@ bench: test_rider test_schwarzschild test_aberration
 
 # Browser observatory: the same C model compiled to WebAssembly (local only, needs emsdk).
 web: dist/physics.mjs
-	cp web/index.html web/style.css web/app.mjs web/story.mjs web/orbits.mjs web/sky.mjs web/bgm.mjs dist/
+	cp web/index.html web/style.css web/app.mjs web/story.mjs web/orbits.mjs web/sky.mjs web/bgm.mjs web/i18n.mjs dist/
 	mkdir -p dist/bgm dist/art
 	cp web/bgm/* dist/bgm/
 	cp assets/art/* dist/art/
