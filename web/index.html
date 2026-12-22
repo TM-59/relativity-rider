@@ -33,7 +33,7 @@
       <div class="view-heading"><span><i class="live-dot" aria-hidden="true"></i> <span id="mode-name">MANUAL FLIGHT</span></span><span id="clock">τ = 0.00 yr</span></div>
       <div class="scene">
         <canvas id="scene" width="1080" height="520" role="img" data-i18n-label="sceneView" aria-label="Spacetime diagram in the Earth frame: position in light-years across, Earth time in years upwards, with the light cone, the star's worldline and the rocket's computed worldline."></canvas>
-        <div class="scene-label"><span id="status" role="status">Loading the rocket model…</span><small data-i18n="sceneArt">Painted sky is decoration · lines are the computed worldline</small></div>
+        <div class="scene-label"><i id="status-mark" class="state-mark" aria-hidden="true"></i><span id="status" role="status">Loading the rocket model…</span><small data-i18n="sceneArt">Painted sky is decoration · lines are the computed worldline</small></div>
         <div id="goal" hidden data-i18n="goalArrived">Arrived at rest on the star</div>
         <div id="banner" role="status" hidden></div>
         <div id="coach" class="coach" hidden role="status"><span class="coach-finger" aria-hidden="true">☝</span><p id="coach-text" class="coach-text"></p><span id="coach-count" class="coach-count"></span><button id="coach-skip" class="coach-skip" type="button">Skip</button></div>
@@ -54,15 +54,15 @@
         <span><i class="key earth"></i> <span data-i18n="keyEarth">Earth</span></span>
       </section>
       <section class="telemetry" aria-label="Rocket readouts" data-i18n-label="readouts">
-        <div><span data-i18n="tSpeed">SPEED v / c</span><strong id="v">—</strong></div>
+        <div><span data-i18n="tSpeed">SPEED v / c</span><strong id="v">—</strong><i class="t-bar" aria-hidden="true"><i id="bar-v"></i></i></div>
         <div><span data-i18n="tGamma">LORENTZ γ</span><strong id="gamma">—</strong></div>
-        <div><span data-i18n="tPos">POSITION x</span><strong id="x">—</strong><small data-i18n="ly">ly</small></div>
+        <div><span data-i18n="tPos">POSITION x</span><strong id="x">—</strong><small data-i18n="ly">ly</small><i class="t-bar way" aria-hidden="true"><i id="bar-x"></i></i></div>
         <div><span data-i18n="tGap">TWIN GAP t − τ</span><strong id="gap">—</strong><small data-i18n="yr">yr</small></div>
       </section>
       <section class="story-data" id="story-data" aria-label="Trip readouts" hidden>
         <div id="fuel-row" data-red="false"><span id="l-tank">TANK</span><strong id="s-fuel">—</strong><i class="fuel-gauge"><i id="fuel-bar"></i></i></div>
         <div><span id="l-red">IN THE RED</span><strong id="s-red">—</strong><small id="u-red">yr</small></div>
-        <div><span id="l-failures">RESCUES</span><strong id="s-failures">0</strong></div>
+        <div><span id="l-failures">RESCUES</span><strong id="s-failures">0</strong><i id="pips-failures" class="t-pips" aria-hidden="true"></i></div>
         <div><span id="l-marker">TO THE MARKER</span><strong id="s-range">—</strong><small id="u-range">ly</small></div>
         <div><span id="l-brake">BRAKE DISTANCE (READ)</span><strong id="s-brake">—</strong><small id="u-brake">ly</small></div>
         <div><span id="l-echo">OREN'S ECHO</span><strong id="s-echo">—</strong></div>
@@ -97,7 +97,7 @@
       <section class="panel" aria-label="Orbital plane and effective potential" data-i18n-label="bhPanel">
         <div class="view-heading"><span><i class="live-dot" aria-hidden="true"></i> <span id="bh-mode">PARTICLE</span></span><span id="bh-clock">τ = 0 M</span></div>
         <div class="orbit-view"><canvas id="bh-orbit" role="img" data-i18n-label="bhOrbitView" aria-label="Orbital plane seen from above: the hole (black disc, radius 2M), the photon sphere at 3M (dashed pink), the innermost stable circular orbit at 6M (dashed green), the computed relativistic orbit (orange) and Newton's orbit from the same start (dashed blue)."></canvas>
-          <div class="scene-label"><span id="bh-status" role="status">Loading…</span><small data-i18n="bhLines">Lines are computed geodesics, not pictures</small></div>
+          <div class="scene-label"><i id="bh-status-mark" class="state-mark" aria-hidden="true"></i><span id="bh-status" role="status">Loading…</span><small data-i18n="bhLines">Lines are computed geodesics, not pictures</small></div>
           <div id="bh-coach" class="coach" hidden role="status"><span class="coach-finger" aria-hidden="true">☝</span><p id="bh-coach-text" class="coach-text"></p><span id="bh-coach-count" class="coach-count"></span><button id="bh-coach-skip" class="coach-skip" type="button">Skip</button></div></div>
         <section class="legend" aria-label="Legend of the orbit" data-i18n-label="bhLegend">
           <span><i class="key world"></i> <span data-i18n="bhKeyGr">general relativity (computed)</span></span>
@@ -112,10 +112,10 @@
           <span><i class="key world"></i> <span data-i18n="bhPotGr">2V(r), relativity</span></span><span><i class="key newton"></i> <span data-i18n="bhPotNewton">Newton</span></span><span><i class="key level"></i> <span data-i18n="bhPotLevel">E²: the body moves where 2V ≤ E²</span></span>
         </section>
         <section class="telemetry bh-telemetry" aria-label="Orbit readouts" data-i18n-label="bhReadouts">
-          <div><span data-i18n="bhRadius">RADIUS r</span><strong id="bh-r">—</strong><small>M</small></div>
+          <div><span data-i18n="bhRadius">RADIUS r</span><strong id="bh-r">—</strong><small>M</small><i class="t-bar radius" aria-hidden="true"><i id="bar-bh-r"></i></i></div>
           <div><span id="bh-k1">TURN PER LAP (MEASURED)</span><strong id="bh-v1">—</strong><small>°</small></div>
           <div><span id="bh-k2">ELLIPTIC INTEGRAL · 6πM/p</span><strong id="bh-v2">—</strong><small>°</small></div>
-          <div><span id="bh-k3">CLOCK dτ/dt · AT REST</span><strong id="bh-v3">—</strong></div>
+          <div><span id="bh-k3">CLOCK dτ/dt · AT REST</span><strong id="bh-v3">—</strong><i class="t-bar clock" aria-hidden="true"><i id="bar-bh-clock"></i></i></div>
         </section>
         <p class="bh-laps" id="bh-laps"></p>
       </section>
@@ -144,7 +144,7 @@
       <section class="panel" aria-label="The sky at rest and on board" data-i18n-label="skyPanel">
         <div class="view-heading"><span><i class="live-dot" aria-hidden="true"></i> <span data-i18n="skyWhole">WHOLE SKY</span></span><span id="sky-status-head" data-i18n="skyHead">centre: ahead · rim: behind</span></div>
         <div class="orbit-view sky-wrap"><canvas id="sky-view" role="img" data-i18n-label="skyView" aria-label="Two discs showing the whole sky: on the left at rest, on the right from the moving ship. The centre of each disc is the direction of motion, the rim is straight behind, rings are every 30 degrees. Each dot is a catalogue star, coloured as a black body and sized by its visible-band brightness; the dashed yellow ring holds half of all stars."></canvas>
-          <div class="scene-label"><span id="sky-status" role="status">Loading…</span><small data-i18n="skyDots">Dots are computed star positions, not a picture</small></div>
+          <div class="scene-label"><i id="sky-status-mark" class="state-mark" aria-hidden="true"></i><span id="sky-status" role="status">Loading…</span><small data-i18n="skyDots">Dots are computed star positions, not a picture</small></div>
           <div id="sky-coach" class="coach" hidden role="status"><span class="coach-finger" aria-hidden="true">☝</span><p id="sky-coach-text" class="coach-text"></p><span id="sky-coach-count" class="coach-count"></span><button id="sky-coach-skip" class="coach-skip" type="button">Skip</button></div></div>
         <section class="legend" aria-label="Legend of the sky" data-i18n-label="skyLegend">
           <span><i class="key ring30"></i> <span data-i18n="skyRings">rings every 30° from the direction of motion</span></span>
@@ -157,7 +157,7 @@
         </section>
         <section class="telemetry bh-telemetry" aria-label="Sky readouts" data-i18n-label="skyReadouts">
           <div><span data-i18n="skyGamma">LORENTZ γ</span><strong id="sky-gamma">—</strong></div>
-          <div><span data-i18n="skyCone">HALF OF THE STARS INSIDE</span><strong id="sky-cone">—</strong><small>°</small></div>
+          <div><span data-i18n="skyCone">HALF OF THE STARS INSIDE</span><strong id="sky-cone">—</strong><small>°</small><i id="wedge-sky-cone" class="t-wedge" aria-hidden="true"></i></div>
           <div><span data-i18n="skyAhead">STARS AHEAD · EXPECTED</span><strong id="sky-ahead">—</strong></div>
           <div><span data-i18n="skyDoppler">D AHEAD · BEHIND</span><strong id="sky-doppler">—</strong></div>
         </section>
