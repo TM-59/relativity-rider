@@ -26,6 +26,8 @@ export const OBS = {
     pause: 'Pause',
     resume: 'Resume',
     home: 'Back to Earth',
+    // C3 (#113): the cue over the story's pinned choices while words are hidden below them.
+    storyMore: 'More below ↓',
     // C4 (#114): the black-hole orbit, its legends, readouts and controls, and the words it draws.
     bhTitle: 'Orbit a black hole.',
     bhIntro:
@@ -181,6 +183,7 @@ export const OBS = {
     pause: '一時停止',
     resume: '再開',
     home: '地球に戻る',
+    storyMore: '続きは下に ↓',
     bhTitle: 'ブラックホールのまわりを回る。',
     bhIntro:
       '質量 M のまわりの一般相対論(G = c = 1: 長さと時間は M を単位にする。太陽なら M = 1.48 km)。WebAssembly にした同じ C が、4 次のシンプレクティックな刻みで測地線を積分する。軌道は 1 周ごとに少しずつ回り、光は曲がって捕まることもあり、6 M より内側では円軌道が保てない。',
