@@ -1489,7 +1489,7 @@ footer > span:last-child {
   color: #d8def0;
 }
 /* B1–B3 (#106–#108): the walk-through card and the control it points at. */
-#coach {
+.coach {
   position: absolute;
   top: 12px;
   right: 12px;
@@ -1506,7 +1506,7 @@ footer > span:last-child {
   box-shadow: 0 6px 24px #0008;
   color: #fffbe6;
 }
-#coach[data-kind="note"] {
+.coach[data-kind="note"] {
   border-color: #6cc4ff;
 }
 .coach-finger {
@@ -1515,19 +1515,19 @@ footer > span:last-child {
   line-height: 1;
   color: #ffe27a;
 }
-#coach-text {
+.coach-text {
   margin: 0;
   font:
     600 14px / 1.45 system-ui,
     sans-serif;
 }
-#coach-count {
+.coach-count {
   font:
     700 13px / 1 system-ui,
     sans-serif;
   color: #aab3c9;
 }
-#coach-skip {
+.coach-skip {
   grid-column: 2 / 4;
   justify-self: end;
   min-height: 32px;
@@ -1556,16 +1556,16 @@ footer > span:last-child {
   }
 }
 @media (max-width: 720px), (max-height: 500px), (pointer: coarse) {
-  #coach {
+  .coach {
     max-width: calc(100% - 24px);
     left: 12px;
   }
-  #coach-text,
-  #coach-count,
-  #coach-skip {
+  .coach-text,
+  .coach-count,
+  .coach-skip {
     font-size: 14px;
   }
-  #coach-skip {
+  .coach-skip {
     min-height: 44px;
     min-width: 44px;
   }
@@ -1573,6 +1573,6 @@ footer > span:last-child {
 /* The id rules above set display; keep [hidden] winning for the success layer and the corner meter. */
 #reach[hidden],
 #meter[hidden],
-#coach[hidden] {
+.coach[hidden] {
   display: none;
 }
