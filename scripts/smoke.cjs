@@ -911,9 +911,10 @@ async function run() {
   await page.keyboard.down('s');
   await page.clock.runFor(1500);
   s = await snapshot(page);
+  const braking = (await figure(page, 'status-mark')).tone;
   await page.keyboard.up('s');
   check(s.thrust === -1 && s.v < frozenCheck.v, 'holding S brakes');
-  check((await figure(page, 'status-mark')).tone === 'brake', 'braking shows the brake mark');
+  check(braking === 'brake', `braking shows the brake mark (${braking})`);
   // Flying past the star is reported, not counted as arrival.
   await page.keyboard.down('w');
   await page.clock.runFor(4000);
