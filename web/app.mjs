@@ -492,6 +492,7 @@ function showScene() {
     p.className = 'clocks';
     p.textContent = t$('clocks')(cs.tau, cs.t);
     text.append(p);
+    text.append(tally());
   }
   if (s.note) {
     const p = document.createElement('p');
@@ -517,6 +518,43 @@ function showScene() {
   $('banner').hidden = true;
   box.scrollTop = 0;
   firstElement(options).focus({ preventScroll: true });
+}
+/**
+ * A3 (#105): the trip's gains and costs at Home, each one a C field of the trip (no number is worked out here).
+ * Gains are green, costs amber; a rescue is listed as a cost, never as an achievement.
+ */
+function tally() {
+  const words = t$('tally');
+  const box = document.createElement('section');
+  box.className = 'tally';
+  const title = document.createElement('h4');
+  title.className = 'tally-title';
+  title.textContent = words.title;
+  box.append(title);
+  /** @type {['gain' | 'cost', string, string, string][]} */
+  const rows = [
+    ['gain', `${Math.min(cs.leg, 5)}/5`, '', words.legs],
+    ['gain', cs.gap.toFixed(2), t$('yr'), words.gap],
+    ['gain', cs.fuel.toFixed(2), '', words.fuel],
+    ['cost', cs.red.toFixed(2), t$('yr'), words.red],
+    ['cost', String(cs.failures), '', words.rescues],
+  ];
+  for (const [kind, value, unit, label] of rows) {
+    const row = document.createElement('div');
+    row.className = `tally-row ${kind}`;
+    const big = document.createElement('strong');
+    big.className = 'tally-value';
+    big.textContent = value;
+    const small = document.createElement('small');
+    small.className = 'tally-unit';
+    small.textContent = unit;
+    const name = document.createElement('span');
+    name.className = 'tally-name';
+    name.textContent = label;
+    row.append(big, small, name);
+    box.append(row);
+  }
+  return box;
 }
 /** @param {number} option */
 function answer(option) {
