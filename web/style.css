@@ -1642,3 +1642,52 @@ footer > span:last-child {
 .coach[hidden] {
   display: none;
 }
+/* B5 (#110): the how-to-play page: each lesson's steps, whether this tab has read it, and "practise again". */
+.how-to-play {
+  padding: 28px 0 36px;
+  border-top: 1px solid var(--line);
+}
+.how-to-play h2 {
+  margin: 0 0 8px;
+  font: 400 26px var(--serif);
+}
+.htp-note {
+  max-width: 760px;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.6;
+}
+#htp-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 14px;
+  margin-top: 14px;
+}
+.htp-lesson {
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--panel);
+}
+.htp-name {
+  margin: 0 0 4px;
+  font-size: 16px;
+}
+.htp-steps {
+  margin: 8px 0 10px;
+  padding-left: 20px;
+  font-size: 14px;
+  line-height: 1.55;
+  color: var(--muted);
+}
+.htp-state {
+  font-size: 14px;
+  color: var(--muted);
+}
+.htp-state[data-read="true"] {
+  color: var(--earth);
+}
+.htp-again {
+  min-height: 44px;
+  font-size: 14px;
+}
