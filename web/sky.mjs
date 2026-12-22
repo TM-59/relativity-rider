@@ -3,6 +3,7 @@
 // plain numbers and draws them. Field names follow the enums of src/skyview.h.
 import { createCoach } from './coach.mjs';
 import { getLang, obs, obsWith } from './i18n.mjs';
+import { setMark, setWedge } from './icons.mjs';
 import { LESSONS } from './lessons.mjs';
 
 /**
@@ -381,6 +382,9 @@ export function startSky(engine, textPx, afterTick) {
         : obsWith('skyStatus', { beta: fmt(beta), ahead: state.forward, stars: state.stars });
     $('sky-gamma').textContent = fmt(state.gamma, 3);
     $('sky-cone').textContent = fmt(state.halfCone * DEG, 1);
+    // #131 C6: the cone that holds half of the stars, drawn as a wedge; the state as a mark.
+    setWedge($('wedge-sky-cone'), state.halfCone * DEG);
+    setMark($('sky-status-mark'), beta === 0 ? 'rest' : 'coast');
     $('sky-ahead').textContent = `${state.forward} / ${fmt(state.forwardExpected, 0)}`;
     $('sky-doppler').textContent = `${fmt(state.dAhead, 2)} · ${fmt(state.dBehind, 2)}`;
     $('sky-sun').textContent =
