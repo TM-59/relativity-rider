@@ -568,10 +568,14 @@ footer {
   }
   .topbar {
     height: 76px;
+    gap: 8px;
   }
   .brand {
     font-size: 14px;
     letter-spacing: 2px;
+    min-width: 0;
+    flex-wrap: wrap;
+    row-gap: 2px;
   }
   .intro {
     display: block;
@@ -757,6 +761,26 @@ footer {
   .experiment p:last-child,
   .field-notes p:not(.eyebrow) {
     line-height: 1.7;
+  }
+}
+/* Short landscape phones: the spacetime diagram fills the screen height and the engine column beside it narrows. */
+@media (max-height: 500px) and (orientation: landscape) {
+  .topbar,
+  main,
+  footer {
+    padding-left: 12px;
+    padding-right: 12px;
+  }
+  .layout {
+    grid-template-columns: minmax(0, 1fr) 210px;
+    gap: 12px;
+  }
+  .scene canvas {
+    aspect-ratio: auto;
+    height: calc(100svh - 56px);
+  }
+  .thrust {
+    grid-template-columns: 1fr;
   }
 }
 @media (prefers-reduced-motion: reduce) {
