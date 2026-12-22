@@ -16,7 +16,7 @@
 </header>
 <main>
   <section class="intro">
-    <div><p class="eyebrow" data-i18n="trip">01 / THE TRIP</p><h1 data-i18n-fallback>Fly to a star 4.2 ly away.<br><em>Stop there, younger than your twin.</em></h1></div>
+    <div><p class="eyebrow" data-i18n="trip">01 / THE TRIP</p><h1><span data-i18n="introTitle1">Fly to a star 4.2 ly away.</span><br><em data-i18n="introTitle2">Stop there, younger than your twin.</em></h1></div>
     <section class="crew" aria-label="The two clocks">
       <figure class="clockcard rider">
         <img id="rider-portrait" src="art/rider-portrait.png" alt="Vela, a fox pilot in a round space helmet" width="88" height="88">
@@ -29,12 +29,12 @@
     </section>
   </section>
   <div class="layout">
-    <section class="panel" aria-label="Spacetime diagram">
+    <section class="panel" aria-label="Spacetime diagram" data-i18n-label="panelSpace">
       <div class="view-heading"><span><i class="live-dot" aria-hidden="true"></i> <span id="mode-name">MANUAL FLIGHT</span></span><span id="clock">τ = 0.00 yr</span></div>
       <div class="scene">
-        <canvas id="scene" width="1080" height="520" role="img" aria-label="Spacetime diagram in the Earth frame: position in light-years across, Earth time in years upwards, with the light cone, the star's worldline and the rocket's computed worldline."></canvas>
-        <div class="scene-label"><span id="status" role="status">Loading the rocket model…</span><small data-i18n-fallback>Painted sky is decoration · lines are the computed worldline</small></div>
-        <div id="goal" hidden data-i18n-fallback>Arrived at rest on the star</div>
+        <canvas id="scene" width="1080" height="520" role="img" data-i18n-label="sceneView" aria-label="Spacetime diagram in the Earth frame: position in light-years across, Earth time in years upwards, with the light cone, the star's worldline and the rocket's computed worldline."></canvas>
+        <div class="scene-label"><span id="status" role="status">Loading the rocket model…</span><small data-i18n="sceneArt">Painted sky is decoration · lines are the computed worldline</small></div>
+        <div id="goal" hidden data-i18n="goalArrived">Arrived at rest on the star</div>
         <div id="banner" role="status" hidden></div>
         <div id="coach" class="coach" hidden role="status"><span class="coach-finger" aria-hidden="true">☝</span><p id="coach-text" class="coach-text"></p><span id="coach-count" class="coach-count"></span><button id="coach-skip" class="coach-skip" type="button">Skip</button></div>
         <div id="meter" hidden aria-hidden="true">
@@ -46,18 +46,18 @@
         <div id="reach" hidden aria-hidden="true"><div id="reach-rain"></div><b id="reach-big"></b><span id="reach-sub"></span></div>
         <section id="story-scene" hidden aria-live="polite" aria-labelledby="story-title"><h3 id="story-title">The Long Echo</h3><div id="story-text"></div><div id="story-options"></div></section>
       </div>
-      <section data-i18n-fallback class="legend" aria-label="Legend">
-        <span><i class="key world"></i> rocket worldline (computed)</span>
-        <span><i class="key cone"></i> light from Earth at t = 0 (v = c)</span>
-        <span><i class="key star"></i> the star at x = 4.2 ly</span>
-        <span><i class="key now"></i> rocket's “now” (equal ship time)</span>
-        <span><i class="key earth"></i> Earth</span>
+      <section class="legend" aria-label="Legend" data-i18n-label="legend">
+        <span><i class="key world"></i> <span data-i18n="keyWorld">rocket worldline (computed)</span></span>
+        <span><i class="key cone"></i> <span data-i18n="keyCone">light from Earth at t = 0 (v = c)</span></span>
+        <span><i class="key star"></i> <span data-i18n="keyStar">the star at x = 4.2 ly</span></span>
+        <span><i class="key now"></i> <span data-i18n="keyNow">rocket's “now” (equal ship time)</span></span>
+        <span><i class="key earth"></i> <span data-i18n="keyEarth">Earth</span></span>
       </section>
-      <section class="telemetry" aria-label="Rocket readouts" data-i18n-fallback>
-        <div><span>SPEED v / c</span><strong id="v">—</strong></div>
-        <div><span>LORENTZ γ</span><strong id="gamma">—</strong></div>
-        <div><span>POSITION x</span><strong id="x">—</strong><small>ly</small></div>
-        <div><span>TWIN GAP t − τ</span><strong id="gap">—</strong><small>yr</small></div>
+      <section class="telemetry" aria-label="Rocket readouts" data-i18n-label="readouts">
+        <div><span data-i18n="tSpeed">SPEED v / c</span><strong id="v">—</strong></div>
+        <div><span data-i18n="tGamma">LORENTZ γ</span><strong id="gamma">—</strong></div>
+        <div><span data-i18n="tPos">POSITION x</span><strong id="x">—</strong><small data-i18n="ly">ly</small></div>
+        <div><span data-i18n="tGap">TWIN GAP t − τ</span><strong id="gap">—</strong><small data-i18n="yr">yr</small></div>
       </section>
       <section class="story-data" id="story-data" aria-label="Trip readouts" hidden>
         <div id="fuel-row" data-red="false"><span id="l-tank">TANK</span><strong id="s-fuel">—</strong><i class="fuel-gauge"><i id="fuel-bar"></i></i></div>
@@ -68,8 +68,8 @@
         <div><span id="l-echo">OREN'S ECHO</span><strong id="s-echo">—</strong></div>
       </section>
     </section>
-    <aside class="control-panel" aria-label="Rocket controls">
-      <p class="eyebrow" data-i18n-fallback>YOUR ENGINE</p><h2 data-i18n-fallback>Burn. Flip.<br>Burn back.</h2>
+    <aside class="control-panel" aria-label="Rocket controls" data-i18n-label="controls">
+      <p class="eyebrow" data-i18n="engineEyebrow">YOUR ENGINE</p><h2><span data-i18n="engineTitle1">Burn. Flip.</span><br><span data-i18n="engineTitle2">Burn back.</span></h2>
       <p class="control-note" id="control-goal">Hold a button (or <kbd>W</kbd> / <kbd>S</kbd>) for a constant proper acceleration of about 1 g. Release to coast. Arrive within 0.05 ly of the star, slower than 0.05 c.</p>
       <div class="thrust">
         <button id="accel" type="button" class="burn" disabled aria-label="Accelerate toward the star">Accelerate <kbd>W</kbd></button>
@@ -80,15 +80,15 @@
       <div class="experiment story-entry"><p class="eyebrow" id="story-eyebrow">OR FLY THE STORY</p>
         <button id="story" type="button" class="primary" disabled><span id="story-label">Fly The Long Echo</span> <span aria-hidden="true">→</span></button>
         <p id="story-note">Five legs: Earth, the Gate, the Depot, Kestrel Post at the star, the Midway buoy, home. Hold Burn toward the marker, hold Brake to stop on it.</p></div>
-      <div class="experiment" data-i18n-fallback><p class="eyebrow">OR WATCH AN EXPERIMENT</p>
-        <button id="demo" type="button" disabled>1 g flip-and-burn trip <span aria-hidden="true">→</span></button>
+      <div class="experiment"><p class="eyebrow" data-i18n="demoEyebrow">OR WATCH AN EXPERIMENT</p>
+        <button id="demo" type="button" disabled><span data-i18n="demoButton">1 g flip-and-burn trip</span> <span aria-hidden="true">→</span></button>
         <p id="experiment-note">Your engine, your trip. Burn toward the star, flip half way and burn back to stop on it.</p></div>
     </aside>
   </div>
-  <section class="analysis" aria-label="The two clocks over the trip" data-i18n-fallback>
-    <div class="chart-panel"><div class="chart-heading"><h2>Two clocks</h2><span><i class="line-key earth"></i> Earth time t · <i class="line-key ship"></i> ship time τ</span></div>
-      <canvas id="plot" width="1080" height="230" role="img" aria-label="Earth time and ship time in years against the number of engine steps"></canvas>
-      <p id="plot-note">Horizontal axis: ship time τ in years. While the rocket is at rest the two lines run together; at speed Earth's clock pulls ahead by the factor γ.</p></div>
+  <section class="analysis" aria-label="The two clocks over the trip" data-i18n-label="analysis">
+    <div class="chart-panel"><div class="chart-heading"><h2 data-i18n="chartTitle">Two clocks</h2><span><i class="line-key earth"></i> <span data-i18n="chartEarth">Earth time t</span> · <i class="line-key ship"></i> <span data-i18n="chartShip">ship time τ</span></span></div>
+      <canvas id="plot" width="1080" height="230" role="img" data-i18n-label="plotView" aria-label="Earth time and ship time in years against the number of engine steps"></canvas>
+      <p id="plot-note" data-i18n="plotNote">Horizontal axis: ship time τ in years. While the rocket is at rest the two lines run together; at speed Earth's clock pulls ahead by the factor γ.</p></div>
   </section>
   <section id="black-hole" class="orbits" aria-label="Orbits around a black hole">
     <div class="orbit-intro"><p class="eyebrow" data-i18n="beyond">02 / BEYOND THE ROCKET</p><h2 data-i18n="bhTitle">Orbit a black hole.</h2>
@@ -175,11 +175,11 @@
     </div>
   </section>
   <section id="field-notes" class="field-notes"><p class="eyebrow" data-i18n="notes">FIELD NOTES</p>
-    <div data-i18n-fallback><h2>Same distance, less time on board.</h2><p>At a constant 1 g the rocket reaches the half-way point at 0.95 c. The full flip-and-burn trip takes 3.53 years on Vela's clock and 5.82 years on Oren's. The worldline never leaves the light cone: nothing here goes faster than light.</p></div>
-    <div><h3 data-i18n-fallback>The same model as the terminal game</h3><p>Each step advances the ship clock by 0.0044 yr with the exact closed form of hyperbolic motion (units c = 1, years and light-years), in C compiled to WebAssembly. JavaScript only draws and reads inputs. The paintings and the two foxes are illustrations; their markers sit on computed events.</p></div>
+    <div><h2 data-i18n="notesTitle">Same distance, less time on board.</h2><p data-i18n="notesBody">At a constant 1 g the rocket reaches the half-way point at 0.95 c. The full flip-and-burn trip takes 3.53 years on Vela's clock and 5.82 years on Oren's. The worldline never leaves the light cone: nothing here goes faster than light.</p></div>
+    <div><h3 data-i18n="notesModel">The same model as the terminal game</h3><p data-i18n="notesModelBody">Each step advances the ship clock by 0.0044 yr with the exact closed form of hyperbolic motion (units c = 1, years and light-years), in C compiled to WebAssembly. JavaScript only draws and reads inputs. The paintings and the two foxes are illustrations; their markers sit on computed events.</p></div>
   </section>
 </main>
-<footer data-i18n-fallback><span>RELATIVITY RIDER <span class="muted">/ C11 special relativity</span></span><span>Every clock is right. They just disagree.</span></footer>
+<footer><span>RELATIVITY RIDER <span class="muted" data-i18n="footerSub">/ C11 special relativity</span></span><span data-i18n="footerMotto">Every clock is right. They just disagree.</span></footer>
 <noscript>This observatory needs JavaScript and WebAssembly. The terminal version remains available from the repository.</noscript>
 <script type="module" src="app.mjs"></script>
 </body>
