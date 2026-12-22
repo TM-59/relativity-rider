@@ -2,6 +2,7 @@ import { BgmPlayer, cue } from './bgm.mjs';
 import { fallback, getLang, obs, setLang } from './i18n.mjs';
 import { startOrbits } from './orbits.mjs';
 import createRider from './physics.mjs';
+import { clearReach, reach } from './reach.mjs';
 import { startSky } from './sky.mjs';
 import { NAMES, SCENES, UI } from './story.mjs';
 
@@ -173,6 +174,11 @@ let cs;
 let storyTrail = [];
 /** @type {HeavyRow[]} */
 let heavyLog = [];
+/** Counts of the C trip's cleared legs and failures already shown (#103). */
+let shownLoud = 0,
+  shownFailures = 0;
+/** @type {{kind: 'ok' | 'fail', leg: number, scene: string | null}[]} */
+let reachLog = [];
 /** @type {'en' | 'ja'} */
 let lang = new URLSearchParams(location.search).get('lang') === 'ja' ? 'ja' : 'en';
 /**
@@ -230,6 +236,9 @@ function reset(mode = 0, run = false) {
   held = 0;
   storyTrail = [];
   heavyLog = [];
+  shownLoud = shownFailures = 0;
+  reachLog = [];
+  clearReach();
   shownScene = -2;
   document.body.dataset.mode = story ? 'story' : 'flight';
   if (story) {
@@ -453,8 +462,16 @@ function showScene() {
   box.hidden = false;
   box.className = s.heavy ? 'heavy' : s.endings ? 'ending' : '';
   box.dataset.scene = s.id;
+  // A heavy scene gets the screen to itself: no success layer left over from a moment just before.
+  if (s.heavy) clearReach();
   if (s.heavy)
-    heavyLog.push({ id: s.id, banner: cs.banner, loud: cs.loud, bannerShown: !$('banner').hidden });
+    heavyLog.push({
+      id: s.id,
+      banner: cs.banner,
+      loud: cs.loud,
+      bannerShown: !$('banner').hidden,
+      reachShown: !$('reach').hidden,
+    });
   $('story-title').textContent = s.title[lang];
   const text = $('story-text');
   text.replaceChildren();
@@ -541,6 +558,16 @@ function renderStory() {
     : cs.call
       ? t$('echoOn')
       : t$('echoDust');
+  // A1: a cleared leg covers the diagram; a failure only frames it. Heavy scenes raise neither (C clears the banner).
+  if (cs.loud > shownLoud) {
+    reach('ok', t$('banners')[1], t$('reached')(cs.leg, t$('legs')[cs.leg - 1] ?? ''));
+    reachLog.push({ kind: 'ok', leg: cs.leg, scene: cs.scene >= 0 ? SCENES[cs.scene].id : null });
+  } else if (cs.failures > shownFailures) {
+    reach('fail', t$('banners')[cs.banner] || t$('banners')[2], t$('failed')(cs.failures));
+    reachLog.push({ kind: 'fail', leg: cs.leg, scene: null });
+  }
+  shownLoud = cs.loud;
+  shownFailures = cs.failures;
   const banner = $('banner');
   banner.textContent = t$('banners')[cs.banner] || '';
   banner.dataset.kind = cs.banner >= 2 ? 'fail' : 'ok';
@@ -816,6 +843,8 @@ function render() {
       sceneText: $('story-scene').hidden ? '' : $('story-text').textContent,
       bannerShown: !$('banner').hidden,
       heavyLog: heavyLog.map((row) => ({ ...row })),
+      reachLog: reachLog.map((row) => ({ ...row })),
+      reachShown: !$('reach').hidden,
       lang,
       artReady: Boolean(sky.naturalWidth && rider.naturalWidth && twin.naturalWidth),
     },

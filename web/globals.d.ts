@@ -64,6 +64,14 @@ interface HeavyRow {
   banner: number;
   loud: number;
   bannerShown: boolean;
+  reachShown: boolean;
+}
+
+/** A moment of the trip the success layer showed (web/reach.mjs, #103). */
+interface ReachRow {
+  kind: 'ok' | 'fail';
+  leg: number;
+  scene: string | null;
 }
 
 /**
@@ -85,6 +93,8 @@ type RiderSnapshot = RiderState & {
   sceneText: string | null;
   bannerShown: boolean;
   heavyLog: HeavyRow[];
+  reachLog: ReachRow[];
+  reachShown: boolean;
   lang: string;
   artReady: boolean;
 };
