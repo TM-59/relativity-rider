@@ -1440,6 +1440,9 @@ footer > span:last-child {
     bottom: 48px;
     font-size: 14px;
   }
+  #meter-ly {
+    font-size: 14px;
+  }
 }
 /* A3 (#105): gains and costs of the trip at Home. */
 .tally {
