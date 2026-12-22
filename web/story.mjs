@@ -51,6 +51,14 @@ export const UI = {
     reached: (/** @type {number} */ n, /** @type {string} */ name) =>
       `Leg ${n} of 5 cleared · ${name}`,
     failed: (/** @type {number} */ n) => `Rescue ${n} · the trip goes on`,
+    tally: {
+      title: 'WHAT THE TRIP WON · WHAT IT COST',
+      legs: 'legs flown',
+      gap: 'Oren aged more',
+      fuel: 'left in the tank',
+      red: 'in the red',
+      rescues: 'rescues',
+    },
     toObservatory: 'Back to free flight',
   },
   ja: {
@@ -102,6 +110,14 @@ export const UI = {
     restart: 'もう一度飛ぶ',
     reached: (/** @type {number} */ n, /** @type {string} */ name) => `区間 ${n}/5 達成 · ${name}`,
     failed: (/** @type {number} */ n) => `救助 ${n} 回目 · 旅は続く`,
+    tally: {
+      title: '旅で得たもの · 払ったもの',
+      legs: '飛んだ区間',
+      gap: 'オレンが多く歳をとった',
+      fuel: '燃料の残り',
+      red: '赤ゲージの時間',
+      rescues: '救助',
+    },
     toObservatory: '自由飛行に戻る',
   },
 };
