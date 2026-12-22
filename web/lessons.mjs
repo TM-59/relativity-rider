@@ -67,19 +67,19 @@ export const LESSONS = {
   orbit: [
     {
       en: 'Press Launch. The same C integrates the relativistic orbit (orange) and Newton’s (dashed blue) from one start.',
-      ja: '「Launch」を押す。同じ C が、同じ出発点から相対論の軌道(橙)とニュートンの軌道(青の点線)を積分する。',
+      ja: '「放つ」を押す。同じ C が、同じ出発点から相対論の軌道(橙)とニュートンの軌道(青の破線)を積分する。',
     },
     {
       en: 'Press Freeze and read the radius r and the turn per lap, both in units of M.',
-      ja: '「Freeze」で止めて、半径 r と 1 周ごとの回転を読む。どちらも M の単位。',
+      ja: '「止める」で止めて、半径 r と 1 周ごとの回転を読む。どちらも M の単位。',
     },
     {
       en: 'Move the angular momentum L. The start changes and waits for the next Launch.',
-      ja: '角運動量 L を動かす。出発点が変わり、次の「Launch」を待つ。',
+      ja: '角運動量 L を動かす。出発点が変わり、次の「放つ」を待つ。',
     },
     {
       en: 'Press Too little angular momentum: below L = √12 M the curve 2V has no bump to turn the body back, and it falls into the hole.',
-      ja: '「Too little angular momentum」を押す。L が √12 M より小さいと 2V の曲線に押し返す山が無く、物体は穴に落ちる。',
+      ja: '「角運動量が足りない」を押す。L が √12 M より小さいと 2V の曲線に押し返す山が無く、物体は穴に落ちる。',
     },
   ],
   // The view from the window (#109): the fixed 600-star catalogue seen at speed β; the stars never move, only the light.
