@@ -1691,3 +1691,130 @@ footer > span:last-child {
   min-height: 44px;
   font-size: 14px;
 }
+/* #131 C6: figures beside the readouts (bars, a wedge, rescue marks) and the state marks. */
+.t-bar {
+  display: block;
+  position: relative;
+  height: 5px;
+  margin-top: 6px;
+  background: #2a3060;
+  border-radius: 3px;
+  overflow: hidden;
+}
+.t-bar > i {
+  display: block;
+  height: 100%;
+  width: 0;
+  background: var(--warm);
+  border-radius: 3px;
+}
+.t-bar.way > i {
+  background: var(--earth);
+}
+.t-bar.way::after {
+  content: "";
+  position: absolute;
+  right: 0;
+  top: 0;
+  width: 3px;
+  height: 100%;
+  background: var(--barrier);
+}
+/* Ticks at the photon sphere 3M and the ISCO 6M on the log scale 2M–40M (icons.mjs radiusFrac). */
+.t-bar.radius {
+  background:
+    linear-gradient(90deg, transparent 13.4%, var(--now) 13.4%, var(--now) 14.2%, transparent 14.2%),
+    linear-gradient(
+      90deg,
+      transparent 36.3%,
+      var(--barrier) 36.3%,
+      var(--barrier) 37.1%,
+      transparent 37.1%
+    ),
+    #2a3060;
+}
+.t-bar.radius > i {
+  background: var(--accent);
+  opacity: 0.85;
+}
+.t-bar.clock > i {
+  background: var(--now);
+}
+.t-wedge {
+  --half: 90deg;
+  display: inline-block;
+  width: 26px;
+  height: 26px;
+  margin-left: 8px;
+  vertical-align: middle;
+  border-radius: 50%;
+  border: 1px solid var(--line);
+  background: conic-gradient(
+    var(--accent) 0deg var(--half),
+    transparent var(--half) calc(360deg - var(--half)),
+    var(--accent) calc(360deg - var(--half))
+  );
+}
+.t-pips {
+  display: block;
+  min-height: 14px;
+  margin-top: 4px;
+  font-size: 14px;
+  line-height: 1;
+  letter-spacing: 2px;
+  color: #ff9b7a;
+}
+.state-mark {
+  float: left;
+  min-width: 22px;
+  margin-right: 8px;
+  font:
+    700 20px / 1.1 system-ui,
+    sans-serif;
+  font-style: normal;
+  text-align: center;
+  color: var(--muted);
+}
+.state-mark[data-tone="burn"],
+.engine-state[data-tone="burn"]::before {
+  color: var(--warm);
+}
+.state-mark[data-tone="brake"],
+.engine-state[data-tone="brake"]::before {
+  color: var(--accent);
+}
+.state-mark[data-tone="arrived"],
+.state-mark[data-tone="orbit"] {
+  color: var(--earth);
+}
+.state-mark[data-tone="out"],
+.state-mark[data-tone="fall"] {
+  color: #ff9b7a;
+}
+.state-mark[data-tone="light"] {
+  color: var(--barrier);
+}
+.engine-state::before {
+  display: inline-block;
+  min-width: 18px;
+  font:
+    700 14px / 1 system-ui,
+    sans-serif;
+}
+.engine-state[data-tone="burn"]::before {
+  content: "▲";
+}
+.engine-state[data-tone="brake"]::before {
+  content: "▼";
+}
+.engine-state[data-tone="coast"]::before {
+  content: "→";
+}
+.engine-state[data-tone="arrived"]::before {
+  content: "★";
+  color: var(--earth);
+}
+.engine-state[data-tone="out"]::before {
+  content: "✕";
+  color: #ff9b7a;
+}
