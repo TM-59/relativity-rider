@@ -440,6 +440,10 @@ async function flyStory(page, choices, shoot) {
   const seen = [];
   /** @type {Record<string, boolean>} */
   const heavy = {};
+  /** @type {Record<string, boolean>} */
+  const reached = {};
+  /** @type {boolean | null} */
+  let meter = null;
   /** @param {string | null} next */
   const hold = async (next) => {
     if (key === next) return;
@@ -462,6 +466,14 @@ async function flyStory(page, choices, shoot) {
             (await page.locator('#banner').isHidden()) &&
             !s.bannerShown;
         }
+        if (['gate', 'depot'].includes(s.sceneId)) {
+          // #103 A1: a cleared leg covers the diagram over the scene that opens.
+          reached[s.sceneId] =
+            s.reachShown &&
+            s.reachLog.at(-1)?.kind === 'ok' &&
+            s.reachLog.at(-1)?.scene === s.sceneId;
+          if (shoot) await capture(page, `story-reach-${s.sceneId}`);
+        }
         if (shoot) await capture(page, `story-${s.sceneId}`);
         else if (s.sceneId === 'home') await capture(page, 'story-home-turned');
       }
@@ -473,6 +485,18 @@ async function flyStory(page, choices, shoot) {
     }
     if (s.paused && !key) {
       await hold('w');
+    }
+    if (meter === null && !s.paused && s.leg === 1) {
+      // #104 A2: the corner meter while a leg runs: legs done, the way, the tank, both clocks.
+      meter = await page.evaluate(() => {
+        const box = document.querySelector('#meter');
+        const pips = [...document.querySelectorAll('.meter-pip')].map((p) =>
+          p.getAttribute('data-state'),
+        );
+        return Boolean(
+          box instanceof HTMLElement && !box.hidden && pips.join() === 'done,now,next,next,next',
+        );
+      });
     }
     let step = 17;
     if (s.holdNeed > 0 && Math.abs(s.range) < 0.049) {
@@ -505,6 +529,31 @@ async function flyStory(page, choices, shoot) {
   check(
     s.heavyLog.every((row) => !row.bannerShown),
     'no banner on screen when a heavy scene opens',
+  );
+  check(reached.gate && reached.depot, 'cleared legs cover the diagram (gate, depot)');
+  check(meter === true, 'the corner meter shows the legs while leg 2 runs');
+  const tally = await page.evaluate(() =>
+    [...document.querySelectorAll('.tally-row')].map((row) => [
+      row.className,
+      row.querySelector('.tally-value')?.textContent,
+    ]),
+  );
+  check(
+    tally.length === 5 &&
+      tally[0][1] === '5/5' &&
+      String(tally[4][0]).includes('cost') &&
+      tally[4][1] === String(s.failures) &&
+      !(await page.locator('#meter').isVisible()),
+    `Home sums up gains and costs from the C trip (${JSON.stringify(tally)})`,
+  );
+  check(
+    s.heavyLog.every((row) => !row.reachShown),
+    'no success layer when a heavy scene opens',
+  );
+  check(
+    s.reachLog.filter((row) => row.kind === 'ok').length === s.loud &&
+      s.reachLog.filter((row) => row.kind === 'fail').length === s.failures,
+    `one success per cleared leg, one amber frame per failure (${JSON.stringify(s.reachLog)})`,
   );
   const ended = await page.locator('#story-text').textContent();
   check(
