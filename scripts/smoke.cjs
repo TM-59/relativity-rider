@@ -572,6 +572,110 @@ async function flyStory(page, choices, shoot) {
   };
 }
 
+/**
+ * #106–#108: the walk-through waits for real input and moves one step per input the C model reports.
+ * @param {Page} page
+ */
+const coachState = (page) =>
+  page.evaluate(() => {
+    const box = document.querySelector('#coach');
+    const target = document.querySelector('.coach-target');
+    return {
+      shown: box instanceof HTMLElement && !box.hidden,
+      count: document.querySelector('#coach-count')?.textContent ?? '',
+      target: target ? `#${target.id || target.className.split(' ')[0]}` : '',
+    };
+  });
+/**
+ * Runs the page clock in short slices until the coach shows `count` (at most `ms`).
+ * @param {Page} page
+ * @param {string} count
+ * @param {number} ms
+ */
+async function coachUntil(page, count, ms = 8000) {
+  for (let spent = 0; spent < ms; spent += 200) {
+    if ((await coachState(page)).count === count) return true;
+    await page.clock.runFor(200);
+  }
+  return (await coachState(page)).count === count;
+}
+/**
+ * @param {() => Promise<Page>} newPage  a tracked page of the main context
+ * @param {string} origin
+ */
+async function walkThrough(newPage, origin) {
+  const page = await newPage();
+  await ready(page, `${origin}/`);
+  await page.clock.runFor(100);
+  let c = await coachState(page);
+  check(
+    c.shown && c.count === '1/5' && c.target === '#accel',
+    `walk-through starts on Accelerate (${JSON.stringify(c)})`,
+  );
+  await capture(page, 'coach-flight');
+  await page.keyboard.down('w');
+  await page.clock.runFor(1200);
+  await page.keyboard.up('w');
+  // Letting go after a long burn may finish "let go" at once (the card was already read), so 2/5 or 3/5.
+  c = await coachState(page);
+  check(['2/5', '3/5'].includes(c.count), `burning moves the walk-through on (${c.count})`);
+  check(await coachUntil(page, '4/5'), 'coasting and the twin gap move it on');
+  c = await coachState(page);
+  check(c.target === '#decel', `then it points at Decelerate (${c.target})`);
+  await page.keyboard.down('s');
+  await page.clock.runFor(1000);
+  await page.keyboard.up('s');
+  check(await coachUntil(page, '5/5', 1000), 'braking moves it to Back to Earth');
+  await page.keyboard.press('r');
+  check(
+    await coachUntil(page, '1/4', 1000),
+    'Back to Earth ends the flight lesson and opens the experiment',
+  );
+  c = await coachState(page);
+  check(c.target === '#demo', `the experiment lesson points at the demo (${c.target})`);
+  await page.locator('#demo').click();
+  check(await coachUntil(page, '3/4', 8000), 'the demo runs in C until the rocket is fast');
+  await page.keyboard.press('p');
+  check(await coachUntil(page, '4/4', 1000), 'Pause moves it on');
+  await page.keyboard.press('r');
+  await page.clock.runFor(1200);
+  check(!(await coachState(page)).shown, 'Back to Earth ends the walk-through for this tab');
+  await page.close();
+  // Skip: a fresh tab starts again (nothing is stored); Skip ends each lesson at once.
+  const fresh = await newPage();
+  await ready(fresh, `${origin}/`);
+  await fresh.clock.runFor(100);
+  check(
+    (await coachState(fresh)).count === '1/5',
+    'a new tab starts the walk-through again (no storage)',
+  );
+  await fresh.locator('#coach-skip').click();
+  await fresh.clock.runFor(100);
+  check((await coachState(fresh)).count === '1/4', 'Skip ends the flight lesson');
+  await fresh.locator('#coach-skip').click();
+  await fresh.clock.runFor(100);
+  check(!(await coachState(fresh)).shown, 'Skip ends the experiment lesson');
+  await fresh.locator('#story').click();
+  await fresh.clock.runFor(100);
+  c = await coachState(fresh);
+  check(
+    c.shown && c.count === '1/4' && c.target === '#story-options',
+    `the story lesson starts on the answers (${JSON.stringify(c)})`,
+  );
+  await capture(fresh, 'coach-story');
+  await fresh.locator('#story-options button').first().click();
+  check(await coachUntil(fresh, '2/4', 1000), 'answering moves the story lesson to Burn');
+  await fresh.keyboard.down('w');
+  await fresh.clock.runFor(1000);
+  check(await coachUntil(fresh, '3/4', 1000), 'burning moves it to Brake');
+  await fresh.keyboard.up('w');
+  await fresh.keyboard.down('s');
+  await fresh.clock.runFor(1000);
+  await fresh.keyboard.up('s');
+  check(await coachUntil(fresh, '4/4', 1000), 'braking moves it to stopping on the marker');
+  await fresh.close();
+}
+
 async function run() {
   const started = performance.now(),
     equivalence = await compareWasm(),
@@ -793,6 +897,11 @@ async function run() {
     'both endings reached with the real controls',
   );
   check(story.waited.ended !== story.turned.ended, 'the two endings read differently');
+  await walkThrough(async () => {
+    const pg = await context.newPage();
+    track(pg);
+    return pg;
+  }, origin);
   // Japanese: the same scene in the other language, switched from the top bar.
   {
     const pg = await context.newPage();
