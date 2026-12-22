@@ -234,6 +234,8 @@ interface GatePoint {
 interface TmGate {
   version: number;
   readonly logical: { w: number; h: number };
+  /** The canvas that `logical` and the tap points refer to. */
+  canvas(): HTMLCanvasElement;
   scene(): string;
   goal(): boolean;
   objective(): string | null;
