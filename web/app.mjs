@@ -426,6 +426,8 @@ function applyLang() {
     setMuted(muted);
   }
   $('lang').textContent = t$('lang');
+  // C3 (#113): the cue over the pinned choices follows the page language (set after setLang above).
+  $('story-options').dataset.more = obs('storyMore');
   $('lang').lang = lang === 'en' ? 'ja' : 'en';
   $('lang').setAttribute('aria-label', t$('langLabel'));
   $('story-label').textContent = t$('storyButton');
@@ -522,7 +524,6 @@ function showScene() {
   }
   $('banner').hidden = true;
   box.scrollTop = 0;
-  options.dataset.more = obs('storyMore');
   firstElement(options).focus({ preventScroll: true });
   markMore();
 }
