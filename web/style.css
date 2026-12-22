@@ -1565,9 +1565,28 @@ footer > span:last-child {
   .coach-skip {
     font-size: 14px;
   }
+  /* Whole-pixel lines: a card in the page flow (black hole, sky) must not leave fractional offsets below it. */
+  .coach-text {
+    line-height: 20px;
+  }
   .coach-skip {
     min-height: 44px;
     min-width: 44px;
+  }
+}
+/* On a narrow phone the black-hole and sky cards sit under their figure, so they cover neither the orbit nor the
+   discs; on a short landscape phone they stay at the top right of the figure, narrower. */
+@media (max-width: 720px) {
+  .orbit-view > .coach {
+    position: static;
+    max-width: none;
+    margin: 8px 12px 12px;
+  }
+}
+@media (max-height: 500px) and (min-width: 721px) {
+  .orbit-view > .coach {
+    left: auto;
+    max-width: min(320px, 60%);
   }
 }
 /* The id rules above set display; keep [hidden] winning for the success layer and the corner meter. */
