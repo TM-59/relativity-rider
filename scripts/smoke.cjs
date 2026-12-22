@@ -761,6 +761,41 @@ async function run() {
       'the answer in Japanese',
     );
     await capture(pg, 'story-ja');
+    // #102: the observatory dictionary follows the same switch; words not yet translated stay English
+    // and are marked lang="en" so the Japanese page does not announce them as Japanese.
+    const words = await pg.evaluate(() => {
+      const langOf = (/** @type {string} */ sel) =>
+        document.querySelector(sel)?.closest('[lang]')?.getAttribute('lang');
+      return {
+        page: document.documentElement.lang,
+        eyebrow: document.querySelector('.topbar .eyebrow')?.textContent,
+        about: document.querySelector('.about-link')?.textContent?.trim(),
+        orbit: langOf('#bh-status'),
+        sky: langOf('#sky-status'),
+        story: langOf('#story-title'),
+        mute: document.querySelector('#mute')?.getAttribute('aria-label'),
+      };
+    });
+    check(
+      words.page === 'ja' && words.eyebrow === '時空の観測所' && words.about === 'しくみ ↘',
+      `the observatory words in Japanese (${JSON.stringify(words)})`,
+    );
+    check(
+      words.orbit === 'en' && words.sky === 'en' && words.story === 'ja',
+      'untranslated panels are marked English, the story stays Japanese',
+    );
+    check(words.mute === '音楽を消す', 'the mute button is named in Japanese');
+    await pg.locator('#lang').click();
+    check(
+      (await pg
+        .evaluate(() => [
+          document.documentElement.lang,
+          document.querySelector('#bh-status')?.closest('[lang]')?.getAttribute('lang'),
+          document.querySelector('.topbar .eyebrow')?.textContent,
+        ])
+        .then((r) => r.join('|'))) === 'en|en|A SPACETIME OBSERVATORY',
+      'switching back restores English and drops the fallback marks',
+    );
     await pg.close();
   }
 
