@@ -338,14 +338,22 @@ async function blackHole(page) {
   b = await bh();
   check(!b.paused && b.state === 0 && b.apses >= 6, `the orbit runs (${b.apses} periapses)`);
   {
-    const bar = await figure(page, 'bar-bh-r');
-    const want = Math.log(b.r / 2) / Math.log(20);
-    const clock = await figure(page, 'bar-bh-clock');
+    // The C state and the bars are read in one evaluate: a frame between two reads moves the orbit (#134).
+    const seen = await page.evaluate(() => {
+      const frac = (/** @type {string} */ id) => {
+        const e = /** @type {HTMLElement} */ (document.getElementById(id));
+        const parent = /** @type {HTMLElement} */ (e.parentElement);
+        return e.getBoundingClientRect().width / parent.getBoundingClientRect().width;
+      };
+      const s = window.bhView.snapshot;
+      return { r: s.r, clockRate: s.clockRate, bar: frac('bar-bh-r'), clock: frac('bar-bh-clock') };
+    });
+    const want = Math.log(seen.r / 2) / Math.log(20);
     check(
-      Math.abs(bar.frac - want) < 0.02 &&
-        Math.abs(clock.frac - b.clockRate) < 0.02 &&
+      Math.abs(seen.bar - want) < 0.02 &&
+        Math.abs(seen.clock - seen.clockRate) < 0.02 &&
         (await figure(page, 'bh-status-mark')).tone === 'orbit',
-      `black hole: the radius bar (${bar.frac.toFixed(3)} vs ${want.toFixed(3)}), the clock bar and the orbit mark`,
+      `black hole: the radius bar (${seen.bar.toFixed(3)} vs ${want.toFixed(3)}), the clock bar and the orbit mark`,
     );
   }
   check(
