@@ -14,6 +14,7 @@ const TANK_SCALE = 8;
  */
 export function drawMeter(cs, show) {
   const box = el('meter');
+  box.dataset.mode = 'story';
   box.hidden = !show;
   if (!show) return;
   const pips = el('meter-legs').children;
@@ -31,4 +32,24 @@ export function drawMeter(cs, show) {
   box.dataset.red = String(cs.fuel < cs.redLine);
   el('meter-tau').textContent = cs.tau.toFixed(2);
   el('meter-t').textContent = cs.t.toFixed(2);
+}
+
+/**
+ * The same corner during free flight (#133 A4): the way to the star, the speed and the two clocks. Every value is
+ * the C state of the flight (src/rider.c); the arrival rule (0.05 ly, 0.05 c) stays in C.
+ * @param {{ x: number, v: number, dest: number, tau: number, t: number }} s
+ * @param {boolean} show  true only while the rocket is flying freely (not before the first step, not after arrival)
+ */
+export function drawFreeMeter(s, show) {
+  const box = el('meter');
+  box.dataset.mode = 'free';
+  box.hidden = !show;
+  if (!show) return;
+  const done = Math.min(1, Math.max(0, s.x / Math.max(s.dest, 1e-9)));
+  el('meter-way').style.width = `${(done * 100).toFixed(1)}%`;
+  el('meter-left').textContent = Math.abs(s.dest - s.x).toFixed(2);
+  el('meter-speed').style.width = `${Math.min(100, Math.abs(s.v) * 100).toFixed(1)}%`;
+  el('meter-v').textContent = Math.abs(s.v).toFixed(2);
+  el('meter-tau').textContent = s.tau.toFixed(2);
+  el('meter-t').textContent = s.t.toFixed(2);
 }

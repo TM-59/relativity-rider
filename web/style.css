@@ -1487,9 +1487,33 @@ footer > span:last-child {
     bottom: 48px;
     font-size: 14px;
   }
-  #meter-ly {
+  #meter-ly,
+  #meter-c {
     font-size: 14px;
   }
+}
+/* A4 (#133): the same corner in free flight shows the way to the star, the speed and both clocks (no legs, no tank). */
+#meter .speed-row,
+#meter[data-mode="free"] #meter-legs,
+#meter[data-mode="free"] .tank-row,
+#meter[data-mode="free"] #meter-brake {
+  display: none;
+}
+#meter[data-mode="free"] .speed-row {
+  display: flex;
+}
+.meter-icon.speed {
+  border-radius: 2px;
+  background: linear-gradient(
+    90deg,
+    transparent 30%,
+    #c9a6ff 30% 45%,
+    transparent 45% 60%,
+    #c9a6ff 60%
+  );
+}
+.meter-fill.speed {
+  background: #c9a6ff;
 }
 /* A3 (#105): gains and costs of the trip at Home. */
 .tally {
