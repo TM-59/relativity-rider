@@ -997,10 +997,17 @@ async function run() {
     `mouse hold on Accelerate burns to the half-way point (x ${s.x})`,
   );
   // #133 A4: flying freely, one corner shows the way to the star, the speed and both clocks (C values only).
+  // The C state and the meter are read in one evaluate (a frame between two reads moves the rocket, #134).
   const freeMeter = await hand.evaluate(() => {
     const box = /** @type {HTMLElement} */ (document.getElementById('meter'));
     const text = (/** @type {string} */ id) => document.getElementById(id)?.textContent ?? '';
+    const now = window.rrView.snapshot;
     return {
+      want: {
+        v: Math.abs(now.v).toFixed(2),
+        left: Math.abs(now.dest - now.x).toFixed(2),
+        tau: now.tau.toFixed(2),
+      },
       shown: !box.hidden && box.dataset.mode === 'free',
       legs: getComputedStyle(/** @type {HTMLElement} */ (document.getElementById('meter-legs')))
         .display,
@@ -1012,9 +1019,9 @@ async function run() {
   check(
     freeMeter.shown &&
       freeMeter.legs === 'none' &&
-      freeMeter.v === Math.abs(s.v).toFixed(2) &&
-      freeMeter.left === Math.abs(s.dest - s.x).toFixed(2) &&
-      freeMeter.tau === s.tau.toFixed(2),
+      freeMeter.v === freeMeter.want.v &&
+      freeMeter.left === freeMeter.want.left &&
+      freeMeter.tau === freeMeter.want.tau,
     `the free-flight corner meter reads the C state (${JSON.stringify(freeMeter)})`,
   );
   await hold('#decel');
