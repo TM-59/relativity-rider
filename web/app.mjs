@@ -1,6 +1,6 @@
 import { BgmPlayer, cue } from './bgm.mjs';
 import { coachTick, forget, skip, teach, tellOnce, wasRead } from './coach.mjs';
-import { drawMeter } from './hud.mjs';
+import { drawFreeMeter, drawMeter } from './hud.mjs';
 import { getLang, obs, obsWith, setLang } from './i18n.mjs';
 import { STAR_LY, setBar, setMark, setPips } from './icons.mjs';
 import { FIRSTS, LESSONS } from './lessons.mjs';
@@ -180,6 +180,8 @@ let shownLoud = 0,
   shownFailures = 0;
 /** @type {{kind: 'ok' | 'fail', leg: number, scene: string | null}[]} */
 let reachLog = [];
+/** #133 A4: the free flight or the 1 g demo arrival has already covered the diagram (once per run). */
+let shownArrived = false;
 /** @type {'en' | 'ja'} */
 let lang = new URLSearchParams(location.search).get('lang') === 'ja' ? 'ja' : 'en';
 /**
@@ -238,6 +240,7 @@ function reset(mode = 0, run = false) {
   storyTrail = [];
   heavyLog = [];
   shownLoud = shownFailures = 0;
+  shownArrived = false;
   reachLog = [];
   clearReach();
   shownScene = -2;
@@ -973,7 +976,18 @@ function render() {
   else {
     $('banner').hidden = true;
     sceneLabel().hidden = false;
-    $('meter').hidden = true;
+    // A4: arriving at rest on the star (free flight or the 1 g demo) covers the diagram like a cleared leg.
+    if (state.arrived && !shownArrived) {
+      reach(
+        'ok',
+        obs('goalArrived'),
+        obsWith('stArrived', { tau: state.tau.toFixed(2), t: state.t.toFixed(2) }),
+      );
+      reachLog.push({ kind: 'ok', leg: 0, scene: state.mode === 1 ? 'demo' : 'flight' });
+    }
+    shownArrived = Boolean(state.arrived);
+    // A4: the corner meter while flying freely (not in the demo, not before the first step, not after arrival).
+    drawFreeMeter(state, state.mode === 0 && state.steps > 0 && !state.arrived && !state.done);
   }
   $('mode-name').textContent = story ? t$('mode') : obs(modeNames[Math.min(state.mode, 1)]);
   $('clock').textContent = `τ = ${state.tau.toFixed(2)} ${obs('yr')}`;

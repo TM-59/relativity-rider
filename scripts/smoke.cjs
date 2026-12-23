@@ -338,14 +338,22 @@ async function blackHole(page) {
   b = await bh();
   check(!b.paused && b.state === 0 && b.apses >= 6, `the orbit runs (${b.apses} periapses)`);
   {
-    const bar = await figure(page, 'bar-bh-r');
-    const want = Math.log(b.r / 2) / Math.log(20);
-    const clock = await figure(page, 'bar-bh-clock');
+    // The C state and the bars are read in one evaluate: a frame between two reads moves the orbit (#134).
+    const seen = await page.evaluate(() => {
+      const frac = (/** @type {string} */ id) => {
+        const e = /** @type {HTMLElement} */ (document.getElementById(id));
+        const parent = /** @type {HTMLElement} */ (e.parentElement);
+        return e.getBoundingClientRect().width / parent.getBoundingClientRect().width;
+      };
+      const s = window.bhView.snapshot;
+      return { r: s.r, clockRate: s.clockRate, bar: frac('bar-bh-r'), clock: frac('bar-bh-clock') };
+    });
+    const want = Math.log(seen.r / 2) / Math.log(20);
     check(
-      Math.abs(bar.frac - want) < 0.02 &&
-        Math.abs(clock.frac - b.clockRate) < 0.02 &&
+      Math.abs(seen.bar - want) < 0.02 &&
+        Math.abs(seen.clock - seen.clockRate) < 0.02 &&
         (await figure(page, 'bh-status-mark')).tone === 'orbit',
-      `black hole: the radius bar (${bar.frac.toFixed(3)} vs ${want.toFixed(3)}), the clock bar and the orbit mark`,
+      `black hole: the radius bar (${seen.bar.toFixed(3)} vs ${want.toFixed(3)}), the clock bar and the orbit mark`,
     );
   }
   check(
@@ -921,7 +929,7 @@ async function run() {
   await page.keyboard.up('w');
   s = await snapshot(page);
   check(
-    s.overshot && !s.arrived && (await page.locator('#goal').isHidden()),
+    s.overshot && !s.arrived && (await page.locator('#goal').isHidden()) && s.reachLog.length === 0,
     `overshoot is not arrival (x ${s.x})`,
   );
   check(
@@ -988,6 +996,34 @@ async function run() {
     s.thrust === 0 && s.x > 2 && s.v > 0.9,
     `mouse hold on Accelerate burns to the half-way point (x ${s.x})`,
   );
+  // #133 A4: flying freely, one corner shows the way to the star, the speed and both clocks (C values only).
+  // The C state and the meter are read in one evaluate (a frame between two reads moves the rocket, #134).
+  const freeMeter = await hand.evaluate(() => {
+    const box = /** @type {HTMLElement} */ (document.getElementById('meter'));
+    const text = (/** @type {string} */ id) => document.getElementById(id)?.textContent ?? '';
+    const now = window.rrView.snapshot;
+    return {
+      want: {
+        v: Math.abs(now.v).toFixed(2),
+        left: Math.abs(now.dest - now.x).toFixed(2),
+        tau: now.tau.toFixed(2),
+      },
+      shown: !box.hidden && box.dataset.mode === 'free',
+      legs: getComputedStyle(/** @type {HTMLElement} */ (document.getElementById('meter-legs')))
+        .display,
+      v: text('meter-v'),
+      left: text('meter-left'),
+      tau: text('meter-tau'),
+    };
+  });
+  check(
+    freeMeter.shown &&
+      freeMeter.legs === 'none' &&
+      freeMeter.v === freeMeter.want.v &&
+      freeMeter.left === freeMeter.want.left &&
+      freeMeter.tau === freeMeter.want.tau,
+    `the free-flight corner meter reads the C state (${JSON.stringify(freeMeter)})`,
+  );
   await hold('#decel');
   for (
     let i = 0;
@@ -1018,6 +1054,15 @@ async function run() {
     s.arrived && Math.abs(s.x - 4.2) < 0.05 && Math.abs(s.v) < 0.05,
     `hand-flown trip arrives (x ${s.x}, v ${s.v}, trims ${trims})`,
   );
+  // #133 A4: the free-flight arrival covers the diagram once, and the corner meter goes.
+  check(
+    s.reachLog.length === 1 &&
+      s.reachLog[0]?.scene === 'flight' &&
+      s.reachShown &&
+      (await hand.locator('#meter').isHidden()),
+    `the free-flight arrival covers the diagram once (${JSON.stringify(s.reachLog)})`,
+  );
+  await capture(hand, 'arrive-flight-pc-en');
   const handTrip = { tau: s.tau, t: s.t, x: s.x, v: s.v, trims };
   await hand.close();
 
@@ -1574,6 +1619,42 @@ async function run() {
     }
   }
   await mobileContext.close();
+
+  // #133 A4: the 1 g demo's arrival covers the diagram, PC 1280x720 and portrait 390x844 in English and Japanese.
+  // Two frames each (the flash, then 0.6 s later) = 8 frames in docs/images/arrive-demo-*.jpg.
+  /** @type {[string, number, number][]} */
+  const arriveViews = [
+    ['pc', 1280, 720],
+    ['portrait', 390, 844],
+  ];
+  for (const [view, w, h] of arriveViews)
+    for (const lang of ['en', 'ja']) {
+      const phone = view === 'portrait';
+      const ctx = await browser.newContext({
+        viewport: { width: w, height: h },
+        deviceScaleFactor: 1,
+        isMobile: phone,
+        hasTouch: phone,
+      });
+      const pg = await ctx.newPage();
+      track(pg);
+      await ready(pg, `${origin}/?lang=${lang}`);
+      if (phone) await pg.locator('#demo').tap();
+      else await pg.locator('#demo').click();
+      for (let ms = 0; ms < DEMO_MS * 2 && !(await snapshot(pg)).arrived; ms += 100)
+        await pg.clock.runFor(100);
+      const at = await snapshot(pg);
+      check(
+        at.arrived && at.reachShown && at.reachLog.length === 1 && at.reachLog[0]?.scene === 'demo',
+        `${view} ${lang}: the 1 g demo arrival covers the diagram (${JSON.stringify(at.reachLog)})`,
+      );
+      check(await pg.locator('#meter').isHidden(), `${view} ${lang}: no corner meter in the demo`);
+      await pg.locator('#scene').scrollIntoViewIfNeeded();
+      await capture(pg, `arrive-demo-${view}-${lang}-1`);
+      await pg.clock.runFor(600);
+      await capture(pg, `arrive-demo-${view}-${lang}-2`);
+      await ctx.close();
+    }
 
   // Missing art must not block the physics.
   const fallback = await context.newPage();
