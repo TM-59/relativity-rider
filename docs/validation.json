@@ -1,6 +1,6 @@
 {
-  "checks": 252,
-  "seconds": 131.54140292999998,
+  "checks": 262,
+  "seconds": 134.725298566,
   "equivalence": {
     "rows": 38,
     "columns": 19,
@@ -46,30 +46,30 @@
   "errors": 0,
   "externalRequests": 0,
   "handTrip": {
-    "tau": 6.09233820828967,
-    "t": 8.507643983168135,
-    "x": 4.249951911424653,
+    "tau": 4.924125744326744,
+    "t": 7.298773803976241,
+    "x": 4.249976738933272,
     "v": -0.0454759978233381,
-    "trims": 3
+    "trims": 4
   },
   "story": {
     "waited": {
       "ending": 0,
-      "ended": "You come down on the pad at last, later than you meant to. The dish mast is dark. The window lamp is not.Oren is at the pad in her coat. He is older than you now, and he says so before he says hello.Mum's watch, in your pocket, has lost exactly the years you weren't here. You hand it to him slow.Vela's clock: 16.66 yr. Oren's clock: 19.93 yr. Between them: 3.27 yr.WHAT THE TRIP WON · WHAT IT COST5/5legs flown3.27yrOren aged more0.34left in the tank2.06yrin the red0rescues",
-      "tau": 16.65999999999738,
-      "t": 19.929649851527543,
+      "ended": "You come down on the pad at last, later than you meant to. The dish mast is dark. The window lamp is not.Oren is at the pad in her coat. He is older than you now, and he says so before he says hello.Mum's watch, in your pocket, has lost exactly the years you weren't here. You hand it to him slow.Vela's clock: 16.97 yr. Oren's clock: 20.58 yr. Between them: 3.61 yr.WHAT THE TRIP WON · WHAT IT COST5/5legs flown3.61yrOren aged more0.14left in the tank2.23yrin the red0rescues",
+      "tau": 16.969999999997757,
+      "t": 20.580611816719816,
       "failures": 0,
-      "red": 2.0649999999998836,
-      "steps": 814
+      "red": 2.231999999999865,
+      "steps": 653
     },
     "turned": {
       "ending": 1,
-      "ended": "You come in on fumes, a long time before anyone planned for. Nobody is on the pad.Then Oren comes running across the field with his glasses in his hand, shouting your name as if the dish could still carry it.You give him the watch. He holds it to his ear the way she used to and listens to it count out of step with his.Vela's clock: 14.65 yr. Oren's clock: 18.37 yr. Between them: 3.72 yr.WHAT THE TRIP WON · WHAT IT COST5/5legs flown3.72yrOren aged more0.38left in the tank5.28yrin the red2rescues",
-      "tau": 14.649999999997542,
-      "t": 18.367679902806337,
-      "failures": 2,
-      "red": 5.280000000000098,
-      "steps": 636
+      "ended": "You come in on fumes, a long time before anyone planned for. Nobody is on the pad.Then Oren comes running across the field with his glasses in his hand, shouting your name as if the dish could still carry it.You give him the watch. He holds it to his ear the way she used to and listens to it count out of step with his.Vela's clock: 16.63 yr. Oren's clock: 20.42 yr. Between them: 3.79 yr.WHAT THE TRIP WON · WHAT IT COST5/5legs flown3.79yrOren aged more0.56left in the tank6.09yrin the red3rescues",
+      "tau": 16.629999999997562,
+      "t": 20.419637670000842,
+      "failures": 3,
+      "red": 6.0930000000003695,
+      "steps": 673
     }
   },
   "demo": {
@@ -81,6 +81,15 @@
     "maxV": 0.948867871787375
   },
   "screenshots": [
+    "arrive-demo-pc-en-1.jpg",
+    "arrive-demo-pc-en-2.jpg",
+    "arrive-demo-pc-ja-1.jpg",
+    "arrive-demo-pc-ja-2.jpg",
+    "arrive-demo-portrait-en-1.jpg",
+    "arrive-demo-portrait-en-2.jpg",
+    "arrive-demo-portrait-ja-1.jpg",
+    "arrive-demo-portrait-ja-2.jpg",
+    "arrive-flight-pc-en.jpg",
     "arrived.jpg",
     "before-terminal.jpg",
     "black-hole-light.jpg",
