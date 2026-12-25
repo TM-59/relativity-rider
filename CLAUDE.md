@@ -58,3 +58,7 @@ C11 + libm の 1+1 次元特殊相対論シミュレータ。物理の正典は 
 ## 計器の図(#131 C6)
 
 - 数値・状態の図は `web/icons.mjs`(帯・扇形・状態の印・救助の印)。C の値を幅・角度・印に直すだけで、数は消さない(観測所の遊びは数で読む)。一覧・図にした数・文字に残した理由は `docs/icons.md`、確かめは `make smoke` の図の照合。
+
+## Branches
+
+- Work branch → pull request into `dev` (development and checks) → production only through a pull request from `dev` into `main` (merge commit). `main` is protected: pull request required, no force push, no deletion. Do not push to `main` directly.
