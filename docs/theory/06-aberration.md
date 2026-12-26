@@ -131,7 +131,7 @@ which, unlike the bolometric $D^2$, does not grow without bound: for a 5800 K st
 
 ## S37 — The browser's window and the terminal's sky chart
 
-**Statement.** The section "The view from the window" of the observatory and `./relativity-rider --sky` (docs/sky.svg) draw one fixed catalogue of 600 stars at rest, as the ship sees it at a chosen $\beta$. Every star's direction, Doppler factor, colour temperature, display colour and visible-band flux comes from the C model; JavaScript only reads the numbers and draws the dots. Each disc is the whole sky centred on the direction of motion, at radius $\theta/180°$ (an azimuthal equidistant map), so the rim is straight behind.
+**Statement.** The section "The view from the window" of the observatory and `./time-rider --sky` (docs/sky.svg) draw one fixed catalogue of 600 stars at rest, as the ship sees it at a chosen $\beta$. Every star's direction, Doppler factor, colour temperature, display colour and visible-band flux comes from the C model; JavaScript only reads the numbers and draws the dots. Each disc is the whole sky centred on the direction of motion, at radius $\theta/180°$ (an azimuthal equidistant map), so the rim is straight behind.
 
 **Assumptions and where they break.** The catalogue is the only random thing: positions and, from a separate sub-seed, temperatures (3000–15000 K, even in $\log T$) and magnitudes (0–5) are drawn once from the fixed seed `SV_SEED` with splitmix64 and never depend on $\beta$. It is an illustration, not a real star map. Dot sizes are a display choice (logarithmic in flux, clamped). The speed is set directly; the window does not follow the rocket of pages 1–4 or the story.
 

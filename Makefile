@@ -13,9 +13,9 @@ GEO     := src/schwarzschild.c src/orbit.c
 GEO_H   := src/schwarzschild.h src/orbit.h
 
 .PHONY: all test bench story story-check web play smoke plots clean theory-figs theory-check
-all: relativity-rider
+all: time-rider
 
-relativity-rider: $(SRC) src/main.c
+time-rider: $(SRC) src/main.c
 	$(CC) $(CFLAGS) $(POSIX) -o $@ $^ $(LDLIBS)
 
 test_relativity: $(SRC) tests/test_relativity.c
@@ -87,15 +87,15 @@ dist/physics.mjs: src/relativity.c src/rider.c src/relativity.h src/rider.h src/
 play: web
 	$(PYTHON) -m http.server $(PORT) --bind 127.0.0.1 --directory dist
 
-smoke: web bench relativity-rider
+smoke: web bench time-rider
 	node scripts/smoke.cjs
 
 # Regenerates the CSV and the SVG charts shown in the README.
-plots: relativity-rider
+plots: time-rider
 	mkdir -p docs
-	./relativity-rider --headless docs
-	./relativity-rider --gif docs/demo.gif
-	./relativity-rider --orbit docs && ./relativity-rider --sky docs
+	./time-rider --headless docs
+	./time-rider --gif docs/demo.gif
+	./time-rider --orbit docs && ./time-rider --sky docs
 	head -c6 docs/demo.gif | grep -q GIF89a
 
 # Regenerates the plotted figures and the measured-values table of docs/theory (one command).
@@ -111,7 +111,7 @@ theory-check:
 	$(PYTHON) scripts/theory_check.py
 
 clean:
-	rm -f relativity-rider test_relativity test_gif test_rider test_schwarzschild test_aberration test_courier story_bench theory_figs
+	rm -f time-rider test_relativity test_gif test_rider test_schwarzschild test_aberration test_courier story_bench theory_figs
 	rm -rf build dist
 
 # ---- M61: local-only test standard (~/project-context/rules/test-standard.json) ----

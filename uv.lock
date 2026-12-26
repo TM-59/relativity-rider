@@ -374,7 +374,7 @@ wheels = [
 ]
 
 [[package]]
-name = "relativity-rider-style"
+name = "time-rider-style"
 version = "0.1.0"
 source = { virtual = "." }
 

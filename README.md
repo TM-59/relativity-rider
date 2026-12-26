@@ -1,4 +1,4 @@
-# relativity-rider
+# time-rider
 
 Ride a relativistic rocket in a terminal and watch your clock fall behind Earth's. A C11 special-relativity toy: exact hyperbolic motion at constant proper acceleration, Lorentz boosts, and a live spacetime diagram.
 (C言語の特殊相対論シミュレータ。ロケットを加減速させ、時空図と固有時を観察します。)
@@ -44,7 +44,7 @@ Below the rocket, a second panel releases a particle around a black hole of mass
 | ------------------------------------------ | ----------------------------------------------------------- |
 | ![light](docs/images/black-hole-light.jpg) | ![black hole on a phone](docs/images/black-hole-mobile.jpg) |
 
-`./relativity-rider --orbit docs` writes the same orbit as a chart (also part of `make plots`):
+`./time-rider --orbit docs` writes the same orbit as a chart (also part of `make plots`):
 
 ![orbit](docs/orbit.svg)
 
@@ -54,7 +54,7 @@ A third panel shows the whole sky as the rider sees it at a chosen speed β = v/
 
 ![the view from the window](docs/images/sky.jpg)
 
-`./relativity-rider --sky docs` writes the same two skies as a chart (also part of `make plots`):
+`./time-rider --sky docs` writes the same two skies as a chart (also part of `make plots`):
 
 ![sky](docs/sky.svg)
 
@@ -63,13 +63,13 @@ The painted sky and the two foxes are original illustrations generated locally (
 ## Run
 
 ```sh
-make && ./relativity-rider          # interactive
-./relativity-rider --snapshot       # one frame, no terminal needed
-./relativity-rider --gif docs/demo.gif  # scripted flip-and-burn trip as an animated GIF
-./relativity-rider --orbit docs     # an orbit around a black hole as docs/orbit.svg
-./relativity-rider --sky docs       # the sky at rest and at 0.9 c as docs/sky.svg
+make && ./time-rider          # interactive
+./time-rider --snapshot       # one frame, no terminal needed
+./time-rider --gif docs/demo.gif  # scripted flip-and-burn trip as an animated GIF
+./time-rider --orbit docs     # an orbit around a black hole as docs/orbit.svg
+./time-rider --sky docs       # the sky at rest and at 0.9 c as docs/sky.svg
 make test && make plots             # unit tests and docs/*.svg
-docker build -t relativity-rider .  # same, reproducibly
+docker build -t time-rider .  # same, reproducibly
 make web && make play               # browser observatory at http://localhost:4217 (needs emcc)
 make smoke                          # native/WASM comparison, real controls, screenshots (needs Playwright)
 ```

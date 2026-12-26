@@ -1,5 +1,5 @@
 {
-  "name": "relativity-rider-checks",
+  "name": "time-rider-checks",
   "private": true,
   "scripts": {
     "smoke": "node scripts/smoke.cjs",
