@@ -1,65 +1,65 @@
-# BGM(M63 #25)
+# BGM (M63 #25)
 
-方針(作品群で共通の BGM の方針): 基調はバラード。戦闘の役と物語は別の曲で、場面の切り替えで替える。歌は文字を読まない場面だけ。
+Policy (the BGM rules shared by the series of works): the base is a ballad. The battle role and the story use separate tracks, switched with the scene. Songs with vocals only where no text is read.
 
-## 鳴らす経路
+## Playback path
 
-ブラウザー版(C の時空図・ブラックホール・窓の眺めを Emscripten で動かす頁)だけに Web Audio の再生を足した。物理は C のまま、JS は画面から曲を選ぶだけ。
-端末版・CSV/SVG/GIF は無音のまま。曲は最初の操作の後に `bgm/list.json` と `bgm/<曲>.ogg` を読む(初期ロードに入れない)。読めない・復号できない曲は無音のまま遊びを止めない。
+Web Audio playback was added only to the browser version (the page that runs the C spacetime diagram, black hole and window view with Emscripten). The physics stays in C; JS only picks the track from the screen.
+The terminal version and CSV/SVG/GIF stay silent. The tracks `bgm/list.json` and `bgm/<track>.ogg` are loaded after the first interaction (not in the initial load). A track that cannot be loaded or decoded stays silent without stopping play.
 
-## 場面 → 曲
+## Scene → track
 
-| 画面                                                                                     | 曲                    | 強さ                            |
-| ---------------------------------------------------------------------------------------- | --------------------- | ------------------------------- |
-| 時空図の手動飛行・1 g flip-and-burn の実演・Orbit a black hole・The view from the window | drift(基調のバラード) | 1                               |
-| The Long Echo の区間(leg)を飛ぶ間                                                        | leg(戦闘の役、pulse)  | 1(一時停止・噴射前の待ちは 0.4) |
-| 区間の場面(pad・gate・depot)                                                             | story                 | 0.7                             |
-| 重い場面(dust・star・silence)                                                            | story                 | 0.4                             |
-| Home の場面(結末)と 5 区間を終えた後                                                     | home                  | 1                               |
+| Screen                                                                                                           | Track                        | Level                                         |
+| ---------------------------------------------------------------------------------------------------------------- | ---------------------------- | --------------------------------------------- |
+| Manual flight on the spacetime diagram, the 1 g flip-and-burn demo, Orbit a black hole, The view from the window | drift (the base ballad)      | 1                                             |
+| While flying a leg of The Long Echo                                                                              | leg (the battle role, pulse) | 1 (0.4 while paused or waiting before thrust) |
+| Leg scenes (pad, gate, depot)                                                                                    | story                        | 0.7                                           |
+| Heavy scenes (dust, star, silence)                                                                               | story                        | 0.4                                           |
+| The Home scene (the ending) and after finishing the 5 legs                                                       | home                         | 1                                             |
 
-戦う相手・主戦は無い。燃料と時計で往復の区間を飛ぶ間を戦闘の役にした。場面を閉じた後は噴射を押すまで一時停止なので、その間も 0.4 倍。手動飛行と実演は押すまで止まっているのが普通なので一時停止で下げない。場面は選択を押すまで止まる(時間で流れない)。判定は `web/bgm.mjs` の `cue()`(物語か・場面・重さ・結末か・一時停止・終わったかだけを読む)。
+There is no opponent or main fight. Flying the legs of the round trip on fuel and clocks takes the battle role. After a scene closes, the game is paused until thrust is pressed, so it is 0.4x during that wait too. Manual flight and the demo normally wait until pressed, so pausing does not lower them. Scenes wait until a choice is pressed (they are not time-driven). The decision is `cue()` in `web/bgm.mjs` (it reads only whether it is the story, the scene, its weight, whether it is the ending, pause and whether it is finished).
 
-- 切り替えは 2.5 秒の交差フェード。一時停止は 0.4 倍。
-- **全部器楽**: どの場面も文字か計器を読むので、歌入りは作らない(英日の物語の文も器楽の下で読む)。
-- 消音: 見出しの ♪(44px)と `M`(どちらも新設。M は他の操作に使われていない)。保存はしない(この repo は保存機能を持たない)。消音は出口(master)でも切るので、交差フェードで消えていく前の曲も同時に黙る(消音しても前の曲が鳴り残る穴を最初から作らない)。
+- Switching is a 2.5 s crossfade. Pause is 0.4x.
+- **All instrumental**: every scene reads text or instruments, so no vocal tracks were made (the English and Japanese story text is read over instrumental music too).
+- Mute: ♪ (44px) in the header and `M` (both new; M is not used by other controls). Not saved (this repository has no saving). Mute also cuts at the output (master), so a track still fading out in a crossfade goes silent at the same time (avoiding from the start the gap where the previous track keeps playing after muting).
 
-## 曲(採用・門の値)
+## Tracks (chosen take and gate values)
 
-| 場面(曲) | 鳴る画面                                                           | 門                                 | 採用          | 通過  | ループ    | LUFS / 山         | 継ぎ目の音色 | 落ち込み / 静かな窓 | 大きさ    |
-| -------- | ------------------------------------------------------------------ | ---------------------------------- | ------------- | ----- | --------- | ----------------- | ------------ | ------------------- | --------- |
-| drift    | 基調(手動飛行・実演・ブラックホール・窓の眺め)                     | soft                               | drift-c1-s944 | 11/12 | 27.097 秒 | -16.0 / -1.7 dBFS | 0.63         | 1.0 秒 / 0.056      | 603,104 B |
-| leg      | 戦闘の役(The Long Echo の 5 区間を飛ぶ間)                          | pulse 57.7 BPM(計画 116、半分の拍) | leg-c1-s943   | 16/18 | 33.037 秒 | -16.0 / -1.2 dBFS | 0.53         | 0.0 秒 / 0.0        | 832,348 B |
-| story    | 物語(区間の場面。重い場面 dust・star・silence と一時停止は 0.4 倍) | soft                               | story-c1-s941 | 3/12  | 21.429 秒 | -15.9 / -1.7 dBFS | 0.74         | 1.5 秒 / 0.19       | 441,128 B |
-| home     | 結末(Home の場面と終えた後)                                        | soft                               | home-c0-s942  | 6/12  | 16.0 秒   | -16.0 / -3.9 dBFS | 0.49         | 0.0 秒 / 0.0        | 384,742 B |
+| Scene (track) | Screens                                                                           | Gate                                         | Chosen        | Passed | Loop     | LUFS / peak       | Seam timbre | Dip / quiet window | Size      |
+| ------------- | --------------------------------------------------------------------------------- | -------------------------------------------- | ------------- | ------ | -------- | ----------------- | ----------- | ------------------ | --------- |
+| drift         | base (manual flight, demo, black hole, window view)                               | soft                                         | drift-c1-s944 | 11/12  | 27.097 s | -16.0 / -1.7 dBFS | 0.63        | 1.0 s / 0.056      | 603,104 B |
+| leg           | battle role (while flying the 5 legs of The Long Echo)                            | pulse 57.7 BPM (planned 116, half-time beat) | leg-c1-s943   | 16/18  | 33.037 s | -16.0 / -1.2 dBFS | 0.53        | 0.0 s / 0.0        | 832,348 B |
+| story         | story (leg scenes; 0.4x in the heavy scenes dust, star, silence and while paused) | soft                                         | story-c1-s941 | 3/12   | 21.429 s | -15.9 / -1.7 dBFS | 0.74        | 1.5 s / 0.19       | 441,128 B |
+| home          | ending (the Home scene and after finishing)                                       | soft                                         | home-c0-s942  | 6/12   | 16.0 s   | -16.0 / -3.9 dBFS | 0.49        | 0.0 s / 0.0        | 384,742 B |
 
-計 2,261,322 B(4 曲)。通過 36/54。全候補の値は `docs/bgm/gate.md`、生の値は `docs/bgm/report.json`。
+Total 2,261,322 B (4 tracks). 36/54 passed. The values of every candidate are in `docs/bgm/gate.md`, the raw values in `docs/bgm/report.json`.
 
-## 作り方
+## How they were made
 
-1. 計画: `docs/bgm/plan.json`(場面 × caption × seed 6、seed 941〜946。pulse の leg だけ caption 3 つで、どれも頭から拍が続く指示。他の作品と同じ caption・seed を使わない)。caption は音の特徴だけで、曲名・作者・作品名を書かない。
-2. 生成: ACE-Step 1.5 turbo(MIT、steps 8)を Colab の L4 で 1 回の確保(54 本、端末からの 1 回 367.3 秒、計算枠 587.33 → 587.33。0.01 未満)。
-   手元の生成の道具から、Colab の L4 で `bgm` の計画を実行する(出力先は `<dir>`)。
-   Colab が使えない時の落ちる先は `scripts/bgm_gen.py`(手元の CPU、音楽生成用の Python 環境)。
-3. 門と書き出し: 音楽生成用の Python 環境で `python scripts/bgm_bake.py --takes <dir>`(ffmpeg が要る)。
-   門はほかの作品と同じ値で緩めていない: soft(バラード・物語・結末)は共通の雰囲気の判定の soft の門、pulse(戦闘の役)は PULSE_GATE + テンポ ±5%、全部に -16 LUFS ±1.5・山 -1 dBFS・継ぎ目の音色の跳び 2 倍以下・12 dB の落ち込み 2 秒以下、pulse は静かな窓の割合 0.10 以下、soft のループは 16 秒以上。
-   `scripts/bgm_bake.py`・`scripts/bgm_gen.py` は gravity-well #35 の物と同じ(soundfile・matplotlib を使わず ffmpeg で読み書き・作図)。名前は手元の生成の道具が `scripts/bgm_gen.py` を探すので下線のまま(この repo の他の scripts はハイフン)。
-4. 出所と利用条件: 曲は ACE-Step 1.5(MIT、出力に第三者の権利の主張なし)で手元の計画から生成した独自の音源。第三者の音源・歌詞・旋律は使っていない。外部の生成 AI・API key は使っていない。
+1. Plan: `docs/bgm/plan.json` (scene × caption × 6 seeds, seeds 941 to 946. Only the pulse track leg has 3 captions, all asking for a beat from the very start. No caption or seed is shared with other works). Captions describe only the sound and never name a song, composer or work.
+2. Generation: ACE-Step 1.5 turbo (MIT, 8 steps) on a Colab L4 in one allocation (54 takes, 367.3 s for one run from the terminal, compute units 587.33 → 587.33, under 0.01).
+   The local generation tooling runs the `bgm` plan on a Colab L4 (output to `<dir>`).
+   When Colab is not available, the fallback is `scripts/bgm_gen.py` (local CPU, in the Python environment for music generation).
+3. Gate and export: `python scripts/bgm_bake.py --takes <dir>` in the Python environment for music generation (needs ffmpeg).
+   The gate uses the same values as the other works, without loosening: soft (ballad, story, ending) uses the soft gate of the shared mood checker, pulse (battle role) uses PULSE_GATE + tempo ±5%; all have -16 LUFS ±1.5, peak -1 dBFS, a seam timbre jump of 2x or less and a 12 dB dip of 2 s or less; pulse has a quiet-window share of 0.10 or less, and soft loops are 16 s or longer.
+   `scripts/bgm_bake.py` and `scripts/bgm_gen.py` are the same as in gravity-well #35 (they read, write and plot with ffmpeg instead of soundfile or matplotlib). The names keep the underscore because the local generation tooling looks for `scripts/bgm_gen.py` (the other scripts in this repository use hyphens).
+4. Origin and terms: the tracks are original audio generated with ACE-Step 1.5 (MIT, no third-party rights claimed over the output) from the local plan. No third-party audio, lyrics or melodies are used. No external generative AI or API key is used.
 
-## 波形とスペクトル(自分で見た所見)
+## Waveforms and spectra (own observations)
 
-画像は 2 周つないだ物で、真ん中が継ぎ目(上が波形、下が対数の周波数のスペクトル)。
+Each image joins 2 loops, with the seam in the middle (waveform on top, log-frequency spectrum below).
 
-- `drift`: 鍵盤の句がまとまって鳴り、句の間は薄い持続音(落ち込み 1.0 秒)。継ぎ目(0.63)の段差は見えない。
-- `leg`: 頭から終わりまで等間隔の拍が詰まって続き、薄い区間が無い(落ち込み 0・静かな窓 0)。拍の検出は 57.7 BPM(計画 116 の半分。門はテンポの倍・半分を同じ拍と数える)。
-- `story`: 句ごとに鍵盤と弦が鳴り、句の間は静か(最長 1.5 秒、静かな窓 0.19)。台詞の邪魔をしない薄さ。12 本中 3 本だけ通過(落ちたのは音色の跳び・局所の調)。
-- `home`: 旋律と弦の帯が全体に続き、短い静けさを挟む。山 -3.9 dBFS。継ぎ目の段差は見えない(0.49)。
+- `drift`: keyboard phrases sound together, with thin sustained notes between phrases (dip 1.0 s). No step is visible at the seam (0.63).
+- `leg`: dense, evenly spaced beats from start to end with no thin section (dip 0, quiet window 0). The beat is detected at 57.7 BPM (half of the planned 116; the gate counts double and half tempo as the same beat).
+- `story`: keyboard and strings sound in each phrase, with quiet between phrases (at most 1.5 s, quiet window 0.19). Thin enough not to get in the way of the lines. Only 3 of 12 passed (the others failed on timbre jumps and local key).
+- `home`: melody and a string band continue throughout, with short pauses. Peak -3.9 dBFS. No step is visible at the seam (0.49).
 
-人の試聴は門にしない(客観の門を通した物だけを採る)。
+Listening by a person is not a gate (only takes that passed the objective gate are used).
 
-## 試験
+## Tests
 
-- `node scripts/bgm-smoke.cjs`(ローカル専用、port `BGM_PORT` 既定 22092、記録 `docs/bgm/smoke.json`):
-  最初の操作の前は何も読まない(0 件)・drift(出口 -21.1 dBFS)・pad の場面で story(-30.3、0.7 倍)・交差フェード中の M で 0.8 秒後 -120 dBFS・leg(-24.8)・一時停止で利得 0.45 → 0.18(-34.5)・♪ 44×44 で -120 → -34.6・重い場面と Home の cue・dist 2,646,775 B(10 MB の門の内。BGM 4 曲 2,261,322 B を含む。main は 376,305 B)。
-- 既存の `make test`(解析解・保存則・adapter・物語の `story_bench --check` 8 行一致)と `make smoke`(156 項目、390×844・844×390 の文字と 44px を含む)は通る。撮り直した画像と docs/validation.json は戻した。
-  ♪ を足した最初の版は 390×844 で ♪ が flex に縮められて 29.7px になり、見出しも 401px に広がって smoke が落ちたので、♪ を縮ませず、幅 720px 以下で飾りの矢印を隠して間を詰めた。
-- 遊べる門(`bin/playability-gate.py`、main と branch を同じ時間帯 2026-11-27 10:06):1 回目 main 4/7・branch 3/7(branch の横の ②タップで進行が 25 秒で未到達)、続けての 2 回目 main 4/7・branch 4/7(② p 21.3 / l 17.1 秒が同じ値)。落ちている ④文字・⑤タップ・⑥縦横は main と同じ既知の型。
+- `node scripts/bgm-smoke.cjs` (local only, port `BGM_PORT` default 22092, record `docs/bgm/smoke.json`):
+  nothing is loaded before the first interaction (0 requests), drift (output -21.1 dBFS), story in the pad scene (-30.3, 0.7x), M during a crossfade gives -120 dBFS after 0.8 s, leg (-24.8), pause takes the gain from 0.45 → 0.18 (-34.5), ♪ 44×44 goes -120 → -34.6, the cues for the heavy scenes and Home, dist 2,646,775 B (inside the 10 MB gate, including the 4 BGM tracks at 2,261,322 B; main is 376,305 B).
+- The existing `make test` (analytic solutions, conservation laws, adapter, the story's `story_bench --check` 8 rows identical) and `make smoke` (156 items, including text and 44px at 390×844 and 844×390) pass. The re-captured images and docs/validation.json were reverted.
+  In the first version with ♪, flex shrank ♪ to 29.7px at 390×844 and the header widened to 401px, failing the smoke, so ♪ no longer shrinks and at widths of 720px or less the decorative arrow is hidden and the spacing tightened.
+- Playability gate (the owner's checker, main and the branch in the same window, 2026-11-27 10:06): first run main 4/7, branch 3/7 (② tap to progress unreached in 25 s in landscape on the branch); the second run right after, main 4/7, branch 4/7 (② p 21.3 / l 17.1 s, the same values). The failing ④ text, ⑤ tap and ⑥ orientation are the same known patterns as on main.
