@@ -4,7 +4,7 @@ Ride a relativistic rocket in a terminal and watch your clock fall behind Earth'
 
 ![demo](docs/demo.gif)
 
-**Theory handbook**: [docs/theory/](docs/theory/README.md) — 37 statements (the invariant interval, the Lorentz transformation, rapidity and velocity addition, time dilation, length contraction, relativity of simultaneity, hyperbolic motion, the exact step, the flip-and-burn trip, the program's rules, the story trip's rules, and — on [page 5](docs/theory/05-schwarzschild.md) — orbits around a black hole: Schwarzschild geodesics, the effective potential, circular orbits and the innermost stable one at 6M, the photon sphere, the bending of light, the periapsis precession, clocks near the hole, falling in, the fourth-order symplectic integrator and Newton's limit, and — on [page 6](docs/theory/06-aberration.md) — the view from the window: aberration and its rapidity form, the Doppler factor, the crowding of stars ahead, which power of D brightness follows, colour temperature and the visible band), each with its equation, assumptions, derivation, code, tests and a figure. `make theory-figs` regenerates the figures and the measured values; `make theory-check` checks the coverage table.
+**Theory handbook**: [docs/theory/](docs/theory/README.md) — 38 statements (the invariant interval, the Lorentz transformation, rapidity and velocity addition, time dilation, length contraction, relativity of simultaneity, hyperbolic motion, the exact step, the flip-and-burn trip, the program's rules, the story trip's rules, and — on [page 5](docs/theory/05-schwarzschild.md) — orbits around a black hole: Schwarzschild geodesics, the effective potential, circular orbits and the innermost stable one at 6M, the photon sphere, the bending of light, the periapsis precession, clocks near the hole, falling in, the fourth-order symplectic integrator and Newton's limit, and — on [page 6](docs/theory/06-aberration.md) — the view from the window: aberration and its rapidity form, the Doppler factor, the crowding of stars ahead, which power of D brightness follows, colour temperature and the visible band), each with its equation, assumptions, derivation, code, tests and a figure. `make theory-figs` regenerates the figures and the measured values; `make theory-check` checks the coverage table.
 
 ## Browser observatory
 
@@ -65,6 +65,7 @@ make && ./time-rider          # interactive
 ./time-rider --gif docs/demo.gif  # scripted flip-and-burn trip as an animated GIF
 ./time-rider --orbit docs     # an orbit around a black hole as docs/orbit.svg
 ./time-rider --sky docs       # the sky at rest and at 0.9 c as docs/sky.svg
+./time-rider --twins          # the twin paradox: set cruise speed (w/s) and coast (c/x), read both ages
 make test && make plots             # unit tests and docs/*.svg
 docker build -t time-rider .  # same, reproducibly
 make web && make play               # browser observatory at http://localhost:4217 (needs emcc)
