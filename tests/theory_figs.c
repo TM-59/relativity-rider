@@ -9,6 +9,7 @@
 #include "../src/schwarzschild.h"
 #include "../src/skyview.h"
 #include "../src/svg.h"
+#include "../src/twin.h"
 
 #include <math.h>
 #include <stdio.h>
@@ -1523,6 +1524,50 @@ static void val_sky_adapter(void)
           sv_value(SV_FORWARD), 300.0);
 }
 
+/* S38: the twin paradox with a turnaround, the integrated ages at the reunion against the closed
+ * forms, over cruise speeds. */
+static void fig_twins(void)
+{
+    int n = 0;
+    for (int i = 1; i <= 99; i++, n++) {
+        double v = i / 100.0, phi = atanh(v);
+        TwinAges ages = twin_trip((TwinTrip){ONE_G, v, 1.0}, 1e-3);
+        xs[n] = (float)v;
+        ya[n] = (float)ages.earth;
+        yb[n] = (float)ages.traveller;
+        yc[n] = (float)(4.0 * phi / ONE_G + 2.0 / cosh(phi));
+    }
+    double phi = atanh(0.9);
+    TwinAges a = twin_trip((TwinTrip){ONE_G, 0.9, 1.0}, 1e-3);
+    value("twin-earth",
+          "Earth twin's age at the reunion, 0.9 c, 1 yr coasts [yr] (theory 4 sinh(phi)/a + 2)",
+          a.earth, 4.0 * sinh(phi) / ONE_G + 2.0);
+    value("twin-traveller", "traveller's integrated age, same trip [yr] (theory 4 phi/a + 2/gamma)",
+          a.traveller, 4.0 * phi / ONE_G + 2.0 / cosh(phi));
+    value("twin-gap", "age difference at the reunion, same trip [yr]", a.earth - a.traveller,
+          4.0 * sinh(phi) / ONE_G + 2.0 - 4.0 * phi / ONE_G - 2.0 / cosh(phi));
+    value("twin-home", "traveller's position at the end [ly] (theory 0)", a.x, 0.0);
+    Series s[] = {{"Earth twin", ya, "#1f77b4"},
+                  {"traveller, integral of dtau", yb, "#2ca02c"},
+                  {"traveller, closed form", yc, "#d62728"}};
+    plot("twins.svg", "Ages at the reunion, 1 g, 1 yr coasts each way", "cruise speed [c]",
+         "age [yr]", n, s, 3);
+    n = 0;
+    /* the same 0.9 c trip with coasts from 0 to 10 yr each way */
+    for (int k = 0; k <= 200; k++, n++) {
+        double share = k / 20.0;
+        TwinAges part = twin_trip((TwinTrip){ONE_G, 0.9, share}, 1e-3);
+        xs[n] = (float)share;
+        ya[n] = (float)part.earth;
+        yb[n] = (float)part.traveller;
+        yc[n] = (float)(part.earth - part.traveller);
+    }
+    Series g[] = {
+        {"Earth twin", ya, "#1f77b4"}, {"traveller", yb, "#2ca02c"}, {"difference", yc, "#d62728"}};
+    plot("twins-coast.svg", "Longer coasts at 0.9 c: the gap grows by 2 (1 - 1/gamma) per year",
+         "coast each way [yr]", "age [yr]", n, g, 3);
+}
+
 int main(int argc, char **argv)
 {
     (void)snprintf(dir, sizeof dir, "%s", argc > 1 ? argv[1] : "docs/theory/figures");
@@ -1566,6 +1611,7 @@ int main(int argc, char **argv)
     fig_brightness();
     fig_colour();
     val_sky_adapter();
+    fig_twins();
     write_table();
     int bad = ferror(values) != 0;
     if (fclose(values) != 0 || bad) {
