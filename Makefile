@@ -36,6 +36,9 @@ COURIER_H := src/relativity.h src/courier.h tests/courier_policy.h tests/courier
 SKY   := src/aberration.c src/skyview.c
 SKY_H := src/aberration.h src/skyview.h
 
+test_thomas: src/thomas.c tests/test_thomas.c src/thomas.h
+	$(CC) $(CFLAGS) -o $@ $(filter %.c,$^) $(LDLIBS)
+
 test_twin: src/twin.c tests/test_twin.c src/twin.h src/relativity.h
 	$(CC) $(CFLAGS) -o $@ $(filter %.c,$^) $(LDLIBS)
 
@@ -49,7 +52,7 @@ story_bench: $(COURIER) tests/story_bench.c $(COURIER_H)
 	$(CC) $(CFLAGS) -o $@ $(COURIER) tests/story_bench.c $(LDLIBS)
 
 # The story rows are compared byte for byte; the CI runs them with the Debian 13 toolchain of the Dockerfile.
-TEST_BINS := test_relativity test_gif test_rider test_schwarzschild test_aberration test_courier test_twin
+TEST_BINS := test_relativity test_gif test_rider test_schwarzschild test_aberration test_courier test_twin test_thomas
 test: $(TEST_BINS) story_bench
 	for t in $(TEST_BINS); do ./$$t || exit 1; done
 	./story_bench --check docs/narrative
@@ -114,7 +117,7 @@ theory-check:
 	$(PYTHON) scripts/theory_check.py
 
 clean:
-	rm -f time-rider test_relativity test_gif test_rider test_schwarzschild test_aberration test_courier test_twin story_bench theory_figs
+	rm -f time-rider test_relativity test_gif test_rider test_schwarzschild test_aberration test_courier test_twin test_thomas story_bench theory_figs
 	rm -rf build dist
 
 # ---- M61: local-only test standard (~/project-context/rules/test-standard.json) ----
@@ -124,7 +127,7 @@ TM_TEST_PYTHON ?= python3.14
 TM_TEST_CMAKE ?= cmake
 TM_TEST_CTEST ?= ctest
 TM_TEST_NPM_CACHE ?= $(HOME)/.npm
-TM_UNIT_BINS := test_relativity test_gif test_rider test_schwarzschild test_aberration test_courier test_twin story_bench
+TM_UNIT_BINS := test_relativity test_gif test_rider test_schwarzschild test_aberration test_courier test_twin test_thomas story_bench
 
 .PHONY: test-unit check test-trace test-perf test-e2e tm-ctest tm-deps test-tm-unit test-tm-trace test-tm-perf test-tm-e2e
 test-unit:
