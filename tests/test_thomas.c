@@ -26,9 +26,9 @@ static int near(double got, double want, double tol)
     return fabs(got - want) <= tol * fabs(want);
 }
 
-static double expected(double v, int turns)
+static double expected(ThomasOrbit orbit, int turns)
 {
-    double gamma = 1.0 / sqrt(1.0 - v * v);
+    double v = orbit.speed, gamma = 1.0 / sqrt(1.0 - v * v);
     return remainder(-2.0 * PI * (gamma - 1.0) * turns, 2.0 * PI);
 }
 
@@ -38,8 +38,9 @@ static void test_angle_per_revolution(void)
     int compared = 0;
     for (int i = 0; i < 5; i++) {
         for (int turns = 1; turns <= 3; turns += 2) {
-            ThomasSpin s = thomas_spin((ThomasOrbit){speeds[i], 1.0, 2000}, turns);
-            double want = expected(speeds[i], turns);
+            ThomasOrbit orbit = {speeds[i], 1.0, 2000};
+            ThomasSpin s = thomas_spin(orbit, turns);
+            double want = expected(orbit, turns);
             CHECK(s.ok, "v %g: refused", speeds[i]);
             CHECK(near(s.angle, want, 1e-6), "v %g, %d turns: angle %.10g, theory %.10g", speeds[i],
                   turns, s.angle, want);

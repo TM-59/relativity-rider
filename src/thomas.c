@@ -37,16 +37,17 @@ ThomasSpin thomas_spin(ThomasOrbit orbit, int turns)
     double v = orbit.speed, period = 2.0 * PI * orbit.radius / v;
     double h = period / orbit.steps;
     Vec3 s = {0.0, 1.0, 0.0}; /* along +x, orthogonal to u at the start (moving along +y) */
-    long total = (long)orbit.steps * turns;
-    for (long n = 0; n < total; n++) {
-        double t = (double)(n % orbit.steps) * h + (double)(n / orbit.steps) * period;
-        Vec3 k1 = rate(orbit, s, t);
-        Vec3 k2 = rate(orbit, axpy(s, k1, 0.5 * h), t + 0.5 * h);
-        Vec3 k3 = rate(orbit, axpy(s, k2, 0.5 * h), t + 0.5 * h);
-        Vec3 k4 = rate(orbit, axpy(s, k3, h), t + h);
-        s = (Vec3){s.t + h / 6.0 * (k1.t + 2.0 * k2.t + 2.0 * k3.t + k4.t),
-                   s.x + h / 6.0 * (k1.x + 2.0 * k2.x + 2.0 * k3.x + k4.x),
-                   s.y + h / 6.0 * (k1.y + 2.0 * k2.y + 2.0 * k3.y + k4.y)};
+    for (int turn = 0; turn < turns; turn++) {
+        for (int k = 0; k < orbit.steps; k++) {
+            double t = turn * period + k * h;
+            Vec3 k1 = rate(orbit, s, t);
+            Vec3 k2 = rate(orbit, axpy(s, k1, 0.5 * h), t + 0.5 * h);
+            Vec3 k3 = rate(orbit, axpy(s, k2, 0.5 * h), t + 0.5 * h);
+            Vec3 k4 = rate(orbit, axpy(s, k3, h), t + h);
+            s = (Vec3){s.t + h / 6.0 * (k1.t + 2.0 * k2.t + 2.0 * k3.t + k4.t),
+                       s.x + h / 6.0 * (k1.x + 2.0 * k2.x + 2.0 * k3.x + k4.x),
+                       s.y + h / 6.0 * (k1.y + 2.0 * k2.y + 2.0 * k3.y + k4.y)};
+        }
     }
     /* back at the start, moving along +y: boost along y into the rest frame */
     double gamma = 1.0 / sqrt(1.0 - v * v);
