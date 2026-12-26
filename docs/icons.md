@@ -1,53 +1,53 @@
-# 計器の数値・状態の図と、文字に残す理由(#131 C6)
+# Figures for the instruments' numbers and states, and why some stay text (#131 C6)
 
-観測画面の数値・状態を、図(帯・扇形・印)で見分けられるようにした一覧。図は `web/icons.mjs` の部品
-(`setBar`・`setWedge`・`setMark`・`setPips`・`radiusFrac`)で、計器が既に出している C の値だけを幅・角度・印に
-直す。物理・seed・保存・bench は変えない。図は読み上げから隠し(`aria-hidden`)、読み上げは今までの文と数のまま。
+A list of the observation screen's numbers and states that were made recognisable as figures (bars, sectors, marks). The figures are parts in `web/icons.mjs`
+(`setBar`, `setWedge`, `setMark`, `setPips`, `radiusFrac`) that only turn C values the instruments already show into widths, angles and marks.
+Physics, seeds, saving and the bench do not change. The figures are hidden from screen readers (`aria-hidden`), and what is read aloud stays the existing text and numbers.
 
-この作品は観測所なので、図を足しても**数は消さない**(到着の判定 0.05 ly・0.05 c や、測った値と式の値の比べは
-数で読む遊び)。「置き換えた」は、図を見れば文字を読まずに状態や大きさが分かるようにした項目を指す。
+This work is an observatory, so adding figures **never removes the numbers** (the arrival verdict of 0.05 ly and 0.05 c, and comparing measured values with formula values,
+are played by reading numbers). "Replaced" means the state or size can be told from the figure without reading the text.
 
-## 一覧
+## List
 
-| 画面           | 項目                 | 扱い          | 図・理由                                                                                  |
-| -------------- | -------------------- | ------------- | ----------------------------------------------------------------------------------------- |
-| 自由飛行       | 速さ v / c           | 図(新)        | 帯(0〜1 c)。星へ向かうと橙、地球へ向かうと青                                              |
-| 自由飛行       | ローレンツ因子 γ     | 文字          | 1 から上限なく伸びるので帯の長さが意味を持たない。速さの帯と時計のカードで足りる          |
-| 自由飛行       | 位置 x               | 図(新)        | 地球 → 星 4.2 ly の帯。右端に星の印(黄)                                                   |
-| 自由飛行       | 双子の差 t − τ       | 文字          | この差の数が遊びの答え。2 つの時計のカードの色と時空図の線が図の役をしている              |
-| 自由飛行       | 状態の文             | 図(新)+文字   | 左に印(噴射 ▲ 橙・制動 ▼ 青・慣性 →・停止 ‖・始める前 ●・到着 ★ 緑・外れ ✕)。文は数を含む |
-| 自由飛行       | エンジンの状態       | 図(新)+文字   | 前に同じ印(噴射 ▲・制動 ▼・慣性 →・到着 ★・外れ ✕)                                        |
-| 物語           | 燃料                 | 図(既存)      | 燃料の帯(#104 A2 より前から)と隅の計器の帯                                                |
-| 物語           | 赤字の時間           | 図(既存)+文字 | 赤字の間は燃料の数と帯が赤くなる。時間の長さは数で読む                                    |
-| 物語           | 救助                 | 図(新)        | 救助 1 回ごとに ✚(5 つまで、超えたら +n)                                                  |
-| 物語           | 目印まで             | 図(既存)      | 隅の計器の帯(#104 A2)。区間の進み具合                                                     |
-| 物語           | 制動の距離(読み)     | 図(既存)      | 隅の計器の帯の上の目盛(#104 A2)。目印までの帯と重なったら制動                             |
-| 物語           | オレンの声           | 文字          | 届かない・届く・塵の 3 つの状態は物語の言葉で、場面と同じ語で読ませる                     |
-| 物語           | 状態の文             | 図(新)+文字   | 自由飛行と同じ印(燃料切れ・漂流は ✕、帰り着いたら ★)                                      |
-| ブラックホール | 半径 r               | 図(新)        | 地平面 2M〜40M の対数の帯。光子球 3M(桃)と ISCO 6M(黄)の目盛                              |
-| ブラックホール | 1 周の回り込み(測定) | 文字          | 測った値と式の値を 0.01° で比べるのが実験なので、数で読む                                 |
-| ブラックホール | 楕円積分の式の値     | 文字          | 同上(測定の数と並べて読む)                                                                |
-| ブラックホール | 時計の進み dτ/dt     | 図(新)        | 粒子は帯(0〜1、止まっている時計の値と並べて数も残す)。光は進んだ角度 / 360°               |
-| ブラックホール | 状態の文             | 図(新)+文字   | 印(周回 ◎ 緑・落下 ↓・脱出 ↗・光の飛行 ✦・止めた ‖・放つ前 ●)                             |
-| 窓の眺め       | ローレンツ因子 γ     | 文字          | 自由飛行と同じ理由。円の見た目と半円錐の扇形が図の役                                      |
-| 窓の眺め       | 半分の星が入る半円錐 | 図(新)        | 扇形(中心角 = 半円錐の 2 倍)。速くなるほど細くなる                                        |
-| 窓の眺め       | 前方の星の数・期待値 | 文字          | 数えた数と期待値の比べが実験。円の中の点が図の役                                          |
-| 窓の眺め       | 前と後ろの D         | 文字          | 2 つの値の比べ。点の色(青寄り・赤寄り)が既に図の役をしている                              |
-| 窓の眺め       | 状態の文             | 図(新)+文字   | 印(止まっている ○・動いている →)                                                          |
+| Screen      | Item                                 | Treatment                | Figure or reason                                                                                                                                |
+| ----------- | ------------------------------------ | ------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------- |
+| Free flight | speed v / c                          | figure (new)             | a bar (0 to 1 c). Orange heading to the star, blue heading to Earth                                                                             |
+| Free flight | Lorentz factor γ                     | text                     | it grows from 1 without limit, so a bar length has no meaning. The speed bar and the clock cards are enough                                     |
+| Free flight | position x                           | figure (new)             | a bar from Earth → the star at 4.2 ly, with a star mark (yellow) at the right end                                                               |
+| Free flight | the twins' difference t − τ          | text                     | this number is the answer of the game. The colours of the 2 clock cards and the lines on the spacetime diagram act as the figure                |
+| Free flight | status text                          | figure (new) + text      | a mark on the left (thrust ▲ orange, brake ▼ blue, coasting →, stopped ‖, before start ●, arrived ★ green, missed ✕). The text includes numbers |
+| Free flight | engine state                         | figure (new) + text      | the same mark in front (thrust ▲, brake ▼, coasting →, arrived ★, missed ✕)                                                                     |
+| Story       | fuel                                 | figure (existing)        | the fuel bar (since before #104 A2) and the bar of the corner instrument                                                                        |
+| Story       | time in the red                      | figure (existing) + text | the fuel number and bar turn red while in the red. The length of time is read as a number                                                       |
+| Story       | rescues                              | figure (new)             | ✚ per rescue (up to 5, then +n)                                                                                                                 |
+| Story       | to the mark                          | figure (existing)        | the bar of the corner instrument (#104 A2). The progress of the leg                                                                             |
+| Story       | braking distance (reading)           | figure (existing)        | the tick above the corner instrument's bar (#104 A2). Brake when it meets the bar to the mark                                                   |
+| Story       | Oren's voice                         | text                     | its 3 states (out of reach, in reach, dust) are story words, read in the same words as the scenes                                               |
+| Story       | status text                          | figure (new) + text      | the same marks as free flight (✕ for out of fuel or drifting, ★ when home)                                                                      |
+| Black hole  | radius r                             | figure (new)             | a log bar from the horizon 2M to 40M, with ticks for the photon sphere 3M (pink) and the ISCO 6M (yellow)                                       |
+| Black hole  | precession per orbit (measured)      | text                     | the experiment compares the measured and formula values to 0.01°, so it is read as numbers                                                      |
+| Black hole  | the elliptic integral formula value  | text                     | same (read next to the measured number)                                                                                                         |
+| Black hole  | clock rate dτ/dt                     | figure (new)             | a bar for particles (0 to 1; the number stays next to the value of a stationary clock). For light, the angle travelled / 360°                   |
+| Black hole  | status text                          | figure (new) + text      | marks (orbiting ◎ green, falling ↓, escaping ↗, light in flight ✦, stopped ‖, before release ●)                                                 |
+| Window view | Lorentz factor γ                     | text                     | the same reason as free flight. The look of the circle and the half-cone sector act as the figure                                               |
+| Window view | the half cone holding half the stars | figure (new)             | a sector (central angle = twice the half cone). It narrows as the speed grows                                                                   |
+| Window view | stars ahead and the expected count   | text                     | comparing the counted number with the expectation is the experiment. The dots inside the circle act as the figure                               |
+| Window view | D ahead and behind                   | text                     | a comparison of 2 values. The dot colours (bluish, reddish) already act as the figure                                                           |
+| Window view | status text                          | figure (new) + text      | marks (stopped ○, moving →)                                                                                                                     |
 
-## 数
+## Counts
 
-- 項目は 23(自由飛行 6・物語 7・ブラックホール 5・窓の眺め 5)。
-- 図にした項目は 15: 新しく足した 11(速さ・位置・状態 3 つ・エンジン・物語の状態・救助・半径・時計の進み・半円錐)と、前から図があった 4(燃料・赤字・目印まで・制動の距離)。
-- 文字だけに残した項目は 8(γ 2 つ・双子の差・オレンの声・回り込み・楕円積分・前方の星の数・D)。理由は上の表。
+- 23 items (free flight 6, story 7, black hole 5, window view 5).
+- 15 items became figures: 11 newly added (speed, position, the 3 status texts, engine, story status, rescues, radius, clock rate, half cone) and 4 that already had figures (fuel, time in the red, to the mark, braking distance).
+- 8 items stay text only (the 2 γ, the twins' difference, Oren's voice, precession, the elliptic integral, stars ahead, D). The reasons are in the table above.
 
-## 確かめ方
+## How it is checked
 
-- `make smoke`: 噴射中は状態とエンジンの印が `burn`、停止中は速さの帯が |v|・星までの帯が x / 4.2(差 0.02 以内)で印が `paused`、
-  制動中は `brake`。ブラックホールの周回中は半径の帯が log(r/2)/log 20、時計の帯が dτ/dt、印が `orbit`。窓の眺めの扇形が 25.8°(0.9 c)。
-- 前後の撮影(左 = 前の main、右 = 後。同じ構図: W を 2 秒押して止めた所)は `docs/images/icons/`:
-  `{before,after}-flight-pc-{en,ja}.jpg`(1280×720 の頁の上)、`{before,after}-flight-portrait-{en,ja}.jpg`(390×844)、
-  `{before,after}-orbit-pc-en.jpg`・`{before,after}-sky-pc-en.jpg`。12 枚。
-- 撮った 12 枚のうち、自分で開いて見たのは 5 枚(後の自由飛行 PC 英の頁全体・後の縦 日・前後のブラックホール PC 英・後の窓の眺め PC 英)。前の自由飛行 PC 英日・縦 英日と後の PC 日・縦 英は撮影の成功だけを確かめ、開いていない。
-  良くなった所: 速さと星までの距離が帯の長さで、噴射・制動・停止が印の形と色で分かる。ブラックホールの半径が光子球・ISCO の
-  目盛に対してどこか、窓の眺めの半円錐の細さが扇形で見える。良くなっていない所: 縦持ちでは導入の札が状態の文と印を覆う(札を閉じれば出る)。
+- `make smoke`: during thrust the status and engine marks are `burn`; when stopped the speed bar is |v| and the bar to the star is x / 4.2 (within 0.02) with the mark `paused`;
+  during braking `brake`. While orbiting the black hole, the radius bar is log(r/2)/log 20, the clock bar dτ/dt and the mark `orbit`. The window view's sector is 25.8° (0.9 c).
+- Before/after captures (left = the previous main, right = after; the same framing: W held for 2 s, then stopped) are in `docs/images/icons/`:
+  `{before,after}-flight-pc-{en,ja}.jpg` (top of the 1280×720 page), `{before,after}-flight-portrait-{en,ja}.jpg` (390×844),
+  `{before,after}-orbit-pc-en.jpg` and `{before,after}-sky-pc-en.jpg`. 12 images.
+- Of the 12 captures, 5 were opened and looked at (the whole page of free flight after, PC English; portrait Japanese after; the black hole before and after, PC English; the window view after, PC English). Free flight before in PC English and Japanese and portrait English and Japanese, and after in PC Japanese and portrait English, were only checked to have been captured, not opened.
+  What improved: speed and distance to the star read as bar lengths, and thrust, braking and stopping as the shape and colour of the marks. Where the black hole's radius sits against the photon sphere and ISCO
+  ticks, and how narrow the window view's half cone is, show as a sector. What did not improve: in portrait the onboarding card covers the status text and mark (they appear when the card is closed).

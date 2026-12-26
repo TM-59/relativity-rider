@@ -1,78 +1,78 @@
-# 初回の導入(B1〜B4)
+# First-time onboarding (B1 to B4)
 
-親 #30 の B(チュートリアル)のうち、自由飛行・1 g の実演・物語「The Long Echo」の最初の 1 回(#106〜#108)。
-導入の札(時空図の右上)は 1 つの操作を指で指し、その操作の結果を C が報告するまで待つ。札は何も押さず、
-C の値(速さ・位置・時計・燃料)を変えない。読んだ・飛ばした導入は、このタブの間だけ覚える(保存しない)。
+Part B (tutorial) of parent #30: the first time through free flight, the 1 g demo and the story "The Long Echo" (#106 to #108).
+The onboarding card (top right of the spacetime diagram) points at one control and waits until C reports the result of that control. The card presses nothing
+and does not change the C values (speed, position, clocks, fuel). Read and skipped onboardings are remembered only for this tab (not saved).
 
-## 段と、進んだと見なす C の値
+## Steps, and the C value that counts as progress
 
-| 導入            | 段  | 指す操作           | 進む条件(C の値)                                          |
-| --------------- | --- | ------------------ | --------------------------------------------------------- |
-| 自由飛行 #106   | 1/5 | Accelerate(W)      | 手動で `thrust` > 0                                       |
-|                 | 2/5 | 手を離す           | `thrust` = 0 で `v` > 0.01(慣性)                          |
-|                 | 3/5 | 地球の時計のカード | 双子の差 `gap` > 0.05 年(2 つの時計を見比べる)            |
-|                 | 4/5 | Decelerate(S)      | `thrust` < 0                                              |
-|                 | 5/5 | Back to Earth(R)   | 手動で `tau` = 0(初めからやり直した)                      |
-| 1 g の実演 #107 | 1/4 | 実演のボタン       | `mode` = 1                                                |
-|                 | 2/4 | 時空図             | 実演中に `v` > 0.5(世界線・「今」の線・狐の目印の説明)    |
-|                 | 3/4 | Pause(P)           | 実演中に一時停止                                          |
-|                 | 4/4 | Back to Earth(R)   | `mode` = 0(手動に戻った)                                  |
-| 物語 #108       | 1/4 | 場面の答え         | 場面が閉じた(`scene` < 0)。選ぶのは自分                   |
-|                 | 2/4 | 噴射               | `command` = 1                                             |
-|                 | 3/4 | 制動               | `command` = 2                                             |
-|                 | 4/4 | 右下の計器         | 目標に着いた・救助・次の場面(`loud`・`failures`・`scene`) |
+| Onboarding       | Step | Control pointed at                 | Condition to move on (C value)                                                          |
+| ---------------- | ---- | ---------------------------------- | --------------------------------------------------------------------------------------- |
+| Free flight #106 | 1/5  | Accelerate (W)                     | manual `thrust` > 0                                                                     |
+|                  | 2/5  | let go                             | `thrust` = 0 with `v` > 0.01 (coasting)                                                 |
+|                  | 3/5  | the Earth clock card               | the twins' difference `gap` > 0.05 years (compare the 2 clocks)                         |
+|                  | 4/5  | Decelerate (S)                     | `thrust` < 0                                                                            |
+|                  | 5/5  | Back to Earth (R)                  | manual `tau` = 0 (started over)                                                         |
+| 1 g demo #107    | 1/4  | the demo button                    | `mode` = 1                                                                              |
+|                  | 2/4  | the spacetime diagram              | `v` > 0.5 during the demo (explains the world line, the "now" line and the fox markers) |
+|                  | 3/4  | Pause (P)                          | paused during the demo                                                                  |
+|                  | 4/4  | Back to Earth (R)                  | `mode` = 0 (back to manual)                                                             |
+| Story #108       | 1/4  | the scene's answer                 | the scene closed (`scene` < 0). You choose                                              |
+|                  | 2/4  | thrust                             | `command` = 1                                                                           |
+|                  | 3/4  | brake                              | `command` = 2                                                                           |
+|                  | 4/4  | the instrument at the bottom right | reached the target, rescue, or the next scene (`loud`, `failures`, `scene`)             |
 
-## ブラックホールと窓の眺め(B4 #109)
+## The black hole and the window view (B4 #109)
 
-この 2 つは自分の札を持つ(`#bh-coach`・`#sky-coach`、`web/coach.mjs` の `createCoach`)。札は時空図の札と別に進み、
-片方を飛ばしても、もう片方と時空図の札はそのまま。どちらも何も押さず、C の値を変えない。
-ブラックホールは一般相対論の幾何単位(G = c = M = 1、長さと時間は M)で、ロケットの年・光年とは別の単位。
-窓の眺めは固定の星図 600 個(SV_SEED)を速さ β で見るだけで、新しい乱数や積分は足さない。
+These 2 have their own cards (`#bh-coach`, `#sky-coach`, `createCoach` in `web/coach.mjs`). They advance separately from the spacetime diagram card;
+skipping one leaves the other and the diagram card as they are. Neither presses anything or changes the C values.
+The black hole uses the geometric units of general relativity (G = c = M = 1, lengths and times in M), different units from the rocket's years and light-years.
+The window view only looks at a fixed star map of 600 stars (SV_SEED) at speed β, with no new randomness or integration.
 
-| 導入           | 段  | 指す操作                    | 進む条件(C の値・この面の入力)                      |
-| -------------- | --- | --------------------------- | --------------------------------------------------- |
-| ブラックホール | 1/4 | Launch                      | 止まっていない(`paused` = false)で `steps` > 0      |
-|                | 2/4 | Freeze                      | 一時停止で `steps` > 0、まだ飛んでいる(`state` = 0) |
-|                | 3/4 | 角運動量 L の目盛り         | 自分で出発点を変えた(`preset` = なし、質点)         |
-|                | 4/4 | Too little angular momentum | `preset` = plunge で穴に落ちた(`state` = 1)         |
-| 窓の眺め       | 1/3 | 速さ β の目盛り             | 目盛りを自分で動かした                              |
-|                | 2/3 | 0.99 c                      | β = 0.99(掃引していない)                            |
-|                | 3/3 | Sweep                       | 掃引が始まった                                      |
+| Onboarding  | Step | Control pointed at           | Condition to move on (C value, input on this screen)                    |
+| ----------- | ---- | ---------------------------- | ----------------------------------------------------------------------- |
+| Black hole  | 1/4  | Launch                       | not stopped (`paused` = false) with `steps` > 0                         |
+|             | 2/4  | Freeze                       | paused with `steps` > 0 and still flying (`state` = 0)                  |
+|             | 3/4  | the angular momentum L scale | changed the starting point yourself (`preset` = none, massive particle) |
+|             | 4/4  | Too little angular momentum  | fell into the hole with `preset` = plunge (`state` = 1)                 |
+| Window view | 1/3  | the speed β scale            | moved the scale yourself                                                |
+|             | 2/3  | 0.99 c                       | β = 0.99 (not sweeping)                                                 |
+|             | 3/3  | Sweep                        | the sweep started                                                       |
 
-札の言葉は `web/lessons.mjs` の `orbit`・`sky`(英日)。頁の言語の切り替えで札も替わる。
-`make smoke` の walkPanels が、実入力(クリック・目盛り)で両方の全段を通し、札だけでは軌道が動かないこと、
-新しいタブで最初から出ること、片方の Skip がもう片方を止めないことを確かめる。
+The card words are `orbit` and `sky` in `web/lessons.mjs` (English and Japanese). Switching the page language switches the cards too.
+walkPanels in `make smoke` goes through every step of both with real input (clicks, scales) and checks that the cards alone never move the orbit,
+that they start from the beginning in a new tab, and that Skip on one does not stop the other.
 
-## 新しい仕組みが初めて出た時(物語)
+## The first time a new mechanic appears (story)
 
-青い枠の短い札を 6 秒出す。1 回だけ(このタブの間)。
+A short card with a blue frame shows for 6 s, once (for this tab).
 
-| 仕組み       | 合図(C の値)       |
-| ------------ | ------------------ |
-| 目標での待機 | `held` > 0         |
-| 赤ゲージ     | `fuel` < `redLine` |
-| 燃料の漏れ   | `leak` > 0         |
-| 救助         | `failures` > 0     |
+| Mechanic              | Signal (C value)   |
+| --------------------- | ------------------ |
+| Waiting at the target | `held` > 0         |
+| Red gauge             | `fuel` < `redLine` |
+| Fuel leak             | `leak` > 0         |
+| Rescue                | `failures` > 0     |
 
-## 飛ばす・既読
+## Skip and read
 
-- 札の「Skip / 飛ばす」で、その導入を読んだことにする。自由飛行を終える(飛ばす)と 1 g の実演の導入に進む。
-- 新しいタブ・読み込み直しでは最初から(保存しない)。遊び方の頁と再練習は下の節(B5 #110)。
-- `make smoke` の walkThrough が、実入力(W・S・R・P・クリック)で全段を通し、飛ばすと新しいタブを確かめる。
+- "Skip" on a card marks that onboarding as read. Finishing (or skipping) free flight moves on to the 1 g demo onboarding.
+- A new tab or a reload starts from the beginning (not saved). The how-to page and practising again are in the section below (B5 #110).
+- walkThrough in `make smoke` goes through every step with real input (W, S, R, P, clicks) and checks skip and a new tab.
 
-## 遊び方の頁と再練習(B5 #110)
+## How-to page and practising again (B5 #110)
 
-観測メモの下の「遊び方 / How to play」に、5 つの導入(自由飛行・1 g の実演・長いこだま・ブラックホール・窓の眺め)を並べる。
-導入ごとに名前・段(`web/lessons.mjs` の文、頁の言語)・このタブで読んだか・「もう一度練習」を出す。
+"How to play" below the observation notes lists the 5 onboardings (free flight, the 1 g demo, The Long Echo, the black hole, the window view).
+For each it shows the name, the steps (the text of `web/lessons.mjs`, in the page language), whether it was read in this tab, and "Practise again".
 
-| 状態                                       | 期待                                                                                                                                   |
-| ------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------- |
-| 初めて開いた                               | 5 つとも「まだ読んでいない」。各区画の札は従来どおり最初から出る                                                                       |
-| 札を最後まで通した・飛ばした               | その導入が「このタブで読んだ」                                                                                                         |
-| 「もう一度練習」(自由飛行・実演・物語)     | 札の既読を忘れ、時空図を画面の中央へ送る。自由飛行は実演の既読も忘れる(実演の導入は自由飛行の後に出る)。物語の導入は物語を飛ぶと始まる |
-| 「もう一度練習」(ブラックホール・窓の眺め) | その区画の札を 1 段目から出し直す。窓の眺めの 1 段目は新しく速さを動かすまで待つ                                                       |
-| 再練習の後                                 | C の値(旅の steps・τ・mode、物語の進み、軌道、星図)は変わらない。札は入力を見るだけで何も押さない                                      |
-| 新しいタブ・読み込み直し                   | 何も残らない(localStorage・sessionStorage を使わない)                                                                                  |
+| State                                       | Expected                                                                                                                                                                                                                                       |
+| ------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Opened for the first time                   | all 5 "not read yet". Each section's card starts from the beginning as before                                                                                                                                                                  |
+| A card was finished or skipped              | that onboarding shows "read in this tab"                                                                                                                                                                                                       |
+| "Practise again" (free flight, demo, story) | forgets the card's read state and scrolls the spacetime diagram to the centre of the screen. Free flight also forgets the demo's read state (the demo onboarding comes after free flight). The story onboarding starts when the story is flown |
+| "Practise again" (black hole, window view)  | shows that section's card again from step 1. Step 1 of the window view waits until the speed is moved again                                                                                                                                    |
+| After practising again                      | the C values (the journey's steps, τ and mode, the story's progress, the orbit, the star map) do not change. The cards only watch input and press nothing                                                                                      |
+| New tab or reload                           | nothing remains (no localStorage or sessionStorage)                                                                                                                                                                                            |
 
-`make smoke` の how to play の照合が、一覧と段の数・飛ばすと既読・自由飛行の再練習で札が 1/5 から出て旅が変わらないこと・
-ブラックホールの再練習・日本語・保存 0 件を確かめる。
+The how to play check in `make smoke` checks the list and the number of steps, skip and read, that practising free flight again shows the card from 1/5 without changing the journey,
+practising the black hole again, Japanese, and 0 stored items.

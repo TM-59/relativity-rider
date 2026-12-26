@@ -1,60 +1,60 @@
-# 成果の見せ方(The Long Echo と自由飛行の A)
+# Showing achievement (part A of The Long Echo and free flight)
 
-親 #30 の A(爽快感・達成感)のうち、物語「The Long Echo」の分。いつ起きたかは C の旅(`src/courier.c`)が決め、
-画面はそれを見せるだけ。到着の条件・燃料・救助・時計の値は変えない。
+The share of part A (thrill and sense of achievement) of parent #30 for the story "The Long Echo". When something happens is decided by the C journey (`src/courier.c`);
+the screen only shows it. The arrival condition, fuel, rescue and clock values do not change.
 
-## 成果の瞬間(#103 A1、`web/reach.mjs`)
+## Moments of achievement (#103 A1, `web/reach.mjs`)
 
-| 瞬間                                     | C の合図                                           | 画面をどれだけ埋めるか                                                        | 秒数   | 動きを減らす設定             |
-| ---------------------------------------- | -------------------------------------------------- | ----------------------------------------------------------------------------- | ------ | ---------------------------- |
-| 区間を終えて目標に着いた(ゲート・補給所) | `loud` が増える(`CB_CLEAR`)                        | 時空図の全面: 白金の光・巨大な「目標に到着」・36 片の紙吹雪・区間 n/5 の帯    | 1.8 秒 | 光と紙吹雪なし、文字だけ静止 |
-| 救助された・クランプが外れた             | `failures` が増える(`CB_RESCUE` 等)                | 時空図の外枠を琥珀色で囲み、中ほどの大きさの文字と救助の回数                  | 1.4 秒 | 枠と文字だけ静止             |
-| 重い場面(塵・ケストレル・沈黙)の到着     | C が帯を消す                                       | 出さない(暗い静止パネルのまま)                                                | —      | —                            |
-| 家に着いた(Home)                         | 場面 `home`                                        | A3 のまとめ                                                                   | —      | —                            |
-| 自由飛行で星に静止して着いた(#133 A4)    | C の `arrived`(0.05 ly 以内・0.05 c 未満)が偽 → 真 | A1 と同じ全面の層: 光・巨大な「星の上で止まって到着」・紙吹雪・船内と地球の年 | 1.8 秒 | 光と紙吹雪なし、文字だけ静止 |
-| 1 g の実演で星に着いた(#133 A4)          | 同じ `arrived`(実演の mode 1)                      | 同じ全面の層(`reachLog` の scene は `demo`)                                   | 1.8 秒 | 同じ                         |
+| Moment                                              | C signal                                                          | How much of the screen                                                                                          | Seconds | Reduced motion                        |
+| --------------------------------------------------- | ----------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- | ------- | ------------------------------------- |
+| Finished a leg and reached the target (gate, depot) | `loud` grows (`CB_CLEAR`)                                         | the whole spacetime diagram: platinum light, a huge "target reached", 36 pieces of confetti, the leg n/5 bar    | 1.8 s   | no light or confetti, only still text |
+| Rescued, or the clamp came off                      | `failures` grows (`CB_RESCUE` and so on)                          | an amber frame around the spacetime diagram, medium text and the rescue count                                   | 1.4 s   | only the frame and text, still        |
+| Arrival at a heavy scene (dust, Kestrel, silence)   | C clears the banner                                               | nothing (the dark still panel stays)                                                                            | —       | —                                     |
+| Got home (Home)                                     | scene `home`                                                      | the A3 summary                                                                                                  | —       | —                                     |
+| Came to rest at the star in free flight (#133 A4)   | C's `arrived` (within 0.05 ly and below 0.05 c) goes false → true | the same full layer as A1: light, a huge "arrived at rest at the star", confetti, the shipboard and Earth years | 1.8 s   | no light or confetti, only still text |
+| Reached the star in the 1 g demo (#133 A4)          | the same `arrived` (demo mode 1)                                  | the same full layer (the scene in `reachLog` is `demo`)                                                         | 1.8 s   | same                                  |
 
-- 救助は達成と見分ける: 紙吹雪と光を出さず、色も緑でなく琥珀。
-- 紙吹雪の置き場所は黄金角の固定の並びで、乱数を使わない。
+- Rescues are kept apart from achievements: no confetti or light, and amber instead of green.
+- Confetti positions follow a fixed golden-angle sequence, with no randomness.
 
-## 進行中の計器(#104 A2、`web/hud.mjs`)
+## Instruments in progress (#104 A2, `web/hud.mjs`)
 
-区間を飛んでいる間だけ、時空図の右下の一隅に出す(場面と Home では隠す)。左上は状態の文、上は世界線の今があるので避けた。
+Shown only while flying a leg, in one corner at the bottom right of the spacetime diagram (hidden in scenes and at Home). The top left has the status text and the top has the world line's now, so they were avoided.
 
-| 計器                 | 何の値か                                                                  |
-| -------------------- | ------------------------------------------------------------------------- |
-| 5 つの丸い段         | 済んだ区間(塗り)・今の区間(半分)・これから(枠)。C の `leg`                |
-| 目標までの帯(黄)     | 塗り = 真の距離で進んだ割合(`range` と `from`・`target`)                  |
-| 帯の上の桃色の目盛り | 表示の制動距離(`brakeRead`、揺れた値)。残りの距離に届くと点線が実線になる |
-| 燃料の帯(青)         | `fuel`(読み値の帯と同じ 8 の目盛り)。赤の線 `redLine` を下回ると赤        |
-| τ と t               | ヴェラの固有時 `tau`(橙)とオレンの地球時 `t`(緑)                          |
+| Instrument                 | Value                                                                                                                                |
+| -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
+| 5 round steps              | finished legs (filled), the current leg (half), to come (outlined). C's `leg`                                                        |
+| Bar to the target (yellow) | fill = the fraction covered in true distance (`range` with `from` and `target`)                                                      |
+| Pink tick above the bar    | the displayed braking distance (`brakeRead`, the wobbling value). The dotted line turns solid when it reaches the remaining distance |
+| Fuel bar (blue)            | `fuel` (the same 8 ticks as the reading bar). Red below the red line `redLine`                                                       |
+| τ and t                    | Vela's proper time `tau` (orange) and Oren's Earth time `t` (green)                                                                  |
 
-自由飛行(手で飛ぶ mode 0)の間は、同じ右下の一隅を `data-mode="free"` にして出す(#133 A4、`drawFreeMeter`)。最初の 1 歩の前・実演・到着の後は隠す。
+During free flight (flown by hand, mode 0), the same bottom-right corner is shown as `data-mode="free"` (#133 A4, `drawFreeMeter`). It is hidden before the first step, during the demo and after arrival.
 
-| 計器(自由飛行) | 何の値か                                                         |
-| -------------- | ---------------------------------------------------------------- |
-| 星までの帯(黄) | 塗り = `x / dest`(地球から星までの進んだ割合)、数は残りの距離 ly |
-| 速さの帯(紫)   | 塗り = 速さの絶対値(c を 1 として)、数も同じ c                   |
-| τ と t         | ヴェラの固有時 `tau`(橙)とオレンの地球時 `t`(緑)                 |
+| Instrument (free flight) | Value                                                                                                       |
+| ------------------------ | ----------------------------------------------------------------------------------------------------------- |
+| Bar to the star (yellow) | fill = `x / dest` (the fraction covered from Earth to the star); the number is the remaining distance in ly |
+| Speed bar (purple)       | fill = the absolute speed (with c as 1); the number is the same in c                                        |
+| τ and t                  | Vela's proper time `tau` (orange) and Oren's Earth time `t` (green)                                         |
 
-物語の 5 つの段・燃料・制動の目盛りは自由飛行に無いので隠す。値は全部 C の `state`(`src/rider.c`)で、到着の判定は C のまま。
+The story's 5 steps, fuel and the braking tick do not exist in free flight, so they are hidden. All values are C's `state` (`src/rider.c`), and the arrival verdict stays in C.
 
-計器は `aria-hidden`。同じ値は下の読み値(燃料・赤の時間・救助・目標まで・制動距離・こだま)が読み上げる。
+The instruments are `aria-hidden`. The readings below (fuel, time in the red, rescues, to the target, braking distance, echo) read the same values aloud.
 
-## 帰還のまとめ(#105 A3)
+## Homecoming summary (#105 A3)
 
-Home の場面に「旅で得たもの · 払ったもの」を出す。値は全部 C の旅の値で、ここで計算し直さない。
+The Home scene shows "what the journey gave · what it cost". All values are the C journey's values and are not recomputed here.
 
-| 行             | C の値     | 種類   |
-| -------------- | ---------- | ------ |
-| 飛んだ区間     | `leg` / 5  | 得た   |
-| オレンとの差   | `gap`      | 得た   |
-| 燃料の残り     | `fuel`     | 得た   |
-| 赤ゲージの時間 | `red`      | 払った |
-| 救助           | `failures` | 払った |
+| Row                   | C value    | Kind   |
+| --------------------- | ---------- | ------ |
+| Legs flown            | `leg` / 5  | gained |
+| Difference from Oren  | `gap`      | gained |
+| Fuel left             | `fuel`     | gained |
+| Time on the red gauge | `red`      | paid   |
+| Rescues               | `failures` | paid   |
 
-各区間の終わりは A1 の帯(区間 n/5 達成)がまとめる。`make smoke` の「cleared legs cover the diagram」
-「no success layer when a heavy scene opens」「one success per cleared leg」「the corner meter」「Home sums up」が上を確かめる。
-自由飛行と実演(#133 A4)は「the free-flight corner meter reads the C state」「the free-flight arrival covers the diagram once」
-「the 1 g demo arrival covers the diagram」(PC 1280×720・縦 390×844 × 英日、各 2 コマ = `docs/images/arrive-demo-*.jpg` の 8 枚)と、
-「overshoot is not arrival」(星を越えても層を出さない)が確かめる。
+The end of each leg is summed up by the A1 banner (leg n/5 done). "cleared legs cover the diagram",
+"no success layer when a heavy scene opens", "one success per cleared leg", "the corner meter" and "Home sums up" in `make smoke` check the above.
+Free flight and the demo (#133 A4) are checked by "the free-flight corner meter reads the C state", "the free-flight arrival covers the diagram once"
+and "the 1 g demo arrival covers the diagram" (PC 1280×720 and portrait 390×844 × English and Japanese, 2 frames each = the 8 images `docs/images/arrive-demo-*.jpg`),
+and "overshoot is not arrival" (no layer when passing the star).
