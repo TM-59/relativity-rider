@@ -1,6 +1,7 @@
 ---
 name: ci
-# Only light gates on PRs (not run on push). This workflow also verifies the Dependabot updates.
+# Only light gates on PRs (not run on push).
+# This workflow also verifies the Dependabot updates.
 on:
   pull_request:
     paths-ignore:

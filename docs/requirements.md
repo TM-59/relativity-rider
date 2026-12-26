@@ -23,6 +23,18 @@ The view from the window: known aberration and Doppler values, β → 0 is the i
 the whole sky still 4π, the black body seen at D T.
 Tests: `test_aberration`.
 
+## REQ-twins
+
+The twin paradox with a turnaround (`src/twin.c`): Earth's time, the traveller's integrated proper time and their difference
+within 1e-6 of the closed forms for four cruise speeds and three coasts; the traveller comes home at rest.
+Tests: `test_twin`.
+
+## REQ-thomas
+
+Thomas precession (`src/thomas.c`): the spin's angle after one and three revolutions within 1e-6 of −2π(γ − 1) times the turns
+for five speeds, its length kept, and the slow limit −πv².
+Tests: `test_thomas`.
+
 ## REQ-courier
 
 The story layer: Burn is `rocket_step` at 1 g bit for bit, scene order, every scene number, heavy scenes without a banner,

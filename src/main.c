@@ -12,6 +12,8 @@
 #include "render.h"
 #include "skyview.h"
 #include "svg.h"
+#include "thomas.h"
+#include "twin.h"
 
 #define DEST 4.2
 #define TRAIL 600
@@ -340,6 +342,140 @@ static int play(void)
     }
 }
 
+/* One reading of the twin trip: both ages as bars (one # per half year) and the difference. */
+static void twins_frame(TwinTrip trip, const char *eol)
+{
+    TwinAges ages = twin_trip(trip, 1e-3);
+    if (!ages.ok) {
+        return;
+    }
+    static const char bar[] = "############################################################";
+    int earth = (int)lround(2.0 * ages.earth), away = (int)lround(2.0 * ages.traveller);
+    printf("cruise %.2f c   coast %.0f yr each way   1 g%s", trip.cruise, trip.coast, eol);
+    printf("Earth twin  %7.3f yr %.*s%s", ages.earth, earth > 60 ? 60 : earth, bar,
+           earth > 60 ? ">" : "");
+    printf("%s", eol);
+    printf("traveller   %7.3f yr %.*s%s", ages.traveller, away > 60 ? 60 : away, bar,
+           away > 60 ? ">" : "");
+    printf("%s", eol);
+    printf("the traveller comes home %.3f yr younger (back at x = %.1e ly, v = %.1e)%s",
+           ages.earth - ages.traveller, ages.x, ages.v, eol);
+}
+
+/* The twin paradox with a turnaround (handbook S38): set the cruise speed and the coast and
+ * read both ages at the reunion. Without a terminal it prints 0.9 c with 1 yr coasts once. */
+static int twins_view(void)
+{
+    if (!isatty(STDIN_FILENO)) {
+        twins_frame((TwinTrip){ONE_G, 0.9, 1.0}, "\n");
+        return 0;
+    }
+    tcgetattr(STDIN_FILENO, &saved);
+    struct termios raw = saved;
+    raw.c_lflag &= ~((tcflag_t)ICANON | (tcflag_t)ECHO);
+    raw.c_cc[VMIN] = 0;
+    raw.c_cc[VTIME] = 0;
+    tcsetattr(STDIN_FILENO, TCSANOW, &raw);
+    if (atexit(restore)) {
+        restore();
+        return 1;
+    }
+    (void)fputs("\033[2J\033[?25l", stdout);
+    int speed = 18, coast = 1; /* cruise in twentieths of c (max 0.99 c), coast in years */
+    struct timespec tick = {0, 50 * 1000000L};
+    for (;;) {
+        char c;
+        while (read(STDIN_FILENO, &c, 1) == 1) {
+            if (c == 'q') {
+                return 0;
+            }
+            if (c == 'w' && speed < 20) {
+                speed++;
+            }
+            if (c == 's' && speed > 1) {
+                speed--;
+            }
+            if (c == 'c' && coast < 10) {
+                coast++;
+            }
+            if (c == 'x' && coast > 0) {
+                coast--;
+            }
+        }
+        double cruise = speed == 20 ? 0.99 : speed / 20.0;
+        (void)fputs("\033[H", stdout);
+        twins_frame((TwinTrip){ONE_G, cruise, coast}, "\033[K\n");
+        puts("w / s cruise speed   c / x longer / shorter coast   q quit\033[K");
+        (void)fflush(stdout);
+        nanosleep(&tick, NULL);
+    }
+}
+
+/* One reading of the Thomas view: the spin's direction after 1 to 8 revolutions as compass
+ * arrows, and the angle per revolution against -2 pi (gamma - 1). */
+static void thomas_frame(double speed, const char *eol)
+{
+    static const char *const arrows[] = {"->", "/^", "^ ", "^\\", "<-", "v/", "v ", "\\v"};
+    double gamma = 1.0 / sqrt(1.0 - speed * speed);
+    printf("speed %.2f c  gamma %.4f%s", speed, gamma, eol);
+    for (int turns = 1; turns <= 8; turns++) {
+        ThomasSpin s = thomas_spin((ThomasOrbit){speed, 1.0, 2000}, turns);
+        if (!s.ok) {
+            return;
+        }
+        int dir = (int)lround(s.angle / (3.14159265358979323846 / 4.0));
+        dir = ((dir % 8) + 8) % 8;
+        printf("after %d turn%s  spin at %8.3f deg  %s%s", turns, turns > 1 ? "s" : " ",
+               s.angle * 180.0 / 3.14159265358979323846, arrows[dir], eol);
+    }
+    printf("one turn: %.6f rad   -2 pi (gamma - 1) = %.6f rad (taken into -pi .. pi)%s",
+           thomas_spin((ThomasOrbit){speed, 1.0, 2000}, 1).angle,
+           remainder(-2.0 * 3.14159265358979323846 * (gamma - 1.0), 2.0 * 3.14159265358979323846),
+           eol);
+}
+
+/* Thomas precession (handbook S39): change the orbital speed and watch a torque-free gyroscope
+ * come back turned. Without a terminal it prints 0.5 c once. */
+static int thomas_view(void)
+{
+    if (!isatty(STDIN_FILENO)) {
+        thomas_frame(0.5, "\n");
+        return 0;
+    }
+    tcgetattr(STDIN_FILENO, &saved);
+    struct termios raw = saved;
+    raw.c_lflag &= ~((tcflag_t)ICANON | (tcflag_t)ECHO);
+    raw.c_cc[VMIN] = 0;
+    raw.c_cc[VTIME] = 0;
+    tcsetattr(STDIN_FILENO, TCSANOW, &raw);
+    if (atexit(restore)) {
+        restore();
+        return 1;
+    }
+    (void)fputs("\033[2J\033[?25l", stdout);
+    int speed = 10; /* twentieths of c */
+    struct timespec tick = {0, 100 * 1000000L};
+    for (;;) {
+        char c;
+        while (read(STDIN_FILENO, &c, 1) == 1) {
+            if (c == 'q') {
+                return 0;
+            }
+            if (c == 'w' && speed < 19) {
+                speed++;
+            }
+            if (c == 's' && speed > 1) {
+                speed--;
+            }
+        }
+        (void)fputs("\033[H", stdout);
+        thomas_frame(speed / 20.0, "\033[K\n");
+        puts("w / s faster / slower orbit   q quit\033[K");
+        (void)fflush(stdout);
+        nanosleep(&tick, NULL);
+    }
+}
+
 int main(int argc, char **argv)
 {
     if (argc > 1 && strcmp(argv[1], "--headless") == 0) {
@@ -353,6 +489,12 @@ int main(int argc, char **argv)
     }
     if (argc > 1 && strcmp(argv[1], "--orbit") == 0) {
         return orbit_svg(argc > 2 ? argv[2] : ".");
+    }
+    if (argc > 1 && strcmp(argv[1], "--thomas") == 0) {
+        return thomas_view();
+    }
+    if (argc > 1 && strcmp(argv[1], "--twins") == 0) {
+        return twins_view();
     }
     if (argc > 1 && strcmp(argv[1], "--gif") == 0) {
         return gif_demo(argc > 2 ? argv[2] : "demo.gif");
