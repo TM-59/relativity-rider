@@ -105,7 +105,7 @@ plots: time-rider
 	head -c6 docs/demo.gif | grep -q GIF89a
 
 # Regenerates the plotted figures and the measured-values table of docs/theory (one command).
-theory_figs: src/relativity.c src/rider.c src/svg.c src/twin.c $(GEO) $(SKY) tests/theory_figs.c src/twin.h src/relativity.h src/rider.h src/svg.h $(GEO_H) $(SKY_H)
+theory_figs: src/relativity.c src/rider.c src/svg.c src/twin.c src/thomas.c $(GEO) $(SKY) tests/theory_figs.c src/twin.h src/thomas.h src/relativity.h src/rider.h src/svg.h $(GEO_H) $(SKY_H)
 	$(CC) $(CFLAGS) -o $@ $(filter %.c,$^) $(LDLIBS)
 
 theory-figs: theory_figs

@@ -18,6 +18,10 @@ about $-\pi v^2$ for slow orbits. The spin's length is unchanged.
 
 The code integrates $dS/dt = -(S\cdot a)\,u/\gamma$ by fourth-order Runge–Kutta in laboratory time, starting with the spin along $+x$ while the gyroscope moves along $+y$. After whole revolutions, back at the start, it boosts $S$ into the gyroscope's rest frame and reads the angle from the starting direction. The precession is therefore integrated, not computed from the formula.
 
-**Code.** `thomas_spin` (the Fermi–Walker transport and the angle in the rest frame) in `src/thomas.c`.
+![Angle per revolution against speed: the integrated transport (blue) on −2π(γ − 1) taken into −π … π (red), and the slow limit −πv² (grey)](figures/thomas-angle.svg)
 
-**Tests.** `test_angle_per_revolution` in `tests/test_thomas.c`: for speeds 0.1, 0.3, 0.5, 0.7 and 0.9 on 2000 steps per revolution, the angle after one revolution is within ${}10^{-6}$ relative of $-2\pi(\gamma - 1)$ taken into $(-\pi, \pi]$, and after three revolutions within ${}10^{-6}$ of three times that (at least 10 comparisons). `test_spin_keeps_its_length`: the rest-frame length stays 1 within ${}10^{-8}$. `test_slow_limit`: at $v = 0.01$ the angle is within 0.1 % of $-\pi v^2$. `test_rejects_bad_orbit`: a speed outside $(0, 1)$, a non-positive radius or too few steps is refused. All comparisons fail on NaN.
+![The spin's direction after 1 to 12 revolutions at 0.5 c: the integrated transport (blue) on −2π(γ − 1)n (red)](figures/thomas-turns.svg)
+
+**Code.** `thomas_spin` (the Fermi–Walker transport and the angle in the rest frame) in `src/thomas.c`; `thomas_view` in `src/main.c` is `./time-rider --thomas`.
+
+**Tests.** `test_angle_per_revolution` in `tests/test_thomas.c`: for speeds 0.1, 0.3, 0.5, 0.7 and 0.9 on 2000 steps per revolution, the angle after one revolution is within ${}10^{-6}$ relative of $-2\pi(\gamma - 1)$ taken into $(-\pi, \pi]$, and after three revolutions within ${}10^{-6}$ of three times that (at least 10 comparisons). `test_spin_keeps_its_length`: the rest-frame length stays 1 within ${}10^{-8}$. `test_slow_limit`: at $v = 0.01$ the angle is within 0.1 % of $-\pi v^2$. `test_rejects_bad_orbit`: a speed outside $(0, 1)$, a non-positive radius or too few steps is refused. All comparisons fail on NaN. Measured: `thomas-0.5` = −0.97201215 rad and `thomas-0.9` = −1.84824507 rad, equal to the formula to ${}1\times10^{-10}$, and `thomas-length` = 1 after three turns at 0.9 c.

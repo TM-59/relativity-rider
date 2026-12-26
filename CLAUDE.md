@@ -14,7 +14,7 @@ It has the terminal version, CSV/SVG/GIF output, and a browser spacetime-diagram
   then enable Emscripten and run `make web && node scripts/smoke.cjs` locally.
 - The theory handbook is `docs/theory/`. `make theory-figs` regenerates the figures and the table of measured values from `tests/theory_figs.c`, and `make theory-check`
   fails on gaps in the coverage table (statement → page → figure → function → test), broken links, vanished function names and public functions not listed. When adding a law or rule, add its page, figure and table row in the same PR.
-  Keep the "38 statements" in the README equal to the number of rows in the table.
+  Keep the "39 statements" in the README equal to the number of rows in the table.
 - On phones (width 720px or less, height 500px or less, touch first), every text in the DOM and on the canvas is 14 CSS px or more, controls are 44 CSS px or more, and the thrust buttons are fixed beside the spacetime diagram. `make smoke` measures at 390×844 and 844×390. `window.__tmGate` is read only.
 - Format, lint and type-check with `make fmt` / `make check-style` after `uv sync --locked && npm ci` (clang-format, clang-tidy, -Werror, Ruff, mypy strict, Biome, tsc --checkJs; Markdown and YAML with Prettier, markdownlint-cli2 and yamllint; CMake with gersemi. Versions in uv.lock and package-lock.json; the ledger is `docs/style.md`). No suppression comments or exclusions. On machines where the C library headers are not in the default place, use `TIDY_EXTRA="-isystem <dir>"`.
   The Dockerfile and the Makefile are only linted, with the official releases of hadolint and checkmake (`~/.local/opt`; versions and sha256 in `docs/style.md`, checked by make lint). Neither has a standard formatter.
@@ -37,6 +37,10 @@ It has the terminal version, CSV/SVG/GIF output, and a browser spacetime-diagram
 ## The twin paradox with a turnaround (issue #141)
 
 - `src/twin.c` integrates the round trip (accelerate, coast, reverse, coast, stop) in Earth time with RK4 and the traveller's proper time as the integral of dτ. Only `./time-rider --twins` and page 7 of the handbook (S38) use it; `src/relativity.c`, the demonstration and the story are unchanged.
+
+## Thomas precession (issue #142)
+
+- `src/thomas.c` transports a gyroscope's spin round a circle by Fermi–Walker (RK4 in lab time) and reads its angle in the rest frame. Only `./time-rider --thomas` and page 8 of the handbook (S39) use it.
 
 ## M5 the story layer "The Long Echo"
 
