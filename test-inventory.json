@@ -13,7 +13,8 @@
         "REQ-aberration",
         "REQ-black-hole-orbits",
         "REQ-courier",
-        "REQ-special-relativity"
+        "REQ-special-relativity",
+        "REQ-twins"
       ],
       "description": "Only the unit testcases named with a [REQ-...] marker."
     },

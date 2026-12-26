@@ -13,6 +13,7 @@ story_bench
 .story-check/
 test_schwarzschild
 test_aberration
+test_twin
 test-results/
 .tm-ctest/
 .tm-home/

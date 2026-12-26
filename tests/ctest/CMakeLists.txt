@@ -29,6 +29,7 @@ tm_check(
     ./test_schwarzschild
 )
 tm_check("test_aberration [REQ-aberration]" "unit;trace" ./test_aberration)
+tm_check("test_twin [REQ-twins]" "unit;trace" ./test_twin)
 tm_check("test_courier [REQ-courier]" "unit;trace" ./test_courier)
 tm_check(
     "story_bench --check [REQ-courier]"

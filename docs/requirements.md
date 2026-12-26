@@ -23,6 +23,12 @@ The view from the window: known aberration and Doppler values, β → 0 is the i
 the whole sky still 4π, the black body seen at D T.
 Tests: `test_aberration`.
 
+## REQ-twins
+
+The twin paradox with a turnaround (`src/twin.c`): Earth's time, the traveller's integrated proper time and their difference
+within 1e-6 of the closed forms for four cruise speeds and three coasts; the traveller comes home at rest.
+Tests: `test_twin`.
+
 ## REQ-courier
 
 The story layer: Burn is `rocket_step` at 1 g bit for bit, scene order, every scene number, heavy scenes without a banner,
