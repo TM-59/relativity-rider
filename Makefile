@@ -1,7 +1,7 @@
 CC      ?= cc
 CFLAGS  ?= -std=c11 -O2 -Wall -Wextra -Wpedantic -Werror
 LDLIBS  += -lm
-SRC     := src/relativity.c src/svg.c src/render.c src/gif.c src/schwarzschild.c src/orbit.c src/aberration.c src/skyview.c src/twin.c
+SRC     := src/relativity.c src/svg.c src/render.c src/gif.c src/schwarzschild.c src/orbit.c src/aberration.c src/skyview.c src/twin.c src/thomas.c
 EMCC    ?= emcc
 PYTHON  ?= python3
 PORT    ?= 4217

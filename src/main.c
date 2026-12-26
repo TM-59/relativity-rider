@@ -12,6 +12,7 @@
 #include "render.h"
 #include "skyview.h"
 #include "svg.h"
+#include "thomas.h"
 #include "twin.h"
 
 #define DEST 4.2
@@ -410,6 +411,71 @@ static int twins_view(void)
     }
 }
 
+/* One reading of the Thomas view: the spin's direction after 1 to 8 revolutions as compass
+ * arrows, and the angle per revolution against -2 pi (gamma - 1). */
+static void thomas_frame(double speed, const char *eol)
+{
+    static const char *const arrows[] = {"->", "/^", "^ ", "^\\", "<-", "v/", "v ", "\\v"};
+    double gamma = 1.0 / sqrt(1.0 - speed * speed);
+    printf("speed %.2f c  gamma %.4f%s", speed, gamma, eol);
+    for (int turns = 1; turns <= 8; turns++) {
+        ThomasSpin s = thomas_spin((ThomasOrbit){speed, 1.0, 2000}, turns);
+        if (!s.ok) {
+            return;
+        }
+        int dir = (int)lround(s.angle / (3.14159265358979323846 / 4.0));
+        dir = ((dir % 8) + 8) % 8;
+        printf("after %d turn%s  spin at %8.3f deg  %s%s", turns, turns > 1 ? "s" : " ",
+               s.angle * 180.0 / 3.14159265358979323846, arrows[dir], eol);
+    }
+    printf("one turn: %.6f rad   -2 pi (gamma - 1) = %.6f rad (taken into -pi .. pi)%s",
+           thomas_spin((ThomasOrbit){speed, 1.0, 2000}, 1).angle,
+           remainder(-2.0 * 3.14159265358979323846 * (gamma - 1.0), 2.0 * 3.14159265358979323846),
+           eol);
+}
+
+/* Thomas precession (handbook S39): change the orbital speed and watch a torque-free gyroscope
+ * come back turned. Without a terminal it prints 0.5 c once. */
+static int thomas_view(void)
+{
+    if (!isatty(STDIN_FILENO)) {
+        thomas_frame(0.5, "\n");
+        return 0;
+    }
+    tcgetattr(STDIN_FILENO, &saved);
+    struct termios raw = saved;
+    raw.c_lflag &= ~((tcflag_t)ICANON | (tcflag_t)ECHO);
+    raw.c_cc[VMIN] = 0;
+    raw.c_cc[VTIME] = 0;
+    tcsetattr(STDIN_FILENO, TCSANOW, &raw);
+    if (atexit(restore)) {
+        restore();
+        return 1;
+    }
+    (void)fputs("\033[2J\033[?25l", stdout);
+    int speed = 10; /* twentieths of c */
+    struct timespec tick = {0, 100 * 1000000L};
+    for (;;) {
+        char c;
+        while (read(STDIN_FILENO, &c, 1) == 1) {
+            if (c == 'q') {
+                return 0;
+            }
+            if (c == 'w' && speed < 19) {
+                speed++;
+            }
+            if (c == 's' && speed > 1) {
+                speed--;
+            }
+        }
+        (void)fputs("\033[H", stdout);
+        thomas_frame(speed / 20.0, "\033[K\n");
+        puts("w / s faster / slower orbit   q quit\033[K");
+        (void)fflush(stdout);
+        nanosleep(&tick, NULL);
+    }
+}
+
 int main(int argc, char **argv)
 {
     if (argc > 1 && strcmp(argv[1], "--headless") == 0) {
@@ -423,6 +489,9 @@ int main(int argc, char **argv)
     }
     if (argc > 1 && strcmp(argv[1], "--orbit") == 0) {
         return orbit_svg(argc > 2 ? argv[2] : ".");
+    }
+    if (argc > 1 && strcmp(argv[1], "--thomas") == 0) {
+        return thomas_view();
     }
     if (argc > 1 && strcmp(argv[1], "--twins") == 0) {
         return twins_view();
