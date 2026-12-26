@@ -1,13 +1,10 @@
 # time-rider
 
 Ride a relativistic rocket in a terminal and watch your clock fall behind Earth's. A C11 special-relativity toy: exact hyperbolic motion at constant proper acceleration, Lorentz boosts, and a live spacetime diagram.
-(C言語の特殊相対論シミュレータ。ロケットを加減速させ、時空図と固有時を観察します。)
 
 ![demo](docs/demo.gif)
 
 **Theory handbook**: [docs/theory/](docs/theory/README.md) — 37 statements (the invariant interval, the Lorentz transformation, rapidity and velocity addition, time dilation, length contraction, relativity of simultaneity, hyperbolic motion, the exact step, the flip-and-burn trip, the program's rules, the story trip's rules, and — on [page 5](docs/theory/05-schwarzschild.md) — orbits around a black hole: Schwarzschild geodesics, the effective potential, circular orbits and the innermost stable one at 6M, the photon sphere, the bending of light, the periapsis precession, clocks near the hole, falling in, the fourth-order symplectic integrator and Newton's limit, and — on [page 6](docs/theory/06-aberration.md) — the view from the window: aberration and its rapidity form, the Doppler factor, the crowding of stars ahead, which power of D brightness follows, colour temperature and the visible band), each with its equation, assumptions, derivation, code, tests and a figure. `make theory-figs` regenerates the figures and the measured values; `make theory-check` checks the coverage table.
-
-(理論の手引き: 式・前提・導出・実装箇所・検査を、全項目に図つきで説明します。)
 
 ## Browser observatory
 
