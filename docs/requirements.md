@@ -1,4 +1,4 @@
-# Requirements (relativity-rider)
+# Requirements (time-rider)
 
 Taken from the current code and tests; the limits come from the README Tests section and the test programs.
 The `make check` trace collects only CTest testcases (`tests/ctest/CMakeLists.txt`) named with an ID below (M61).

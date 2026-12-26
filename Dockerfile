@@ -1,4 +1,4 @@
-# Reproducible build and test environment: docker build -t relativity-rider .
+# Reproducible build and test environment: docker build -t time-rider .
 # Base image updates are picked up by Dependabot (docker).
 FROM debian:13-slim
 
@@ -10,4 +10,4 @@ WORKDIR /src
 COPY . .
 RUN make test && make plots
 
-CMD ["./relativity-rider"]
+CMD ["./time-rider"]
