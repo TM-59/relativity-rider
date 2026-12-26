@@ -44,9 +44,9 @@ def check_arguments(argv: list[str]) -> str:
         reason = "usage: local_test.py all|unit|trace|perf|e2e"
         raise UsageError(reason)
     root = Path.cwd().resolve()
-    expected = Path(os.environ.get("DEV_DIR", str(Path.home() / "dev"))) / "relativity-rider"
+    expected = Path(os.environ.get("DEV_DIR", str(Path.home() / "dev"))) / "time-rider"
     if root != expected.resolve():
-        reason = "local_test requires the inventory checkout at DEV_DIR/relativity-rider"
+        reason = "local_test requires the inventory checkout at DEV_DIR/time-rider"
         raise UsageError(reason)
     return argv[1]
 
@@ -66,12 +66,12 @@ def git_state(git: str) -> tuple[str, bool]:
 
 def collect(store: Path, output: Path) -> dict[str, Any]:
     """Copy the runner's reports out of its scratch store and return its summary."""
-    saved = store / "relativity-rider/summary.json"
+    saved = store / "time-rider/summary.json"
     if not saved.is_file():
         message = "common runner did not publish a summary"
         raise RunnerError(message)
     data: dict[str, Any] = json.loads(saved.read_text())
-    source = store / "relativity-rider" / data["run_id"]
+    source = store / "time-rider" / data["run_id"]
     reports = source / "test-results" / data["run_id"]
     destination = output / data["run_id"]
     destination.mkdir()
@@ -97,7 +97,7 @@ def main() -> int:
     summary: dict[str, Any] = {
         "schema_version": 1,
         "run_id": run_id,
-        "repository": "TM-59/relativity-rider",
+        "repository": "TM-59/time-rider",
         "commit": commit,
         "dirty": dirty,
         "started_at": now.isoformat(),
@@ -131,7 +131,7 @@ def main() -> int:
     publish(summary)
     started = time.monotonic()
     context = Path(os.environ.get("TM_TEST_CONTEXT", str(Path.home() / "project-context")))
-    command = [sys.executable, str(context / "bin/tm-test.py"), "relativity-rider", "--seed", "42"]
+    command = [sys.executable, str(context / "bin/tm-test.py"), "time-rider", "--seed", "42"]
     if kind != "all":
         command.extend(["--kind", kind])
     with tempfile.TemporaryDirectory(prefix=".tm-run-", dir=output) as temp:

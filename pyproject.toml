@@ -1,19 +1,19 @@
 # Style tools pinned by uv.lock: the C code, the Python scripts under scripts/, yamllint (YAML),
 # gersemi (CMake) and tombi (TOML).
 [project]
-name = "relativity-rider-style"
+name = "time-rider-style"
 version = "0.1.0"
 requires-python = ">=3.14"
 
 [dependency-groups]
 dev = [
-  "clang-format==23.1.5",
-  "clang-tidy==23.1.6",
-  "gersemi==0.29.2",
-  "mypy==2.4.1",
+  "clang-format==23.1.8",
+  "clang-tidy==23.1.8",
+  "gersemi==0.30.0",
+  "mypy==2.5.0",
   "numpy==2.5.5",
-  "ruff==0.17.6",
-  "tombi==1.11.4",
+  "ruff==0.17.8",
+  "tombi==1.12.1",
   "yamllint==1.38.0",
 ]
 

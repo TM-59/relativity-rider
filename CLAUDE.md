@@ -9,8 +9,8 @@ C11 + libm の 1+1 次元特殊相対論シミュレータ。物理の正典は 
 - 原画の背景と 2 人の狐(ロケットの Vela・地球に残る Oren)は装飾。肖像の目印は C が計算した事象(現在の (x, t) と、地球系で同時刻の地球)に置くだけ(画面と README に明記)。
 - 乱数(M3 の星図の固定 seed を除く)・保存・サーバー API は無い。既存の出力(CSV/SVG/GIF)と物理モデルを保持する。
 - 検証は `make test`(解析解・保存則の照合 + adapter)/ `make bench`(native trace)/ `make plots` / `make web` / `make smoke`。
-  native の cc が無い端末では、gcc の入ったコンテナで `make -j4 test bench relativity-rider` を実行して native を作り
-  (例: `docker run --rm -u $(id -u):$(id -g) -v $PWD:/src -w /src <gcc の入ったイメージ> make -j4 test bench relativity-rider`)、
+  native の cc が無い端末では、gcc の入ったコンテナで `make -j4 test bench time-rider` を実行して native を作り
+  (例: `docker run --rm -u $(id -u):$(id -g) -v $PWD:/src -w /src <gcc の入ったイメージ> make -j4 test bench time-rider`)、
   Emscripten を有効にして `make web && node scripts/smoke.cjs` を手元で回す。
 - 理論の手引きは `docs/theory/`。`make theory-figs` が図と実測値の表を `tests/theory_figs.c` から再生成し、`make theory-check` が
   対応表(文 → 頁 → 図 → 関数 → テスト)の欠け・リンク切れ・消えた関数名・未掲載の公開関数で落ちる。法則・規則を足したら同じ PR で頁と図と表を足す。
@@ -58,3 +58,7 @@ C11 + libm の 1+1 次元特殊相対論シミュレータ。物理の正典は 
 ## 計器の図(#131 C6)
 
 - 数値・状態の図は `web/icons.mjs`(帯・扇形・状態の印・救助の印)。C の値を幅・角度・印に直すだけで、数は消さない(観測所の遊びは数で読む)。一覧・図にした数・文字に残した理由は `docs/icons.md`、確かめは `make smoke` の図の照合。
+
+## Branches
+
+- Work branch → pull request into `dev` (development and checks) → production only through a pull request from `dev` into `main` (merge commit). `main` is protected: pull request required, no force push, no deletion. Do not push to `main` directly.
